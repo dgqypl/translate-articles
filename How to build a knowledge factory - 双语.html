@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>How to build a knowledge factory · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    How to build a knowledge factory
+    <span class="zh">如何搭建知识工厂</span>
+  </h1>
+  <div class="meta">作者：Harrison Chase (@hwchase17, LangChain) · 原文：<a href="https://x.com/hwchase17/status/2124181216719151585">https://x.com/hwchase17/status/2124181216719151585</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<img src="https://pbs.twimg.com/media/HXqar2DbsAAs_XI.jpg" alt="cover" referrerpolicy="no-referrer">
+
+<p class="en">In order to make AI work for your company, the missing bit is not better models, it’s not just more <a href="https://www.langchain.com/blog/context-engineering-for-agents">context</a> - it’s better knowledge. It’s knowledge of how your company works, what standards for operating you have in place, where data is stored and how it’s accessed.</p>
+<p class="zh">想让 AI 在你的公司里真正派上用场，缺的不是更好的模型，也不只是更多的<a href="https://www.langchain.com/blog/context-engineering-for-agents">上下文（context）</a>，而是更好的知识：公司是怎么运转的，有哪些做事标准，数据存在哪里、怎么取。</p>
+
+<p class="en">Your most efficient employees have this knowledge in their head. They know who to talk to, where to go to answer questions, why you do things in a particular way. That knowledge is often tacit, implicit, scattered - sometimes present only in their head, sometimes scattered across a variety of documents.</p>
+<p class="zh">你最高效的员工脑子里装着这些知识。他们知道该找谁、去哪儿找答案、为什么某件事要这么做。这些知识往往是默会的、隐性的、零散的：有时只存在于他们脑子里，有时散落在各种文档中。</p>
+
+<p class="en">In order to make AI work for your company, you need to collect, curate, and maintain a representation of that knowledge to pass to agents. The system that helps you do that is what we’re calling a knowledge factory.</p>
+<p class="zh">要让 AI 为公司所用，你得把这些知识收集、整理、维护成一种可以交给 agent 的形式。帮你做这件事的系统，我们称之为知识工厂（knowledge factory）。</p>
+
+<p class="en">We’ve built this at LangChain in a few ways. Our internal <a href="https://www.langchain.com/blog/how-we-built-langchains-gtm-agent">GTM</a> and <a href="https://www.langchain.com/blog/design-agent">content studio</a> agents are powered by a knowledge factory. <a href="https://www.langchain.com/langsmith/engine">LangSmith Engine</a> (our agent that runs over traces and suggests fixes) maintains a knowledge factory per agent as well. This blog shares our learnings.</p>
+<p class="zh">我们在 LangChain 内部用几种方式搭过这套东西。我们内部的 <a href="https://www.langchain.com/blog/how-we-built-langchains-gtm-agent">GTM</a>（市场与销售）agent 和 <a href="https://www.langchain.com/blog/design-agent">content studio</a>（内容工作室）agent 都由知识工厂驱动。<a href="https://www.langchain.com/langsmith/engine">LangSmith Engine</a>（我们那个在 trace 上运行并给出修复建议的 agent）也为每个 agent 各维护一个知识工厂。这篇文章分享我们的心得。</p>
+
+<h2>Context vs knowledge <span class="zh">上下文 vs 知识</span></h2>
+
+<p class="en">Context is what an agent has available when doing a task.</p>
+<p class="zh">上下文是 agent 执行任务时手头可用的东西。</p>
+
+<p class="en">Knowledge is the reusable understanding we maintain so it can do that task correctly: what a metric means, which source to trust, or how we handle a particular situation. Sometimes written down, often not.</p>
+<p class="zh">知识是我们维护的、可复用的理解，让 agent 能把任务做对：某个指标是什么意思，该信哪个数据源，某种情况我们怎么处理。有时写下来了，更多时候没有。</p>
+
+<p class="en">A knowledge factory turns scattered documents and experience into knowledge that can become context for future work.</p>
+<p class="zh">知识工厂把零散的文档和经验变成知识，再让这些知识成为未来工作的上下文。</p>
+
+<p class="en">So knowledge is a form of context that the agent will get, but it’s often not (and shouldn’t be) the only context the agent gets. Other types of context you already ingest/store reliably, and that can just be provided directly to the agent (see the section on quickly changing data below).</p>
+<p class="zh">所以知识是 agent 会拿到的一种上下文，但它往往不是（也不应该是）agent 拿到的唯一上下文。其他类型的上下文你已经能可靠地接入和存储，直接交给 agent 就行（见下文关于快速变化数据的部分）。</p>
+
+<h2>From Software Factory to Knowledge Factory <span class="zh">从软件工厂到知识工厂</span></h2>
+
+<p class="en">The idea of software factories has risen sharply over the past year and a half. The idea is that rather than having your best engineers actually build software, they should build the factory (the systems) to help everyone at the company build software more efficiently. The actual building of the software can be done by agents.</p>
+<p class="zh">过去一年半，软件工厂（software factory）这个说法迅速流行。它的意思是：别让最好的工程师亲手写软件，而是让他们搭工厂（也就是那套系统），帮公司里每个人更高效地开发软件。真正写软件的活可以交给 agent。</p>
+
+<p class="en">General knowledge work is now following a similar path. Agents are good enough to make presentations, launch videos, do outbound. You should be leveraging them as much as possible for those tasks. But in order for them to accomplish those tasks they need all that tacit, implicit, scattered knowledge.</p>
+<p class="zh">一般的知识工作现在也在走类似的路。agent 已经能做演示文稿、发布视频、做主动外联（outbound）。这些任务你应该尽量交给它们。但要完成这些任务，它们需要前面说的那些默会、隐性、零散的知识。</p>
+
+<p class="en">That is where you should devote resources. You need to build that knowledge, and more importantly a factory to collect, curate and maintain that knowledge. That is what will let you outsource more general knowledge tasks to agents.</p>
+<p class="zh">资源应该投到这里。你需要把这些知识建起来，更重要的是建一座工厂去收集、整理、维护它们。这才能让你把更多一般知识工作外包给 agent。</p>
+
+<h2>The pieces of knowledge <span class="zh">知识由哪几部分组成</span></h2>
+
+<p class="en">There are generally a few pieces of knowledge you want to maintain.</p>
+<p class="zh">一般来说，需要维护的知识有这么几类。</p>
+
+<ul class="en">
+  <li><strong>How to do the work — Skills.</strong> Procedures, instructions, and scripts for accomplishing tasks the way your company expects.</li>
+  <li><strong>How the business works — Domain knowledge.</strong> Definitions, policies, and facts about your products, customers, competitors, and organization.</li>
+  <li><strong>Where to get current information — Data access guidance.</strong> Which sources to use, what data lives where, and how to query it.</li>
+</ul>
+<ul class="zh">
+  <li><strong>怎么干活：skills。</strong>按公司期望的方式完成任务所需的流程、说明和脚本。</li>
+  <li><strong>业务怎么运转：领域知识。</strong>关于产品、客户、竞争对手和组织的定义、政策与事实。</li>
+  <li><strong>去哪儿拿最新信息：数据访问指南。</strong>用哪些数据源，什么数据在哪儿，怎么查询。</li>
+</ul>
+
+<img src="https://pbs.twimg.com/media/HXqawXSbYAABTuC.jpg" alt="The pieces of knowledge" referrerpolicy="no-referrer">
+
+<p class="en"><strong>Skills</strong>: these are procedures for how to do things “properly” inside your company. Instructions, scripts, for how to accomplish tasks in the particular way that your company requires. Often times, these were never written down before (instead passed coworker to coworker). You should strive to write them down.</p>
+<p class="zh"><strong>Skills</strong>：在公司内部把事情做得“像样”的流程。也就是按公司特定的要求完成任务所需的说明和脚本。这些东西很多以前从没写下来过（而是同事之间口口相传）。你应该努力把它们写下来。</p>
+
+<p class="en"><strong>Domain knowledge</strong>: this is knowledge that does not go stale frequently. It is often core information about people, products, competitors. This is often information that was written down - but was usually incomplete (or incorrect) just due to the sheer amount of knowledge here.</p>
+<p class="zh"><strong>领域知识</strong>：不太容易过时的知识，通常是关于人、产品、竞争对手的核心信息。这类信息往往有人写过，但因为量实在太大，通常不完整（或者有错）。</p>
+
+<p class="en"><strong>Data access guidance</strong>: You should have a good data strategy (Snowflake, Databricks, etc). That’s the foundation of useful agents. If the source of truth of data is there already, and it’s complete and up to date - there’s no need to maintain a separate copy. Rather, the new thing you’ll want to maintain is clear instructions on what data lives where and how to query it.</p>
+<p class="zh"><strong>数据访问指南</strong>：你应该有一套好的数据策略（Snowflake、Databricks 等），这是有用的 agent 的地基。如果数据的权威来源（source of truth）已经在那儿，而且完整、及时，就没必要另外维护一份副本。你需要新维护的是清楚的说明：什么数据在哪里，怎么查询。</p>
+
+<h2>The pieces of the factory <span class="zh">工厂由哪几部分组成</span></h2>
+
+<p class="en">All of this information is needed for useful agents. Don’t try to maintain it manually - that’s a herculean effort. Rather, you will want to create a system for maintaining it. Generally, the pieces look like:</p>
+<p class="zh">要让 agent 有用，上面这些信息都少不了。别想着手工维护，那是件极其浩大的工程。你应该建一套系统来维护它。一般来说，这套系统由以下几部分组成：</p>
+
+<img src="https://pbs.twimg.com/media/HXqazU-bIAAhZzt.jpg" alt="The pieces of the factory" referrerpolicy="no-referrer">
+
+<p class="en"><strong>A way for agents to flag missing knowledge</strong>: One of the best ways to learn what pieces of knowledge are missing is to have agents flag it as they are working. If they are asked to do something, and can’t find information, or find information that they discover is wrong - they should flag it! Give the agent a tool to at a minimum report what is wrong, and optionally suggest the correct update.</p>
+<p class="zh"><strong>让 agent 标记缺失知识的机制</strong>：想知道缺了哪些知识，最好的办法之一是让 agent 在干活时自己标出来。如果让它做某件事，它找不到信息，或者发现找到的信息是错的，就该标记出来！给 agent 一个工具，至少能报告哪里不对，最好还能顺带建议正确的更新。</p>
+
+<p class="en"><strong>The curator agent: an agent to update, curate, and maintain this knowledge</strong>: This knowledge should not be kept up to date manually - too much work. And it should not be kept up to date solely by the agents that use it - they are great at flagging what’s wrong or missing, but fixing it requires deep understanding of the underlying knowledge and other sources of data. Asking agents - who are mainly trying to accomplish their own goals - to properly update and maintain this knowledge will cause it to become unruly and full of contradictions. Rather - you will want a curator agent that runs in the background, <a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-schedules">on some cadence</a>, to update this knowledge. It should have access to all the raw sources of data (Notion, Slack, etc) where this knowledge may be scattered. It should have access to <a href="https://www.langchain.com/langsmith/observability">agent traces</a>, so it can see how people are trying to use agents and codify that into skills. It should have access to the things that agents have flagged as wrong (the above section).</p>
+<p class="zh"><strong>策展 agent（curator agent）：负责更新、整理和维护这些知识的 agent</strong>：这些知识不该靠人工保持更新，工作量太大。也不该只靠使用它的 agent 来更新。这些 agent 很擅长标出哪里错了、缺了什么，但要修好，需要深入理解底层知识和其他数据源。让一心完成自己目标的 agent 去妥善更新和维护这些知识，结果只会让它变得杂乱、充满矛盾。更好的做法是：用一个在后台<a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-schedules">定期</a>运行的策展 agent 来更新知识。它应该能访问这些知识可能散落的所有原始数据源（Notion、Slack 等）；能访问 <a href="https://www.langchain.com/langsmith/observability">agent trace</a>，从而看到大家是怎么用 agent 的，并把这些用法固化成 skill；还能访问 agent 标记为有误的内容（即上一节）。</p>
+
+<p class="en"><strong>Storage for the knowledge</strong>: In some ways, this is actually the least important thing. You can store this knowledge in <a href="https://docs.langchain.com/oss/python/deepagents/skills">skill format</a> in GitHub. In a single file in Notion. In <a href="https://github.com/open-knowledge-format/open-knowledge-format">OKF format</a> in <a href="https://www.langchain.com/blog/introducing-context-hub">LangSmith Context Hub</a>. In a knowledge graph in Neo4j. The curator agent should know how to interact with all of these formats (not that hard). In other ways, this is the least explored area. How do you represent <a href="https://www.langchain.com/blog/how-to-give-your-agent-memory">memory</a>? As an industry, we’ve converged on skills for “procedural memory”. For more semantic memory, a different standard will likely emerge (OKF?). It is early and no standard has yet emerged - so it’s probably best to not be too prescriptive or overly complicate what this format should look like.</p>
+<p class="zh"><strong>知识的存储</strong>：从某种意义上说，这反而是最不重要的一环。你可以把知识以 <a href="https://docs.langchain.com/oss/python/deepagents/skills">skill 格式</a>存在 GitHub 里，存成 Notion 里的一个文件，以 <a href="https://github.com/open-knowledge-format/open-knowledge-format">OKF 格式</a>存在 <a href="https://www.langchain.com/blog/introducing-context-hub">LangSmith Context Hub</a> 里，或者存成 Neo4j 里的知识图谱。策展 agent 应该懂得和这些格式打交道（这不难）。但从另一种意义上说，这又是最少被探索的领域。<a href="https://www.langchain.com/blog/how-to-give-your-agent-memory">记忆</a>该怎么表示？整个行业已经在“程序性记忆”（procedural memory）上收敛到了 skill。至于更偏语义的记忆，可能会出现另一种标准（OKF？）。现在还早，标准尚未成形，所以最好别对格式定得太死，也别把它搞得太复杂。</p>
+
+<h2>Putting it all together <span class="zh">把这些拼在一起</span></h2>
+
+<p class="en">Let’s finish with an end to end example of an agent preparing a revenue report.</p>
+<p class="zh">最后用一个端到端的例子收尾：一个 agent 准备一份营收报告。</p>
+
+<p class="en">There’s base context the agent will need: the raw revenue numbers, stored in BigQuery and Salesforce.</p>
+<p class="zh">agent 需要一些基础上下文：原始营收数字，存在 BigQuery 和 Salesforce 里。</p>
+
+<p class="en">Then there’s knowledge. It may consist of a few different types:</p>
+<p class="zh">然后是知识，可能包括几种不同类型：</p>
+
+<ul class="en">
+  <li>Skills: how to create reports in LangChain style. These are stored in GitHub in the standard skills format.</li>
+  <li>Long duration knowledge: the way we calculate ARR. This is stored in a company wiki.</li>
+  <li>How to access quickly changing knowledge: how to access that raw data in BigQuery/Salesforce. These are also just stored as skills, but this time in Context Hub.</li>
+</ul>
+<ul class="zh">
+  <li>Skills：怎么按 LangChain 的风格做报告。以标准 skill 格式存在 GitHub 里。</li>
+  <li>长期有效的知识：我们怎么计算 ARR。存在公司 wiki 里。</li>
+  <li>怎么获取快速变化的知识：怎么访问 BigQuery/Salesforce 里的原始数据。这些也是以 skill 形式存储，只不过这次存在 Context Hub 里。</li>
+</ul>
+
+<p class="en">The agent runs. Maybe it notices that we renamed a column in BigQuery. It figures out the correct column on the fly. It uses its tool it has to report issues to flag this, and suggest the proper column name.</p>
+<p class="zh">agent 开始运行。它可能发现我们在 BigQuery 里给某一列改了名，于是当场找出正确的列，再用它那个报告问题的工具把这件事标记出来，并建议正确的列名。</p>
+
+<p class="en">After it creates the report, our finance lead works synchronously with the agent to fix a few formatting issues, including telling it to use a new header we now need to use for all LangChain documents.</p>
+<p class="zh">报告生成后，我们的财务负责人和 agent 实时协作，修了几处格式问题，其中包括告诉它要用一个新的页眉，现在所有 LangChain 文档都得用这个页眉。</p>
+
+<p class="en">That night, the curator agent sees the flagged issue. It also inspects the traces of the agent and notices this back and forth with our finance lead. It updates the relevant skills accordingly (to use the new column when fetching data, and to use the new header when drafting report).</p>
+<p class="zh">当天夜里，策展 agent 看到了被标记的问题。它还检查了那个 agent 的 trace，注意到它和财务负责人之间的来回沟通。于是它相应地更新了相关 skill（取数据时用新列名，起草报告时用新页眉）。</p>
+
+<img src="https://pbs.twimg.com/media/HXqa3cWbMAAyfJO.jpg" alt="End to end example" referrerpolicy="no-referrer">
+
+<h2>Conclusion <span class="zh">结语</span></h2>
+
+<p class="en">The goal isn’t to document everything before agents can start working. It’s to build a system where doing the work reveals what knowledge is missing, and resolving those gaps makes future work better. Start with one recurring workflow, inspect where agents struggle, and close that loop.</p>
+<p class="zh">目标不是在 agent 开工之前把一切都写成文档，而是搭一套系统：干活的过程会暴露缺了哪些知识，补上这些缺口又让以后的工作做得更好。从一个反复出现的 workflow 入手，看看 agent 卡在哪里，然后把这个闭环打通。</p>
+
+<p class="en">We’ve <a href="https://www.langchain.com/blog/components-building-company-harness">built this at LangChain</a>, and are working with a few customers to bring this to their agents (internal and external). If you’re interested in this - please <a href="https://www.langchain.com/contact-sales">reach out</a>, we can help!</p>
+<p class="zh">我们已经<a href="https://www.langchain.com/blog/components-building-company-harness">在 LangChain 搭好了这套系统</a>，正在和几家客户合作，把它用到他们的 agent 上（内部的和对外的都有）。如果你感兴趣，欢迎<a href="https://www.langchain.com/contact-sales">联系我们</a>，我们可以帮忙！</p>
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
