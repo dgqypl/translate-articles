@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>9 Ways AI Coding Has Rewired My Brain · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+  .ts { color:#999; font-size:12px; font-family: ui-monospace, Menlo, monospace; margin-right:6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    9 Ways AI Coding Has Rewired My Brain
+    <span class="zh">AI 编程重塑我大脑的 9 种方式</span>
+  </h1>
+  <div class="meta">作者：Matt Pocock（AI Hero）· 原文：<a href="https://www.aihero.dev/ways-ai-coding-has-rewired-my-brain">https://www.aihero.dev/ways-ai-coding-has-rewired-my-brain</a> · 视频字幕稿（约 7 分 50 秒）· 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<blockquote>本文译自原页面视频的官方字幕稿（页面内嵌 transcript），按字幕时间戳分段；小标题为译者按「九点」结构所加。</blockquote>
+
+<h2>Intro <span class="zh">开场</span></h2>
+
+<p class="en"><span class="ts">[00:00]</span>I've been writing all the software that I work on, completely 100% AI contributed for a few months now. And I tweeted about it, and I said, here are nine ways it's changed my brain. I've had a lot of people just finding this tweet and just commenting on it, please give us more information on these tips. So I'm going to go through the nine ways it has changed my brain and talk a bit more about them. The first one is way more time thinking about integration testing.</p>
+<p class="zh"><span class="ts">[00:00]</span>这几个月，我手上所有软件都是 100% 由 AI 写的。我发了条推，说 AI 编程从九个方面改变了我的大脑。很多人刷到这条推，在下面留言，让我多讲讲这些心得。所以这期我就把这九点逐条过一遍，展开聊聊。第一点：我花在思考集成测试上的时间多了很多。</p>
+
+<h2>1. Way more time thinking about integration testing <span class="zh">1. 花多得多的时间思考集成测试</span></h2>
+
+<p class="en"><span class="ts">[00:24]</span>This is true literally even this morning. This morning I was working on the CLI that I use for teaching my lessons And I wanted to make some updates to it with an AFK agent. But I realized the testing for this repo is mostly done by manual QA. The reason for this, I thought, is that I would need to... It's sort of very Git dependent.</p>
+<p class="zh"><span class="ts">[00:24]</span>就在今天早上还是这样。今早我在改一个 CLI，是我讲课时用的工具，想让一个 AFK agent（不需要人盯着、自己跑的 agent）帮我做些更新。但我发现这个仓库的测试基本靠人工 QA。我当时以为原因是……它非常依赖 Git。</p>
+
+<p class="en"><span class="ts">[00:41]</span>It's all about navigating a Git history. And I thought I would need to use GitHub in order to kind of test it all out properly. It turns out no, I can actually test it out completely locally and I just added an end-to-end test suite. This is a PRD that basically just describes all of the user stories for how this end-to-end test suite should operate. It adds a builder utility for building temporary git environments so that it can test them properly.</p>
+<p class="zh"><span class="ts">[00:41]</span>它的功能全是在 Git 历史里来回跳转。我以为要好好测它，就得用上 GitHub。结果并不用，完全可以在本地测，于是我加了一套端到端测试。这是一份 PRD（产品需求文档），基本就是把这套端到端测试该怎么运作的所有用户故事写下来。它加了一个 builder 工具，用来搭临时的 git 环境，这样就能把功能测扎实。</p>
+
+<p class="en"><span class="ts">[01:03]</span>And so once I got this working and I worked with AI to kind of like ship this new test suite, then I spent the morning just specifying what I wanted and it just churned it all out afk and I just tested it about five minutes ago and it's working great. So raising the test boundaries, thinking about actually expanding what you test so that you catch more bugs and so that you can work more comfortably afk. Because every single change the AI was of course running the end-to-end test suite and so any bugs in the system or you know most reasonable bugs would be caught by it.</p>
+<p class="zh"><span class="ts">[01:03]</span>把这个跑通、和 AI 一起交付了这套新测试之后，我整个上午就只是描述我想要什么，它在无人值守下把活全干完了。我五分钟前刚试过，效果很好。所以要抬高测试边界，认真考虑扩大测试范围，这样能抓到更多 bug，你也能更放心地让 agent 无人值守地干活。因为 AI 每做一次改动，当然都会跑一遍端到端测试，系统里的 bug，至少大部分常见 bug，都会被它抓住。</p>
+
+<h2>2. Friction via pre-commit hooks, CI and strong types is super desirable <span class="zh">2. 用 pre-commit hook、CI 和强类型制造摩擦，非常值得</span></h2>
+
+<p class="en">The second thing here is that friction via pre-commit hooks and CI and strong types is super desirable. This feeds back into the same idea is that feedback loops are super duper important.</p>
+<p class="zh">第二点：通过 pre-commit hook、CI 和强类型制造摩擦，是非常值得要的。这和上一点是同一个思路：反馈循环极其重要。</p>
+
+<p class="en"><span class="ts">[01:42]</span>Feedback loops give the agent actual kind of context as to what is working and not working out in the real world. And the more you can bring into the agent's domain, the better. This is especially true for UI, which is point number three. AI has a really hard time with UI. This is counterintuitive, right?</p>
+<p class="zh"><span class="ts">[01:42]</span>反馈循环给 agent 提供真实世界里的上下文：什么行得通，什么行不通。能纳入 agent 视野的东西越多越好。这一点在 UI 上尤其明显，也就是第三点。AI 做 UI 真的很吃力。这有点反直觉，对吧？</p>
+
+<h2>3. AI has a really hard time with UI: prototype aggressively <span class="zh">3. AI 做 UI 很吃力：大胆做原型</span></h2>
+
+<p class="en"><span class="ts">[01:58]</span>Because you see all of those demos about AI's creating beautiful one-shot UIs. But what it really has a problem with is iterating on a brownfield UI, not creating a greenfield one from scratch. And so my recommendation here is to prototype extremely aggressively. What this means is that before you commit to a PRD, before you commit to the shape and the destination of where you're going, you should sit there with an LLM and say, okay, give me five options about the change in this UI and put them on a throwaway route so that I can look at them. It can then commit that throwaway route and you can work with it and iterate on the prototype without having to touch the real code and then when you land on something that you like it can actually implement it afk because it has that really rich asset of the prototype to work with.</p>
+<p class="zh"><span class="ts">[01:58]</span>因为你看过那么多 demo，AI 一次就生成漂亮的 UI。但它真正的难处在于在已有的（brownfield）UI 上迭代，而不是从零做一个全新的（greenfield）UI。所以我的建议是：非常大胆地做原型。意思是，在你敲定 PRD 之前，在你敲定方向和最终形态之前，先和 LLM 坐下来说：「好，针对这个 UI 改动给我五个方案，放到一个用完即弃的路由上，让我看看。」它可以把这个临时路由提交上去，你就能在原型上迭代，而不用碰真正的代码。等你定下喜欢的方案，它就能无人值守地把它实现出来，因为手里有原型这份非常丰富的素材可以参照。</p>
+
+<h2>4. AI has no taste for software architecture <span class="zh">4. AI 对软件架构没有品味</span></h2>
+
+<p class="en"><span class="ts">[02:40]</span>Number four and I definitely still think this is true, AI has no taste for software architecture. Just yesterday I was working on this improve codebase architecture skill. Ignore the little user suffix at the end, that's not supposed to be there. What this does is it goes and looks at your codebase and looks at opportunities for deepening the modules inside your codebase. Bad codebases have lots of very shallow modules with kind of like big interfaces.</p>
+<p class="zh"><span class="ts">[02:40]</span>第四点，我现在仍然坚信：AI 对软件架构没有品味。就在昨天，我在做一个「改进代码库架构」（improve codebase architecture）的 skill。别管名字末尾那个 user 后缀，那是不该有的。它的作用是去看你的代码库，找出能把模块「加深」的机会。糟糕的代码库里有一大堆很浅的模块，接口却很大。</p>
+
+<p class="en"><span class="ts">[03:02]</span>Whereas a good code base is easy to navigate because it has just a few big modules and relatively simple interfaces on those modules. By interface I just mean the things that are exported from that module, the ways that you can call that module. These Deep modules are super duper important, which gets us to point number five, because if the module is deep enough, in other words, if it has just a tiny interface with a bunch of implementation, then it becomes really easy to test, and you can just test around the box, and then you as a developer don't have to worry about what's in the box so much.</p>
+<p class="zh"><span class="ts">[03:02]</span>而好的代码库容易摸清，因为它只有少数几个大模块，每个模块的接口相对简单。我说的接口，就是模块导出的东西，也就是你调用这个模块的方式。这种深模块（deep module）极其重要，这就引出了第五点：模块足够深，也就是接口很小、背后实现很多，就会非常好测。你只要围着这个盒子的外沿测，作为开发者就不必太操心盒子里面是什么。</p>
+
+<h2>5. Deep "grey box" modules <span class="zh">5. 深的「灰盒」模块</span></h2>
+
+<p class="en">I think a lot of people are feeling cognitive debt right now when they look at a codebase that have been worked on with AI for a fair chunk of time, and they go I have no idea what's happening inside here anymore. But if you can break your codebase into a few large modules, and let's be honest it still might be tens of these modules all interacting together, and you make sure that you test at the boundaries of those modules and even maybe how some of them integrate, then you can kind of leave the implementation of those modules to the AI.</p>
+<p class="zh">我觉得现在很多人都感到了认知债（cognitive debt）：一个代码库让 AI 改了相当长一段时间后再去看，心里想「我已经完全不知道这里面在干什么了」。但如果你能把代码库拆成几个大模块（说实话，可能还是会有几十个模块相互交互），并且确保在这些模块的边界上做测试，甚至测一测其中一些模块怎么集成，那么这些模块的实现基本就可以交给 AI。</p>
+
+<p class="en"><span class="ts">[04:01]</span>You don't necessarily have to care about stuff that's deep inside those modules because you as a developer don't have to really look at them. And so that's why I call them grey box modules because sure you can look at them if you want to, they're not black box modules, but you're not really supposed to. And again this all comes back to way more thinking about integration testing because the better your tests are and if you test at the right boundaries then you can kind of ignore what's inside the boundaries. Number six is a quick shout out to Effect.ts because Effect.ts really does make this very simple. Effect has a first-class concept for this called services.</p>
+<p class="zh"><span class="ts">[04:01]</span>模块深处的东西你不一定要关心，因为作为开发者你其实不用去看。所以我管它们叫灰盒模块（grey box module）：想看当然可以看，它们不是黑盒，只是你本来就不该去看。这又回到了第一点，多花心思在集成测试上：测试写得越好，测在对的边界上，你就越可以不管边界里面是什么。第六点顺便安利一下 Effect.ts，因为 Effect.ts 让这件事变得非常简单。Effect 对此有一个一等公民的概念，叫 services。</p>
+
+<h2>6. A shout out to Effect.ts <span class="zh">6. 安利 Effect.ts</span></h2>
+
+<p class="en"><span class="ts">[04:33]</span>It's a reusable component or functionality that can be used by different parts of an application. They encapsulate common tasks or operations that are needed by different parts of an application. In other words, they're complex deep modules with simple interfaces. So if you're building anything backend in TypeScript, I really cannot recommend Effect enough. It has been incredible for me.</p>
+<p class="zh"><span class="ts">[04:33]</span>service 是一个可复用的组件或功能，应用的不同部分都能用它。它把应用各处都要用到的通用任务或操作封装起来。换句话说，它就是接口简单、内部复杂的深模块。所以只要你在用 TypeScript 写后端，我强烈推荐 Effect。它对我帮助巨大。</p>
+
+<h2>7. Thinking about meta programming so often <span class="zh">7. 经常思考「元编程」：定义自己的工作流程</span></h2>
+
+<p class="en"><span class="ts">[04:52]</span>Number seven is thinking about meta programming so, so often. Because I'm really always thinking about how to make my agent run AFK, in order to do that, I really need to define my own processes as a developer and really think about what I do. Now this is simple for building features which is you you know add the tests, then you build the feature, then you run the tests and the types and then you commit. But what about other stuff? What about triaging issues?</p>
+<p class="zh"><span class="ts">[04:52]</span>第七点：我非常频繁地思考元编程（meta programming）。因为我一直在想怎么让 agent 无人值守地跑，而要做到这一点，我得把自己作为开发者的工作流程定义清楚，认真想想我到底在做什么。写功能的流程很简单：先加测试，再写功能，然后跑测试和类型检查，最后提交。那别的事呢？比如分拣 issue（triage）？</p>
+
+<p class="en"><span class="ts">[05:17]</span>What about backlog pruning? What about task prioritization? All of these things that I do that I think I can delegate in some way to AI, or at least make part of the grunt work AFK while I still retain most of the control.</p>
+<p class="zh"><span class="ts">[05:17]</span>清理 backlog 呢？给任务排优先级呢？这些我在做的事，我觉得都能以某种方式交给 AI，或者至少把其中的体力活交给它无人值守地做，而大部分控制权仍在我手里。</p>
+
+<h2>8. Stop peppering your repo with docs <span class="zh">8. 别往仓库里塞满文档</span></h2>
+
+<p class="en">Number eight is a kind of sidebar issue which is that loads of people are peppering their repos with docs. Every time they make a plan they write it in Markdown and they put it in the code.</p>
+<p class="zh">第八点算是个题外话：很多人往仓库里到处塞文档。每做一次计划，就写成 Markdown 放进代码里。</p>
+
+<p class="en"><span class="ts">[05:40]</span>They do architectural decision records, they put those in the code as well and they just get stuffed and stuffed and stuffed with markdown files. So much so that every time the LLM searches for something, it's going to find stuff in the plans area. Now I don't think this is a good idea because you end up with doc rot. Doc rot is where the code base and the documentation about the code base have diverged. And so the LLM doesn't know which one to trust.</p>
+<p class="zh"><span class="ts">[05:40]</span>他们写架构决策记录（ADR），也放进代码里，仓库就这样被 Markdown 文件塞了一层又一层。多到 LLM 每次搜点什么，都会搜到计划目录里的东西。我觉得这不是好主意，因为最后会出现文档腐烂（doc rot）。文档腐烂指的是代码库和描述它的文档已经对不上了。于是 LLM 不知道该信哪个。</p>
+
+<p class="en"><span class="ts">[06:03]</span>Does it trust the documentation or does it trust the actual real code? And often it may just look at the documentation and go, I don't need to read the real code now because I've got the docs. So I think it's much more productive to actually just let the AI generate its own docs during exploration. That's what the explore phase is kind of for. Whenever you put an AI in your code base, it generates documentation for itself, turns your docs or turns your code into docs, and then it uses those docs to navigate the code base.</p>
+<p class="zh"><span class="ts">[06:03]</span>是信文档，还是信真正的代码？很多时候它看了文档就会想：「有文档了，我不用读真代码了。」所以我觉得更有效的做法是：干脆让 AI 在探索阶段自己生成文档。探索（explore）阶段本来就是干这个的。每次你把 AI 放进代码库，它都会给自己生成文档，把你的代码变成文档，再用这些文档来摸清代码库。</p>
+
+<p class="en"><span class="ts">[06:32]</span>The difference there is that those docs never go out of date because they've just been generated. They're generated just in time. So that's the right way to think about Explore is that it's just generating documentation.</p>
+<p class="zh"><span class="ts">[06:32]</span>区别在于这些文档永远不会过时，因为它们是刚生成的，是即时（just in time）生成的。所以理解 Explore 的正确方式是：它就是在生成文档。</p>
+
+<h2>9. Much higher cognitive load <span class="zh">9. 认知负担高得多</span></h2>
+
+<p class="en">And yeah, number nine, much higher cognitive load to keep up with the changes the LLM makes to the code base. Now this is true, but I feel like I'm getting better at number five, the deep gray box modules.</p>
+<p class="zh">然后第九点：要跟上 LLM 对代码库的改动，认知负担高得多。这确实存在，但我觉得自己在第五点，也就是深的灰盒模块上，做得越来越好了。</p>
+
+<p class="en"><span class="ts">[06:51]</span>And they are honestly saving my neck because as long as I see the tests passing and I trust what the AI has done and I review the tests and just give a cursory glance, make sure it's not doing any cheating, then I've noticed a little less cognitive load from using AI. However, I'm mostly also not parallelizing. I found that the stuff that I'm building doesn't really need me to parallelize lots of agents. And so if you were jumping from like four or five different projects and trying to run them all called coding in parallel, then I could see that being a bit gnarly. But I do also have ideas on how you might improve that too.</p>
+<p class="zh"><span class="ts">[06:51]</span>说实话，灰盒模块救了我。只要我看到测试通过、信任 AI 做的事，再审一下测试、粗略扫一眼，确认它没有作弊，我就发现用 AI 的认知负担小了一点。不过，我大多数时候也没有并行。我发现我在做的东西并不需要同时并行跑很多 agent。如果你要在四五个项目之间来回切，还想让它们全都并行跑 Claude Code（字幕原文为 "called coding"，疑为 Claude Code 的识别错误），那我能想象会挺棘手。不过对此我也有一些改进的想法。</p>
+
+<h2>Wrap-up <span class="zh">结语</span></h2>
+
+<p class="en"><span class="ts">[07:23]</span>So there we go, that's how it's rewired my brain really. Thinking a lot more about testing, thinking about the shape of modules, thinking about my own processes, hating on docs, and also trying to come up with strategies to reduce cognitive load. What do you think? How has AI coding rewired your brain? What are you paying more attention to now than you used to?</p>
+<p class="zh"><span class="ts">[07:23]</span>好了，这就是 AI 编程重塑我大脑的方式：多想测试，多想模块的形状，多想自己的工作流程，嫌弃文档，再想办法降低认知负担。你怎么看？AI 编程怎么重塑了你的大脑？你现在比以前更关注什么？</p>
+
+<p class="en"><span class="ts">[07:42]</span>Let me know. I'd love to learn more about what your feelings are when you're working with AI. Thanks for watching and I'll see you in the next one.</p>
+<p class="zh"><span class="ts">[07:42]</span>告诉我吧。我很想多了解你用 AI 干活时的感受。感谢观看，下期见。</p>
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
