@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poteto 谈一个月交付上千 PR（pstack）· 中文整理</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 780px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.75;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 20px; }
+  h1.title { font-size: 28px; margin: 0 0 10px; line-height: 1.35; }
+  .meta { color: #666; font-size: 14px; line-height: 1.6; }
+  .meta a { color: #1d9bf0; text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  .notice {
+    background: #fff8f2; border-left: 3px solid #d97757; border-radius: 4px;
+    padding: 10px 14px; margin: 18px 0 8px; font-size: 13.5px; color: #7a4a2e;
+  }
+  h2 { font-size: 22px; margin: 40px 0 12px; border-left: 4px solid #d97757; padding-left: 12px; line-height: 1.4; }
+  h2 .ts { font-size: 14px; color: #999; font-weight: normal; margin-left: 6px; }
+  h3 { font-size: 17px; margin: 26px 0 6px; color: #333; }
+  p { margin: 12px 0; color: #222; }
+  strong { color: #000; }
+  em { color: #b4531a; font-style: normal; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  ul, ol { margin: 10px 0 16px 4px; padding-left: 24px; }
+  li { margin: 6px 0; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  .summary { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 6px 24px 20px; margin-top: 36px; }
+  .summary h2 { border-left-color: #1d9bf0; }
+  .oneliner { background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; padding: 10px 14px; margin: 14px 0; }
+  .note { font-size: 12px; color: #999; margin-top: 60px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">Poteto（pstack 作者）谈如何在 SpaceX 一个月交付上千个 PR</h1>
+  <div class="meta">
+    嘉宾：Lauren Tan（网名 potato / poteto，pstack 作者，就职于 Cursor —— 片中称其为 "SpaceX AI"）<br>
+    主持：Matt Pocock · 直播时长约 65 分钟<br>
+    原视频：<a href="https://www.youtube.com/live/MN9dGgmLyso">https://www.youtube.com/live/MN9dGgmLyso</a>
+  </div>
+  <div class="notice">
+    本文为视频口语访谈的中文整理：已剔除语气词与重复、按 YouTube 原有章节重新组织为通顺中文，不丢失实质内容，非逐句对照字幕。自动字幕把 pstack 误听成 "PAC"、把 Grokbot 误听成 "grabbot/grockbot"，下文已按视频标题统一回正确产品名。中译供个人阅读参考，如与原视频有出入以原视频为准。
+  </div>
+</header>
+
+<h2>一、攀爬"信任阶梯"，以及为什么领域专长比以往更重要<span class="ts">0:00</span></h2>
+
+<p><strong>信任阶梯的起点。</strong>Lauren 的故事早于加入 Cursor。她原在 Meta 的 React 团队，倦怠后休假一个月，却跑去做副业项目（今年 2 月前后）。用 AI 写代码时她发现自己花大量时间在"微观管理"单个 agent。当时社区痴迷于"编排（orchestration）"，大家都还停在终端里、都在造自定义 orchestrator，她也被这个"书呆子陷阱"勾住了。退一步看，她意识到：耗在单个 agent 上太多，而且很难衡量一个 skill 的产出和影响，基本是在盲飞，但迭代很快。那个项目后来成了 pstack 的雏形（当时她并不知道），开源在 GitHub 的 <code>potatonodle</code>，含一批 skill 和一个 brain 目录。她真正想做的，是<strong>把自己的能力抽取出来交给 agent</strong>——本质是教 agent 像她那样写代码、那样走流程，skill 就是这件事的入口。</p>
+
+<p><strong>加入 Cursor 后。</strong>3 月入职，先做 agents window（卡顿严重）。因有 React 背景被叫去优化，初期全靠手动——盯火焰图、堆快照，找为什么慢。她再次撞上同一个领悟：<strong>自己才是瓶颈</strong>，是夹在 agent 和 Chrome DevTools 之间的"肉身代理（meat proxy）"，对此非常恼火。她发现早期做 skill 学到的经验（尤其是"验证"和严格作风）在这里极其相关，因为<strong>即便是前沿模型也倾向抄近道、做省事的事</strong>。所以她做的很多 skill，核心都是"如何让省事的做法恰好就是正确的做法"。</p>
+
+<p><strong>领域专长更重要了。</strong>很多人认为 AI 时代领域专长在贬值，Lauren 的看法相反。随着模型越来越强（她很喜欢 Opus 5.5），瓶颈不再是 agent，而是<strong>你把意图和目标清晰表达出来、让 agent 能理解并执行的能力</strong>。因此有深厚领域专长的人反而优势巨大——哪怕是医生、律师这类非工程专家，只要懂一点技术、会用 agent、脑中有清晰愿景并能清楚表达，就能造出很好的产品。这个时代真正的瓶颈是<strong>意图和愿景向 agent 的传递</strong>。</p>
+
+<p><strong>语言的力量。</strong>Matt 补充，自 agent 出现后他就痴迷于"措辞"——怎么让表达更锋利、短语里藏了什么。他喜欢找到一个能被 agent "钩住"、进而在思维链里反复强化的词。比如 TDD——用不用 TDD 其实不重要，重要的是你让 agent 去想测试、去换种方式排优先级。"grilling（拷问）"之所以有效，也是因为它能把那些关键词从你（或 agent）嘴里逼出来。Lauren 也借鉴了 Matt 的技巧，比如"消除同义反复（tautological）的测试"——agent 爱写一堆没用的测试，而 "tautology" 这个词把大量意图压缩进了一个词里。两人都着迷于语言：自然语言与编程语言在 agent 时代合流，归根结底都是沟通。（Matt 提到自己是戏剧学位出身。）</p>
+
+<h2>二、米其林厨房的比喻<span class="ts">11:41</span></h2>
+
+<p>Lauren 不太喜欢"软件工厂（software factory）"这个词——不是不准确，而是"工厂"容易让人联想到缺乏质量和匠心，而质量和用户体验恰恰是技术人最在乎的。她更倾向用<strong>米其林厨房</strong>：更有志向，而且她叫 potato、也爱做饭。</p>
+
+<p>比喻的核心：</p>
+<ul>
+  <li><strong>家庭厨师（home cook）</strong>：一个人包办所有——切菜、备料、收拾，是独角戏。大多数人一想到"全家人涌进我厨房、不知道工具在哪"就压力山大（厨房最大容量 = 1 人）。</li>
+  <li><strong>成为主厨（chef）</strong>：不再自己做所有菜，而是像厨房的 tech lead / CEO——组织整个厨房：何时订食材、怎么存、何时备料……这是一整份"不只是做菜"的工作。</li>
+</ul>
+
+<p>这完美映射今天的工程师：<strong>你不再亲自写代码（由 agent 来写），但你作为人仍对最终产出负责</strong>，你的名字、声誉绑在成果上。所以你如何布置"厨房"——skill、环境、codebase——就是构建产品的新"食材"。</p>
+
+<p><strong>关键在于你能改造 agent 所处的环境。</strong>很多人以为模型好坏是厂商的事、自己无能为力，但其实你能改 codebase、能给 agent 配验证工具、让它自查己过。Lauren 投入在验证上的精力，正是建立信任的那根杠杆。</p>
+
+<h2>三、验证、确定性，与受约束的 codebase<span class="ts">17:05</span></h2>
+
+<p><strong>验证是最重要的 skill。</strong>就算你不用 pstack，工具箱里最该有的单项 skill 就是 verification。含义：给 agent 配上"手和眼"——让它能真正运行代码、像真人用户一样交互、能 debug、取 trace 和快照。这也是 Lauren 加入 Cursor 后做的第一个 skill，正是它让她真正开始爬信任阶梯；此前 how / why / unslop 等 skill 再好，她仍是夹在 agent 和产出之间的代理。<strong>agent 看不到自己工作的结果，就无法迭代。</strong>所谓 "loop（循环）"听起来抽象，但让它成为循环的最关键部分就是验证——agent 能自验，就把人从回路里拿掉了。</p>
+
+<p>由此可做 <strong>hill climbing（爬山）</strong>：有了评分标准（rubric）和循环，agent 就能持续改进（她提到 Karpathy 的 "auto research" 也含这类想法）。如今 Cursor / SpaceX AI 每个 app 都有自动维护的验证 skill，已成团队的关键基础设施。</p>
+
+<p><strong>为验证专门写 CLI。</strong>灵感来自去年底 / 今年初大家对 context window 的担忧（当时 compaction / summarization 还不好，社区有个梗：agent 一旦压缩过一次，整个会话后面就"变笨"）。做法：<strong>把 skill 里确定性的部分抽出来编码成脚本 / CLI，只把需要判断的部分留给 agent</strong>。她把 agent 的工作想象成一条梯度：一端是纯判断（需要思考、拼接多块上下文），另一端是纯机械（如把代码从一种模式重构成另一种）。机械的部分不该每次都让 agent 现想。</p>
+
+<p>CLI 本身不神奇——就是一堆粘合代码，调 Playwright 和 Chrome DevTools 协议、调一堆 API。但它的价值在于：<strong>对 skill 隐藏信息、让 skill 保持小巧</strong>，把复杂的确定性逻辑下沉进脚本，使 agent 更一致地做事。没有 CLI 时，每个 agent 都"从头重建世界"、各做各的，既浪费上下文也浪费速度（上个 agent 写好又丢弃，下个重写）。做成 CLI 放进 skill，所有 agent 共享同一块。由此引出一条核心原则：<strong>高效利用确定性与非确定性</strong>——让 agent 在非确定部分发光，机械部分交给纯确定性（迁移时尤其明显，靠 codemod、爬 AST 机械变换，而非让 agent 来做）。</p>
+
+<p><strong>把易错点"焊进"环境。</strong>凡是你发现 agent 老出错的地方，就让它在环境里<strong>变得不可能发生</strong>。这归结到代码质量。Lauren 认同的"好 codebase"定义：<strong>易于做改动而不出乱子</strong>——即有大量护栏、把 agent 和人都约束在很窄的路径上。她甚至为团队的 Electron app 做了内部框架 <strong>Dune</strong>（类似内部版 Next.js），带很严的 lint 规则，codebase 设计成"做一件事基本只有一种方式"：用大量约定式模式，每个 feature 进自己的目录，有注册表爬 codebase 自动发现 feature。这样<strong>很难写出坏代码</strong>，既省自己的脑力，agent 也不用再操心——想加功能就进新 feature 目录，不会往"上帝文件（god file）"里追加。（Grokbot 最初几版就是约 8 个上帝文件、每个至少上万行，被迫拆小。）</p>
+
+<p>她把这与 TypeScript 的<strong>类型收窄（type narrowing）</strong>类比：从很宽的类型，通过 type guard、运行时检查收窄到"这不只是 string，而是一个常量"。约束 codebase 就是在收窄可能性空间，范畴论意义上把可能的类型数压到"只有一种"。方法论：<strong>观察 agent 如何失败，每见到一个错误就想"怎么把它变成一条 lint 规则、让 codebase 从根上不可能出这个错"</strong>。</p>
+
+<h2>四、一个月 2500 个 PR 是怎么发生的：内外循环与协调者 agent<span class="ts">34:08</span></h2>
+
+<p><strong>前提是环境。</strong>没有先把"厨房、刀具、工具"准备好，根本做不到高量 PR。Lauren 把它想成：她花时间建好了一个厨房、一家餐厅，现在可以人不在场也照常运转——于是能开连锁（第二家、第三家餐厅）。她像 Gordon Ramsay 一样把执行主厨教会、厨房调得完美，就腾出手开新店。每个大项目 / 大会话就像一家餐厅，她同时开多家，根据介入程度在它们之间"直升机式"巡飞。</p>
+
+<p><strong>内循环 vs 外循环。</strong></p>
+<ul>
+  <li><strong>内循环（inner loop）</strong>：她的 agent 工程师们在代码里朝着某个意图（或意图的一个快照）推进。问题是<strong>快照会过时</strong>——新信息出现，过去得由她当代理把上下文转交给 agent。</li>
+  <li><strong>外循环（outer loop）</strong>：bug 报告、功能请求、后端限制等信息散落在 Slack / Linear / X / 邮件，这些外部系统原本没接进内循环。</li>
+</ul>
+
+<p><strong>把两个循环接起来威力巨大</strong>：agent 能自己去取上下文。比如接上 Slack（用 Slack MCP 或自建 harness 订阅某频道），告诉 agent "订阅这个频道，一旦有 bug 报告就去分流：复现问题、用我们已建好的验证 skill 确认 bug 在 main 上仍存在、而不是用户环境 / 数据 / 漏装依赖所致"。因为前面已经建立了足够信任，她信得过这些 agent 能独立理解并核实 bug。</p>
+
+<p>贯穿始终的大主题：<strong>不断问"我在哪一环是瓶颈？为什么 agent 需要我来回答这个问题？"</strong>，然后设法让 agent 自己回答——不是靠幻觉或猜，而是靠真实数据。她觉得 "company brain / context graph" 这类词过于复杂：本质就是把"原本得我亲自传递的信息"教会 agent 自取，从而把自己移出回路。</p>
+
+<p><strong>协调者 agent（coordinator / 首席幕僚）。</strong>她不是手动开 2500 个会话。Cursor 的新功能 <strong>Projects</strong> 提供云端协调者 agent——有自己的电脑，本身不干活，而是<strong>委派、编排、监督一串任务并 spawn 子 agent</strong>，像执行主厨 / chief of staff。当一批 issue 涌入（比如一次 30 个），协调者能自行判断并分发，还能用不同的 agent 拓扑高效分配任务。</p>
+
+<p><strong>连接方式。</strong>Grokbot（外循环）负责连接器——邮件、日历、Slack、Plaid 等，持续监听并把外部上下文喂给 Cursor Projects（内循环），甚至不用打开 Cursor，直接让 Grokbot "为这一串相关任务建个 project"。她引用 Netflix 时期管理者常说的 <strong>"context not control（给上下文，别控制）"</strong>：与其微观管理，不如教 agent / 工程师自给自足。</p>
+
+<p><strong>为什么循环里有这么多 agent。</strong>因为同一来源涌入的多个相似 bug 报告若各自 spawn 单个 agent，会重复劳动；而<strong>把多个相近报告放在一起看，反而能看清真正的问题层级</strong>——单看一个报告以为 bug 在这，看一批才发现其实在更上游。协调者既能执行，又能"看见森林"。</p>
+
+<p><strong>另一个 PR 来源是读代码（"gardening / 园艺"）。</strong>2500 个 PR 不是 2500 个功能，很大一部分是"园艺"维护。好环境不只帮她和她的 agent，也帮团队新人——有好环境，新人第一天就能产出好代码，不必先交一堆低质 PR。</p>
+
+<p><strong>用缓冲队列而非立即修。</strong>她有个 agent 持续扫 React 的坑（foot guns），但<strong>不让它立刻修，而是把发现追加进一个文档</strong>；每隔几天她去看，常发现"这些其实是同一件事"。纯执行模式（来单就疯狂处理）容易错过大局；<strong>留个缓冲 / 队列反而逼你看大局</strong>，人（或 agent）能从这些产出物里识别出单独修 bug 时会错过的模式。这也是 chief of staff agent 的价值：既执行，又能看见森林。</p>
+
+<h2>五、规模化审查，以及"趁你睡觉就合并"<span class="ts">50:23</span></h2>
+
+<p><strong>抽样，而非逐个尝。</strong>你不想从此再也不尝自己的菜，但规模上来后不可能每道菜都尝，于是转为<strong>抽样</strong>。像工厂质检：不可能看每一件，而是每天进去抽看 PR 质量、严格审视 agent 写的代码，琢磨其中的低效和坏模式，然后<strong>去纠正环境而非那个单独的 agent</strong>——偶发的一次就算了，但若发现多个 agent 犯同样的错、抄同样的近道、到处传播同一个 workaround，那就是信号，该去改 skill、约束、lint、类型系统，让这问题不再复发。这样做够多次，codebase 就约束到能引导你、让你可以直接走开。她坦言这<strong>很难达到</strong>，不是用了 pstack 就能轻松做到，需要大量时间去观察 agent 在哪失败、刻意而审慎地设护栏。</p>
+
+<p><strong>这算不算"关灯工厂（dark factory）"。</strong>从某种意义上算——她睡觉时 agent 24/7 工作、自己合并 PR。她有 10 多个"首席幕僚"，各管一块：一个管 Grokbot 桌面 app 性能、一个修用户上报的 bug、一个纯好玩地尝试用别的语言重写成原生 app。达到这一步后，<strong>她在 PR 合并之后才审查</strong>——告诉 agent 开 full autopilot，触发一轮非常密集严格的验证循环：为每个 PR spawn 一批验证者 agent，<strong>fuzzing（真的跑起来、到处点、像真人那样用）</strong>找回归和实现里的 bug，自己修，反复直到 PR 可合并。很烧 token，但可调（把 10 个验证者降到 1 个，或只让 agent 自验）。<strong>验证 + 环境</strong>这组合才是让她敢走开、让 agent 自行合并的底气。她早上看提交历史，有问题就 revert / 改 / 加新 lint 规则。第一次开"关灯工厂"很吓人（怕半夜闯 SEV、搞坏东西），需要勇气，但如今她睡得好多了。</p>
+
+<p><strong>但这不是 Karpathy 式 vibe coding。</strong>（Matt）vibe coding 是"仿佛代码不存在、你忘了还有代码这回事"；Lauren 的路子完全相反——<strong>代码和环境是核心</strong>，环境烂则产出烂（garbage in, garbage out）。或许餐厅 / 厨房比工厂更贴切：即便开了连锁，你偶尔还是会去店里探头尝尝味道。<strong>抽样优于阻塞（sampling instead of blocking）</strong>很重要。</p>
+
+<p><strong>单向门 vs 双向门。</strong>（Matt 提问，面向医疗 / 法律 / 金融等高风险场景）有些 PR 是双向门（合了能轻松 revert），有些是单向门（会造成数据丢失等不可轻易回退的后果）。若你的 PR 多是单向门怎么办？Lauren：<strong>取决于该领域工作的可验证性</strong>。可编程验证的领域，单向门某种意义上变成双向门；难以程序化验证的领域就很难走到这一步。软件工程大多较可验证（非全部），数学的某些部分（如写证明）也可验证。她展望未来会出现更多<strong>面向 agent 的编程语言</strong>，并提到一门有意思的语言 <strong>Bend</strong>——把编程和证明结合起来。过去写形式化证明要用 Lean、TLA+ 等单独语言，配 solver 确认覆盖了所有情形、没有竞态。结论：<strong>如果 agent 能以给你信心的方式真正验证工作（编译通过、证明表明正确），那为什么不直接合并？</strong>但并非所有领域都可验证，这是个行业尚未有答案的难题。</p>
+
+<h2>结尾：skill 就是流程，人人该有自己的刀<span class="ts">约 58:00</span></h2>
+
+<p>Matt 问如何把 pstack 和他自己那套 skill 结合。Lauren 认同 Matt 的观点：<strong>skill 本质就是流程——把流程变成语言，说到底就是 markdown、就是英文</strong>，所以可以随意编织组合。但她强调<strong>每个人都该有自己的一套刀</strong>：厨师换餐厅会带着自己的刀；信任的本质是信任你自己磨过、摸透的工具，每个人的 skill 组合都会不一样。</p>
+
+<p>她特别推荐 Matt 当天分享的一个技巧：<strong>翻自己过去的会话记录（transcript）</strong>——那是上下文的宝库、是"流程的实体化"，不是脑中抽象的想法，而是真实发生过的过程，能从中抽出大量信息，把你反复纠正 agent、反复介入之处提炼成 lint 规则或可复用 skill，让 agent 不再重复犯错。pstack 里有个 skill 就叫 <strong>recall</strong>，正是干这个：她当初做 Cursor 的虚拟化、bug 很多，每开新会话都想把上一会话的好上下文带过来，于是把"去翻过去的 transcript"这套 workflow 压缩成 recall，免得每次写长长一段"去看这些聊天记录……"。</p>
+
+<p>她还谈到 skill 的演化：<strong>去年的 skill 更像实现细节（精确到该用哪些脚本命令）；用最新模型可以把这些删掉，只聚焦 workflow 本身</strong>——skill 越来越像"一串步骤、你的流程"，会越来越小、越来越紧凑。skill 的迷人之处在于<strong>可塑</strong>：随便读、随便组合（把 Wayfinder 和 potato mode 拼成你自己的自定义 mode），里面没有魔法，就是词。真要说有魔法，也只在于选的词、用的短语，以及把抽象流程转成语言时所做的思考；一旦这份思考做完，它就摊在表面，你拿来用就是。</p>
+
+<div class="summary">
+<h2>总结</h2>
+
+<div class="oneliner"><strong>一句话：</strong>这场访谈讲的是如何从"微观管理 1 个 agent"进化到"睡觉时上千个 agent 自行交付 PR"——核心不是更强的模型，而是<strong>环境 + 验证 + 信任</strong>三件事的工程化。</div>
+
+<p><strong>九个要点：</strong></p>
+<ol>
+  <li><strong>信任阶梯</strong>：你越信任 agent 就越能放手、越能规模化。爬梯子的关键动作是让 agent 能<strong>自验证</strong>，把你这个"肉身代理"从回路里拿掉。</li>
+  <li><strong>验证是第一 skill</strong>：给 agent 配"手和眼"——能跑代码、像真人一样用、能 debug / 取 trace。没有验证就没有真正的 loop，也无从建立信任。</li>
+  <li><strong>领域专长不贬反升</strong>：模型越强，瓶颈越是"你能否清晰表达意图"。能清楚表达愿景的领域专家优势巨大。</li>
+  <li><strong>把确定性焊进环境</strong>：把 skill 里机械、确定的部分抽成 CLI / 脚本，只给 agent 留需要判断的部分；把 agent 老犯的错变成 lint 规则 / 约束，让坏代码"写不出来"（她的内部框架 Dune + 约定式 feature 目录）。</li>
+  <li><strong>米其林厨房 &gt; 软件工厂</strong>：你不再自己做菜（写码），但对成果和声誉负责；你的活儿是布置厨房（环境 / skill / codebase）。</li>
+  <li><strong>内外循环相连</strong>：内循环是 agent 朝意图写码，外循环是 Slack / Linear / X 里的 bug 与需求。用连接器（Grokbot）把外部上下文自动喂给内循环（Cursor Projects），agent 就能自取上下文——<strong>"给上下文，别控制"</strong>。</li>
+  <li><strong>协调者 agent</strong>：像执行主厨 / chief of staff，自己不干活，只委派编排子 agent；把一批相关 issue 聚在一起看，能看清真正的问题层级、避免重复劳动。用缓冲队列而非即时修，逼自己看大局。</li>
+  <li><strong>规模化审查靠抽样</strong>：不可能逐个审，像工厂质检般抽样；发现多个 agent 犯同样错，就去改环境而非单个 agent。开 full autopilot 时为每个 PR spawn 验证者 agent 做 fuzzing、自修到可合并，"趁睡觉合并"，早上看提交历史再纠偏。</li>
+  <li><strong>单向门的边界</strong>：能否让 agent 自行合并，取决于该领域<strong>可验证性</strong>。可验证（软件、部分数学 / 形式化证明）就敢合；不可验证的高风险场景仍是开放难题。她看好未来出现把编程与证明结合的 agent 原生语言（如 Bend）。</li>
+</ol>
+
+<p><strong>skill 观：</strong>skill 就是"流程变成的语言"，没有魔法，可随意组合；但人人该磨自己的刀，并从<strong>自己过去的会话记录</strong>里挖流程、提炼成 skill。</p>
+</div>
+
+<p class="note">中文整理供个人阅读参考，如与原视频有出入以原视频为准。</p>
+
+</body>
+</html>
