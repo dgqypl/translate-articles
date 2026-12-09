@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Building always-on agents · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Building always-on agents
+    <span class="zh">搭建常驻 agent</span>
+  </h1>
+  <div class="meta">作者：William Hu（Anthropic）· 2026-11-13 · 原文：<a href="https://claude.com/resources/articles/building-always-on-agents">https://claude.com/resources/articles/building-always-on-agents</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="en">Over the past few months, we’ve seen a resurgence of always-on agents.</p>
+<p class="zh">过去几个月，我们看到常驻 agent（always-on agent）重新流行起来。</p>
+
+<p class="en">Always-on agents are stateful and proactive, meaning they manage context across sessions and take actions without direct supervision. Underneath, they run on the same <a href="https://www.anthropic.com/research/building-effective-agents">core loop</a> as other agents. The difference is the surrounding architecture, which is built from primitives that control when the agents wake up, what carries over between runs, and how their work reaches the user.</p>
+<p class="zh">常驻 agent 有状态、会主动，也就是说，它们能跨会话管理上下文，并在没有直接监督的情况下采取行动。底层它们跑的是和其他 agent 一样的<a href="https://www.anthropic.com/research/building-effective-agents">核心循环</a>。区别在于外围架构：它由一组基本组件（primitive）搭成，这些组件决定 agent 何时醒来、哪些东西在多次运行之间延续，以及它的工作成果如何送达用户。</p>
+
+<p class="en">The resurgence is largely due to recent model advancements, which have made always-on agents more practical to run. First, the latest models have better judgment: they’re more reliable at understanding user intent and knowing when to check in. Second, intelligence is becoming cheaper, with long-horizon tasks benefiting the most. For example, on <a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence">one long-horizon coding benchmark</a>, Opus 5.5 cost 78% less per solved task than Opus 5, compared with 40% less on typical workloads.</p>
+<p class="zh">重新流行主要得益于近期的模型进步，让常驻 agent 跑起来更现实。第一，最新模型判断力更好：更能准确理解用户意图，也更清楚什么时候该找用户确认。第二，智能越来越便宜，长跨度任务受益最大。比如在<a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence">一个长跨度编码 benchmark</a> 上，Opus 5.5 每解决一个任务的成本比 Opus 5 低 78%，而在常规工作负载上低 40%。</p>
+
+<p class="en">Customers have started to ask us how to integrate this type of experience into their own products. Some companies want to make their existing agents more proactive, while others are looking to <a href="https://claude.dev/blog/building-effective-agent-automations/">build them from the ground up</a>.</p>
+<p class="zh">客户开始问我们如何把这种体验集成进自己的产品。有些公司想让现有 agent 更主动，另一些则想<a href="https://claude.dev/blog/building-effective-agent-automations/">从零搭建</a>。</p>
+
+<p class="en">This post breaks down the primitives behind always-on agents and walks through how they fit together.</p>
+<p class="zh">本文拆解常驻 agent 背后的基本组件，并讲清它们如何组合在一起。</p>
+
+<h2>The cycle behind the always-on agent <span class="zh">常驻 agent 背后的循环</span></h2>
+
+<p class="en">An always-on agent is not actually “always on.” This is just a description of the user experience.</p>
+<p class="zh">常驻 agent 其实并不“一直在线”。这只是对用户体验的描述。</p>
+
+<p class="en">In reality, the agent spends most of its time asleep, waking up periodically to do work. Each stretch of work is called a <em>run</em>: the agent receives an event, completes its task, and then saves information about what happened. A run works inside a <em>session</em>, which is the transcript of messages and tool calls. Once the run is finished, the agent goes back to sleep, and the cycle repeats indefinitely.</p>
+<p class="zh">实际上，agent 大部分时间在休眠，定期醒来干活。每一段工作叫一次<em>运行（run）</em>：agent 收到一个事件，完成任务，然后保存这次发生了什么。运行发生在<em>会话（session）</em>之内，会话就是消息和工具调用的记录（transcript）。运行结束后 agent 回去休眠，如此无限循环。</p>
+
+<img src="https://assets.claude.com/5dc803bf06d6e92e4aecae762da096626e2fa9ec.gif" referrerpolicy="no-referrer" alt="常驻 agent 时间线动图：长时间休眠不耗 token，间或短暂运行。每次运行四步：事件到达、会话开始、agent 循环运行、写回跨运行保存的状态。">
+
+<h2>The core primitives <span class="zh">核心基本组件</span></h2>
+
+<p class="en">The surrounding architecture of an always-on agent has five core primitives: an event inbox, timers, memory, permissions, and an outbox.</p>
+<p class="zh">常驻 agent 的外围架构有五个核心基本组件：事件收件箱（event inbox）、定时器（timer）、记忆（memory）、权限（permission）和发件箱（outbox）。</p>
+
+<blockquote>
+<p class="en"><strong>Ways to build</strong></p>
+<p class="zh"><strong>搭建方式</strong></p>
+<p class="en">You can custom build these using the Messages API or Agent SDK, or use Claude Managed Agents (beta) to run the loop and access hosted components for scheduling, memory, and permissions.</p>
+<p class="zh">你可以用 Messages API 或 Agent SDK 自己搭这些组件，也可以用 Claude Managed Agents（beta）来跑循环，并使用它托管的调度、记忆和权限组件。</p>
+<p class="en">The first option provides you the most flexibility, but also the most ownership, over the agent infrastructure. The second option can accelerate your build, but you may still need to build some pieces yourself. The article below assumes a custom build. We walk through the Claude Managed Agents approach at the end.</p>
+<p class="zh">第一种方式对 agent 基础设施的灵活度最高，但你要负责的也最多。第二种能加快搭建，但有些部分可能仍得自己做。下文默认是自建，最后再介绍 Claude Managed Agents 的做法。</p>
+</blockquote>
+
+<p class="en">Let’s take a look at each component.</p>
+<p class="zh">下面逐个看。</p>
+
+<h3>Event inbox <span class="zh">事件收件箱</span></h3>
+
+<p class="en">Most AI agents only run when the user sends a message. In contrast, always-on agents can be triggered by many types of events, including webhooks, scheduled tasks, and background jobs.</p>
+<p class="zh">大多数 AI agent 只在用户发消息时才运行。常驻 agent 则可以被多种事件触发，包括 webhook、计划任务和后台作业。</p>
+
+<p class="en">One tempting approach is to have each event source call the agent directly, but that has a few failure modes. For example, two events arriving at the same time can start competing runs, and a crash can lose an event entirely.</p>
+<p class="zh">一个诱人的做法是让每个事件源直接调用 agent，但这有几种失败方式。比如两个事件同时到达，会启动相互竞争的运行；一次崩溃可能让某个事件彻底丢失。</p>
+
+<p class="en">This is where the event inbox comes in. Instead of calling the agent, every source sends an event to an inbox, where a worker picks it up.</p>
+<p class="zh">这就是事件收件箱的用处。各个事件源不直接调用 agent，而是把事件发到收件箱，由一个 worker 取走处理。</p>
+
+<p class="en">The simplest version has three components:</p>
+<p class="zh">最简单的版本有三个部分：</p>
+
+<ul class="en">
+<li>A durable list of events, usually a database table;</li>
+<li>A handler, usually an HTTP endpoint, that writes events to the list; and</li>
+<li>A worker, usually a background service, that reads from the list.</li>
+</ul>
+<ul class="zh">
+<li>一个持久化的事件列表，通常是一张数据库表；</li>
+<li>一个 handler，通常是 HTTP 端点，负责把事件写进列表；</li>
+<li>一个 worker，通常是后台服务，负责从列表读取。</li>
+</ul>
+
+<p class="en">The inbox should track the status of each event, and events can be deduplicated based on unique identifiers from the source. A relational database works well for the inbox, with every event appended as a new row. We recommend starting with one inbox per user, but you can split this further if you need more parallelism.</p>
+<p class="zh">收件箱应跟踪每个事件的状态，并可根据来源给出的唯一标识去重。关系型数据库很适合做收件箱，每个事件追加为一行。我们建议先从每个用户一个收件箱开始，需要更高并行度时再进一步拆分。</p>
+
+<img src="https://assets.claude.com/bb08543a505cea3a24c88c718ceec4405e9c0a79.png" referrerpolicy="no-referrer" alt="事件收件箱示意图：handler（HTTP 端点）把事件写入收件箱（跟踪状态、去重的数据库表）并唤醒 worker；worker 读取待处理事件、启动运行、等待结束并把事件标记为完成。">
+
+<p class="en">When a new event comes in, the handler writes the event to the inbox and wakes the worker. The worker reads whatever is pending and starts a run. Events that continue earlier work, such as a reply from the user, resume an existing session, while everything else starts a new session.</p>
+<p class="zh">新事件到来时，handler 把它写进收件箱并唤醒 worker。worker 读取所有待处理事件并启动一次运行。延续先前工作的事件（比如用户的回复）恢复已有会话，其余事件则开新会话。</p>
+
+<p class="en">From there, the worker passes the events to the agent loop, waits for the run to finish, and marks the corresponding events as done. The implementation details can get tricky, so here are a few best practices:</p>
+<p class="zh">接着 worker 把事件交给 agent 循环，等运行结束，再把对应事件标记为完成。实现细节可能很棘手，下面是几条最佳实践：</p>
+
+<ul class="en">
+<li><strong>The handler should acknowledge events quickly</strong>. Some sources, such as webhook providers, treat slow responses as failures. The handler can still run lightweight checks, but any deeper verification, such as checking for prompt injection, should be done during the run.</li>
+<li><strong>The inbox should be the source of truth</strong>. When the worker is woken up, it should pull the latest events from the inbox first. That way, if the worker dies mid-run, a new one can pick up the same event and retry.</li>
+<li><strong>An inbox should only have one active worker at a time</strong>. This prevents two runs from duplicating work or overwriting each other. When a new event shows up mid-run, you can either push it to the next run, fold it into the current run, or interrupt and restart.</li>
+<li><strong>The worker should batch pending events together.</strong> For example, if the user sends several messages in a row, the worker can merge them into a single run, so the agent only needs to reply once.</li>
+</ul>
+<ul class="zh">
+<li><strong>handler 要快速确认事件。</strong>有些来源（比如 webhook 提供方）会把慢响应当成失败。handler 仍可做些轻量检查，但更深入的验证（比如检查提示词注入）应放到运行中做。</li>
+<li><strong>收件箱是唯一可信来源（source of truth）。</strong>worker 被唤醒后应先从收件箱拉取最新事件。这样即使 worker 在运行中途挂掉，新的 worker 也能接手同一事件重试。</li>
+<li><strong>一个收件箱同一时间只能有一个活跃 worker。</strong>这能防止两次运行重复干活或互相覆盖。运行中途来了新事件，可以推到下一次运行、并入当前运行，或者中断后重新开始。</li>
+<li><strong>worker 应把待处理事件合并批处理。</strong>比如用户连发几条消息，worker 可以把它们合成一次运行，agent 只需回复一次。</li>
+</ul>
+
+<h3>Timers <span class="zh">定时器</span></h3>
+
+<p class="en">Together with the event inbox, timers let always-on agents be proactive. Timers generally fall into one of two categories: <em>follow-ups</em> or <em>schedules</em>. A follow-up is a deadline that the agent sets for itself, such as checking in on a reply. A schedule, on the other hand, is a recurring task that happens on a known cadence, such as a daily newsletter.</p>
+<p class="zh">定时器和事件收件箱一起，让常驻 agent 能主动行事。定时器一般分两类：<em>跟进（follow-up）</em>和<em>计划（schedule）</em>。跟进是 agent 给自己定的截止时间，比如回头看看某条回复。计划则是按已知节奏重复的任务，比如每日简报。</p>
+
+<p class="en">Timers live in their own durable store, usually another database table, separate from the inbox. The inbox should only hold events that are ready to be worked on. A follow-up and a schedule can share a similar schema, but a schedule needs to track its recurrence as well.</p>
+<p class="zh">定时器放在独立的持久化存储里，通常是另一张数据库表，与收件箱分开。收件箱只该存放已经可以处理的事件。跟进和计划可以用相似的 schema，但计划还要记录重复规则。</p>
+
+<img src="https://assets.claude.com/c16694e6d979a2ace84d03da0544297b7245c0a8.png" referrerpolicy="no-referrer" alt="定时器示意图：一次运行在数据库表里设定定时器（agent 设的跟进或用户设的计划）；调度器找出到期项，往事件收件箱加事件，从而启动下一次运行。">
+
+<p class="en">A timer doesn’t initiate a run on its own. Instead, a scheduler, usually a background service, polls the store at a fixed interval and fires anything that’s due. On each pass, the scheduler:</p>
+<p class="zh">定时器本身不会启动运行。由一个调度器（scheduler，通常是后台服务）按固定间隔轮询存储，触发所有到期项。每一轮，调度器会：</p>
+
+<ul class="en">
+<li>Scans the store and finds timers that are due.</li>
+<li>Updates each timer based on its category.
+  <ul>
+  <li>A follow-up should be marked as done.</li>
+  <li>A schedule should get its due time updated to the next occurrence.</li>
+  </ul>
+</li>
+<li>Adds an event to the inbox and wakes the worker.</li>
+</ul>
+<ul class="zh">
+<li>扫描存储，找出到期的定时器。</li>
+<li>按类别更新每个定时器。
+  <ul>
+  <li>跟进标记为完成。</li>
+  <li>计划把到期时间更新为下一次。</li>
+  </ul>
+</li>
+<li>往收件箱加一个事件，并唤醒 worker。</li>
+</ul>
+
+<p class="en">For the scheduler, you can either build your own service or use a durable execution engine.</p>
+<p class="zh">调度器可以自己写服务，也可以用持久执行引擎（durable execution engine）。</p>
+
+<h3>Memory <span class="zh">记忆</span></h3>
+
+<p class="en">Always-on agents work across many disjointed runs and rely on memory to maintain continuity.</p>
+<p class="zh">常驻 agent 在许多互不相连的运行之间工作，靠记忆保持连续性。</p>
+
+<p class="en">Similar to the event inbox and timers, memory should have its own store. In our products, such as Claude Code’s <a href="https://code.claude.com/docs/en/memory">auto memory</a> and the Messages API’s <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">memory tool</a>, this is implemented as a directory of files. For an always-on agent, the directories should map to durable storage, usually a database or an object store. This way memories outlive the worker.</p>
+<p class="zh">和事件收件箱、定时器一样，记忆也该有自己的存储。在我们的产品里，比如 Claude Code 的 <a href="https://code.claude.com/docs/en/memory">auto memory</a> 和 Messages API 的 <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">memory tool</a>，记忆实现为一个文件目录。对常驻 agent 来说，这些目录应映射到持久化存储，通常是数据库或对象存储。这样记忆的寿命比 worker 更长。</p>
+
+<p class="en">As a rule of thumb, memory should only hold what the agent can’t look up again. If something already lives in another system, such as an issue tracker, you should save a pointer instead. Here is a breakdown of the types of memory an always-on agent should store:</p>
+<p class="zh">经验法则：记忆只存 agent 没法再查到的东西。如果某样信息已经在别的系统里（比如 issue tracker），就只存一个指针。常驻 agent 应存的记忆类型如下：</p>
+
+<ul class="en">
+<li><strong>User instructions:</strong> Any instructions from the user about agent behavior should be saved in their own file and loaded at the start of every run. The user won’t always be around to steer the agent, so the instructions have to carry over between runs.</li>
+<li><strong>User notes:</strong> The agent should save what it’s learned about the user, such as their role, their preferences, or any corrections they’ve given. You can start with one file and move to several small files as the notes grow. In the latter case, only an index is loaded at the start of each run, but the agent can pull the individual files into context when it needs more details.</li>
+<li><strong>Past messages:</strong> The agent should keep track of what it’s already told the user so nothing is repeated. It can either store this in a separate file that’s loaded at the start of each run, or have the worker load the agent’s last few messages with the user.</li>
+<li><strong>Task progress:</strong> For each ongoing task, the agent should keep a progress file that covers what’s been done and what’s left. Any new run can then read that file and pick up where the previous run left off. Similar to user notes, only an index is loaded at the start of each run, but the agent can pull the individual files into context when it needs more details.</li>
+</ul>
+<ul class="zh">
+<li><strong>用户指令：</strong>用户关于 agent 行为的所有指令都应单独存一个文件，每次运行开始时加载。用户不会一直在旁边引导 agent，所以指令必须跨运行延续。</li>
+<li><strong>用户笔记：</strong>agent 应保存它对用户的了解，比如角色、偏好或给过的纠正。可以先用一个文件，笔记变多后拆成几个小文件。拆分后每次运行开始只加载一个索引，agent 需要细节时再把具体文件拉进上下文。</li>
+<li><strong>过往消息：</strong>agent 应记住已经告诉过用户什么，避免重复。可以存在单独文件里、每次运行开始时加载，也可以让 worker 加载 agent 和用户最近的几条消息。</li>
+<li><strong>任务进度：</strong>每个进行中的任务，agent 都应维护一个进度文件，记录做了什么、还剩什么。之后任何一次新运行都能读这个文件，接着上次的进度继续。和用户笔记一样，每次运行开始只加载索引，需要细节时再拉取具体文件。</li>
+</ul>
+
+<p class="en">The diagram below shows one example setup.</p>
+<p class="zh">下图是一个示例配置。</p>
+
+<img src="https://assets.claude.com/e5d209d7ef9b3455dec8a27b777dc12bdf806699.png" referrerpolicy="no-referrer" alt="记忆配置示例（文件目录）：instructions.md、index.md、reported.md 每次运行开始时加载；notes/ 和 progress/ 文件夹按需读取。agent 在运行中写入记忆。">
+
+<p class="en">All of the above describes memory that’s saved during a run. You can also add dreaming, which reviews past sessions to curate memories. Dreaming can replace outdated entries and find patterns that only show up across many runs. If you’re interested in learning more, our <a href="https://www.anthropic.com/research/components-of-agent-memory">post on agent memory</a> covers this in more detail.</p>
+<p class="zh">以上说的都是运行过程中保存的记忆。你还可以加上 dreaming（做梦）：回顾过去的会话来整理记忆。dreaming 能替换过时条目，并发现只有跨多次运行才显现的模式。想了解更多，可以看我们<a href="https://www.anthropic.com/research/components-of-agent-memory">关于 agent 记忆的文章</a>。</p>
+
+<h3>Inside the context window <span class="zh">上下文窗口内部</span></h3>
+
+<p class="en">Before doing any work, the agent loads the system prompt, tool definitions, and memory files. This initial context “overhead” is included in every run, so we recommend keeping it lean and using <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a> to lower costs.</p>
+<p class="zh">开始干活前，agent 会加载系统提示词、工具定义和记忆文件。这部分初始上下文“开销”每次运行都有，所以我们建议保持精简，并用 <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a> 降低成本。</p>
+
+<p class="en">A new session starts only with this context overhead and the events that triggered the run. An existing session, on the other hand, brings back the messages and tool calls from its earlier runs.</p>
+<p class="zh">新会话开始时只有这部分开销和触发本次运行的事件。已有会话则会带回之前各次运行的消息和工具调用。</p>
+
+<p class="en">If a session becomes too long, you can either <a href="https://platform.claude.com/docs/en/build-with-claude/compaction">compact the older messages</a> or start a new session. Both approaches lose detail, so anything that needs to persist should be saved to memory along the way.</p>
+<p class="zh">会话太长时，可以<a href="https://platform.claude.com/docs/en/build-with-claude/compaction">压缩（compact）较早的消息</a>，或者开新会话。两种方式都会丢细节，所以需要保留的东西应在过程中随时存进记忆。</p>
+
+<img src="https://assets.claude.com/48757f0a147acfe841c943674c6214d34ed4405a.gif" referrerpolicy="no-referrer" alt="上下文占用随时间变化的动图：系统提示词、工具和记忆是每次运行都有的固定带；已有会话带回完整记录并不断增长，直到 compaction 把较早记录变成摘要。">
+
+<h3>Permissions <span class="zh">权限</span></h3>
+
+<p class="en">Permissions are where always-on agents carry the most risk. A run <a href="https://claude.com/resources/articles/agent-identity-access-model">holds the user’s access</a> and, by design, operates unattended. For each tool call, the agent needs to decide whether to proceed on its own, block it, or wait for approval.</p>
+<p class="zh">权限是常驻 agent 风险最大的地方。一次运行<a href="https://claude.com/resources/articles/agent-identity-access-model">持有用户的访问权限</a>，而且按设计是无人值守的。每次工具调用，agent 都要决定是自行继续、拦下，还是等待批准。</p>
+
+<p class="en">The components for permissions are the same ones other agents use:</p>
+<p class="zh">权限所用的组件和其他 agent 一样：</p>
+
+<ul class="en">
+<li><strong>Credential store:</strong> Always-on agents often need sensitive user credentials like passwords or access tokens to be useful. The <a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment#credential-management">recommended pattern</a> is a proxy outside the agent’s environment that adds credentials to outgoing requests. The agent sends requests without credentials, and the proxy injects the real credentials before forwarding.</li>
+<li><strong>Auto mode:</strong> An always-on agent should be able to work without constant user input. We’ve already tackled a version of this problem with <a href="https://www.anthropic.com/research/claude-code-auto-mode">auto mode</a> in Claude Code. Auto mode uses <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#chapter-3">classifiers to review higher-risk actions</a> and block the ones they identify as dangerous so Claude can find a safer approach. User review, however, is still necessary for the most important decisions.</li>
+<li><strong>Deferred tool calls:</strong> In Claude Code, <a href="https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later">a hook can defer a tool call</a> and wait for additional input from the user. The same pattern applies to always-on agents, which may need clarification or approval before taking certain actions. When a call is deferred, the run ends and the session is saved mid-call. The request is shown to the user (e.g., through an interactive card built with <a href="https://modelcontextprotocol.io/extensions/apps/overview">MCP Apps</a>), and their answer comes back as an event in the inbox. That event starts a new run, which resumes the saved session with the user’s input. While the deferred call waits for a response, the worker can pick up other events, so the agent isn’t blocked.</li>
+</ul>
+<ul class="zh">
+<li><strong>凭据存储：</strong>常驻 agent 往往需要密码、访问令牌这类敏感的用户凭据才能派上用场。<a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment#credential-management">推荐模式</a>是在 agent 环境之外放一个代理，给出站请求加上凭据。agent 发出的请求不带凭据，代理在转发前注入真实凭据。</li>
+<li><strong>Auto mode：</strong>常驻 agent 应能在没有用户持续输入的情况下工作。我们在 Claude Code 的 <a href="https://www.anthropic.com/research/claude-code-auto-mode">auto mode</a> 中已经解决过这个问题的一个版本。auto mode 用<a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#chapter-3">分类器审查较高风险的操作</a>，拦下被判定为危险的那些，让 Claude 另找更安全的做法。不过最重要的决定仍需用户审核。</li>
+<li><strong>延后的工具调用（deferred tool call）：</strong>在 Claude Code 里，<a href="https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later">hook 可以把工具调用延后</a>，等待用户的进一步输入。同样的模式适用于常驻 agent，它在执行某些操作前可能需要澄清或批准。调用被延后时，运行结束，会话在调用中途被保存。请求展示给用户（比如通过用 <a href="https://modelcontextprotocol.io/extensions/apps/overview">MCP Apps</a> 做的交互卡片），用户的回答作为事件回到收件箱。这个事件启动一次新运行，带着用户输入恢复保存的会话。延后的调用等待回复期间，worker 可以处理其他事件，agent 不会被卡住。</li>
+</ul>
+
+<h3>Outbox <span class="zh">发件箱</span></h3>
+
+<p class="en">With most AI agents, the response is streamed to the user as it’s generated, so they can follow along as Claude reasons through the problem, calls tools, and writes its answer.</p>
+<p class="zh">大多数 AI agent 的回复会边生成边流式推给用户，用户能一路看着 Claude 推理问题、调用工具、写出答案。</p>
+
+<p class="en">Always-on agents, on the other hand, do most of their work in the background. The user gets the outcome and a few details, rather than the entire step-by-step breakdown.</p>
+<p class="zh">常驻 agent 则大部分工作在后台完成。用户拿到的是结果和少量细节，而不是完整的分步过程。</p>
+
+<img src="https://assets.claude.com/700b5f3a446f22493c0307ec65751b6b2f82ccb7.png" referrerpolicy="no-referrer" alt="发件箱示意图：一次运行以无话可说、send 工具调用或向用户提问的延后工具调用结束。消息进入发件箱（数据库表），由分发器送达用户。延后请求可以走发件箱，也可以在你自己的界面中展示。">
+
+<p class="en">A run can end in one of three ways:</p>
+<p class="zh">一次运行有三种结束方式：</p>
+
+<ul class="en">
+<li>The agent sends a message to the outbox,</li>
+<li>The agent decides that nothing needs to be sent, or</li>
+<li>The agent uses a deferred tool call to request permission or additional input.</li>
+</ul>
+<ul class="zh">
+<li>agent 往发件箱发一条消息；</li>
+<li>agent 判断不需要发任何东西；</li>
+<li>agent 用延后的工具调用请求许可或更多输入。</li>
+</ul>
+
+<p class="en">Most always-on agents can get by with a “send” tool that delivers the message directly to the user. You only need a formal outbox when you want to pace your agent’s messages or allow your agent to recover from errors.</p>
+<p class="zh">大多数常驻 agent 有一个直接把消息送给用户的“send”工具就够用了。只有当你想控制 agent 发消息的节奏，或者让 agent 能从错误中恢复时，才需要正式的发件箱。</p>
+
+<p class="en">The outbox is a separate table of outgoing messages, analogous to the event inbox. There’s also a dispatcher, usually a background service, that’s analogous to the worker. The dispatcher reads the pending messages, decides what to deliver, and sends those to the user. A request from a deferred tool call can either go through the outbox or be shown directly in the interface.</p>
+<p class="zh">发件箱是一张单独的待发消息表，类似事件收件箱。还有一个分发器（dispatcher，通常是后台服务），类似 worker。分发器读取待发消息，决定送哪些，再发给用户。延后工具调用产生的请求可以走发件箱，也可以直接在界面里展示。</p>
+
+<p class="en">Beyond delivery, it’s important to tune how many messages the agent sends. An agent that sends too many becomes noisy, while an agent that doesn’t send enough misses things that the user needs to know. We recommend <a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/">building evals</a> to find the right balance. In practice, it’s better for the agent to start quiet and then earn more of the user’s attention over time.</p>
+<p class="zh">除了投递，调好 agent 发消息的数量也很重要。发太多会变成噪音，发太少又会漏掉用户需要知道的事。我们建议<a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/">搭建 eval</a> 来找到平衡点。实践中，agent 最好一开始安静些，再随时间慢慢赢得用户更多的注意力。</p>
+
+<h2>How everything fits together <span class="zh">整体如何组合</span></h2>
+
+<p class="en">Here is how the five primitives fit together for a custom build:</p>
+<p class="zh">自建时，五个基本组件是这样组合的：</p>
+
+<img src="https://assets.claude.com/9f8df7b2dcc9d4637d27f37dae6e40a2a5851c8a.gif" referrerpolicy="no-referrer" alt="五个基本组件如何组合的动图：定时器和事件收件箱启动运行，运行在会话中使用记忆和权限，发件箱把消息送达用户，用户的回答作为事件回来。">
+
+<p class="en">Every run starts with an event from the inbox, whether it’s a user message, a webhook, or a timer. When the worker picks up an event, it kicks off a run and wakes the agent in a new or existing session. The agent reads its memory to get a baseline, works within its permissions to take actions, and then updates its memory with anything it has learned. Once the run is finished, the agent pushes a row to the outbox, and the dispatcher delivers the message to the user.</p>
+<p class="zh">每次运行都始于收件箱里的一个事件，无论是用户消息、webhook 还是定时器。worker 取到事件后启动一次运行，在新会话或已有会话中唤醒 agent。agent 读取记忆获得基础信息，在权限范围内采取行动，再把学到的东西更新进记忆。运行结束后，agent 往发件箱推一行，分发器把消息送达用户。</p>
+
+<p class="en">Together, these form a cycle. A run can set a timer that wakes the agent again later, and when the user replies to a message, their answer comes back as an event in the inbox. Each run is brief, but the cycle keeps going indefinitely, and that’s what makes the agent feel like it’s always on.</p>
+<p class="zh">这些合起来形成一个循环。一次运行可以设一个定时器，稍后再次唤醒 agent；用户回复消息时，回复作为事件回到收件箱。每次运行都很短，但循环无限持续下去，这正是 agent 让人感觉一直在线的原因。</p>
+
+<p class="en"><strong>Managed option</strong></p>
+<p class="zh"><strong>托管方案</strong></p>
+
+<h3>Always-on agents with Claude Managed Agents <span class="zh">用 Claude Managed Agents 搭常驻 agent</span></h3>
+
+<p class="en">Claude Managed Agents helps resolve some of the most challenging aspects of always-on agents such as memory, reliability, and security.</p>
+<p class="zh">Claude Managed Agents 能帮你解决常驻 agent 最难的几块：记忆、可靠性和安全。</p>
+
+<p class="en"><strong>Memory</strong></p>
+<p class="zh"><strong>记忆</strong></p>
+
+<p class="en">If you are building with Claude Managed Agents, the memory store infrastructure is built and hosted by Anthropic (or on your own environment if you self-host). You create the store, seed the instructional files, and attach it to your agent’s sessions.</p>
+<p class="zh">用 Claude Managed Agents 搭建时，记忆存储的基础设施由 Anthropic 搭建和托管（如果自托管，则在你自己的环境里）。你只需创建存储、放入初始指令文件，并把它挂到 agent 的会话上。</p>
+
+<p class="en">Claude Managed Agents can keep memory in sync across every run and version all changes. You can also choose <a href="https://platform.claude.com/docs/en/managed-agents/memory#attach-a-memory-store-to-a-session">whether a store is read-only</a>, which is important when the agent handles external content. <a href="https://platform.claude.com/docs/en/managed-agents/dreams">Dreaming</a> is also supported in research preview.</p>
+<p class="zh">Claude Managed Agents 能让记忆在每次运行间保持同步，并对所有改动做版本管理。你还可以选择<a href="https://platform.claude.com/docs/en/managed-agents/memory#attach-a-memory-store-to-a-session">存储是否只读</a>，这在 agent 处理外部内容时很重要。<a href="https://platform.claude.com/docs/en/managed-agents/dreams">Dreaming</a> 也以研究预览形式提供支持。</p>
+
+<p class="en"><strong>Stateful</strong></p>
+<p class="zh"><strong>有状态</strong></p>
+
+<p class="en">Claude Managed Agents <a href="https://www.anthropic.com/research/managed-agents">decouples the brain from the hands</a>, meaning the harness, the sandbox, and the session log are separate. If a sandbox fails, the harness can provision another. If the harness fails, a new one can resume from the last event in the log.</p>
+<p class="zh">Claude Managed Agents <a href="https://www.anthropic.com/research/managed-agents">把大脑和双手解耦</a>，也就是说 harness、sandbox 和会话日志彼此分离。sandbox 挂了，harness 可以再开一个；harness 挂了，新的 harness 可以从日志里最后一个事件接着跑。</p>
+
+<p class="en"><strong>Security</strong></p>
+<p class="zh"><strong>安全</strong></p>
+
+<p class="en">The permissions and security infrastructure is where building with Claude Managed Agents saves the most time and complexity. The credential store is handled by the <a href="https://platform.claude.com/docs/en/managed-agents/vaults">vault</a> while <a href="https://platform.claude.com/docs/en/managed-agents/permission-policies">permission policies</a> can check for dangerous actions and allow you to defer tool calls.</p>
+<p class="zh">权限和安全基础设施是 Claude Managed Agents 最能省时间、省复杂度的部分。凭据存储由 <a href="https://platform.claude.com/docs/en/managed-agents/vaults">vault</a> 负责，<a href="https://platform.claude.com/docs/en/managed-agents/permission-policies">权限策略（permission policies）</a>可以检查危险操作，并支持延后工具调用。</p>
+
+<p class="en"><strong>Timers and client host</strong></p>
+<p class="zh"><strong>定时器与客户端宿主</strong></p>
+
+<p class="en">You can use <a href="https://platform.claude.com/docs/en/managed-agents/scheduled-deployments">scheduled deployments</a> for a <em>schedule timer</em>, which starts a session directly without going through the inbox. You still build follow-up timers, the inbox, and, if you need one, the outbox, as described above.</p>
+<p class="zh">计划类定时器（<em>schedule timer</em>）可以用 <a href="https://platform.claude.com/docs/en/managed-agents/scheduled-deployments">scheduled deployments</a> 实现，它直接启动会话，不经过收件箱。跟进类定时器、收件箱，以及需要的话发件箱，仍按上文所述自己搭。</p>
+
+<p class="en">To get started, see <a href="https://claude.dev/blog/building-effective-agent-automations/">how to build a scheduled agent with Claude Managed Agents</a>.</p>
+<p class="zh">入门可以看<a href="https://claude.dev/blog/building-effective-agent-automations/">如何用 Claude Managed Agents 搭一个定时 agent</a>。</p>
+
+<img src="https://assets.claude.com/80bc5b4a24843e8211d5f22ca4c86bebc3219797.gif" referrerpolicy="no-referrer" alt="用 Claude Managed Agents 搭建的常驻 agent 动图：计划、记忆、权限以及会话和运行是内置的；跟进定时器、事件收件箱和发件箱需自己搭。scheduled deployment 直接启动会话，不经过收件箱。">
+
+<h2>Acknowledgements <span class="zh">致谢</span></h2>
+
+<p class="en">Written by William Hu. Special thanks to Rodrigo Olivares and Michael Segner for their contributions.</p>
+<p class="zh">作者 William Hu。特别感谢 Rodrigo Olivares 和 Michael Segner 的贡献。</p>
+
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
