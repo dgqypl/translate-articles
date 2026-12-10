@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Why Software Fundamentals Still Matter · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .ts { color:#999; font-size:12px; font-family: ui-monospace, Menlo, monospace; margin-right:6px; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Why Software Fundamentals Still Matter
+    <span class="zh">为什么软件基本功依然重要：软件工厂的三个刹车</span>
+  </h1>
+  <div class="meta">作者：Matt Pocock（Total TypeScript / AI Hero） · 原文：<a href="https://gitnation.com/contents/why-software-fundamentals-still-matter">https://gitnation.com/contents/why-software-fundamentals-still-matter</a> · React Advanced 2026 演讲视频字幕稿（约 31 分钟，2026-10-23）· 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="zh">说明：GitNation 页面暂无官方文字稿。本文英文部分来自 Vimeo 播放器的英文自动字幕（AI 生成），已做轻度清理（如 “code-based design” 还原为 codebase design、“OX Lints” 还原为 Oxlint、“John Asterhouse” 还原为 John Ousterhout），口语重复保留。时间戳为视频内大致位置。</p>
+
+<h2>Intro: code is not cheap <span class="zh">开场：代码并不廉价</span></h2>
+
+<p class="en"><span class="ts">[00:05]</span>Thanks so much for having me. I want to talk today about what are we actually doing here? Why have we come to this conference? Why are we trying to acquire knowledge? What is the point? You've spent either your hard-earned money or your company's hard-earned money to be here, right? And what's the point, right? AI is doing all the work now, right? Well, my thesis is that software fundamentals have actually never been higher leverage, and particularly understanding React has never been higher leverage than it is today.</p>
+<p class="zh"><span class="ts">[00:05]</span>非常感谢邀请。今天我想聊聊：我们到底在这里干什么？为什么来参加这个大会？为什么还要学知识？意义在哪？你花了自己的血汗钱，或者公司的血汗钱来到这里，对吧？意义何在？现在活儿都是 AI 在干，不是吗？我的观点是：软件基本功的杠杆从来没有这么高过，尤其是理解 React，它的杠杆比以往任何时候都高。</p>
+
+<p class="en">There's this theory going around, right? That code is cheap. Raise your hand if you've heard this. Let's see. Yeah. Everyone says it, right? Code is cheap. We can just sort of produce code at an unprecedented rate. And this is true. A certain type of code has become cheap, like producing code has become cheap.</p>
+<p class="zh">现在流行一种说法：代码很廉价（code is cheap）。听过的举个手。嗯，大家都在说，代码很廉价，我们能以前所未有的速度产出代码。这没错。某种代码确实变便宜了，也就是“生产代码”这件事变便宜了。</p>
+
+<p class="en"><span class="ts">[01:02]</span>But I hate this phrase. I hate it so much because code is not just code, right? It's not just the production of code, it's also the maintenance of code. And this idea that code is cheap, it's also low quality. It's like disposable. It's of low worth. And when you think about it, code is actually a primary prompt for your agent. It's the environments your agent operates in.</p>
+<p class="zh"><span class="ts">[01:02]</span>但我讨厌这句话，非常讨厌。因为代码不只是代码：不只有生产，还有维护。而且“代码廉价”还暗含着低质量、用完即弃、没什么价值的意思。可仔细想想，代码其实是你给 agent 的首要 prompt，是 agent 工作所处的环境。</p>
+
+<p class="en">And when you think about it like that, code becomes incredibly valuable because if you have a very healthy codebase that constrains the agent into only certain paths, restricts its design choices, you're going to get better output from your agents. And because you can scale your agents up to your budget, then you can get a ton of value out of them. So because code is important, software fundamentals still matter. In particular, understanding React still matters, and I would say it matters more than ever.</p>
+<p class="zh">这样一想，代码就变得极其有价值：如果你的代码库很健康，能把 agent 约束在少数几条路径上、限制它的设计选择，agent 的产出就会更好。而 agent 的规模可以一直扩到你的预算上限，所以你能从中拿到巨大的价值。正因为代码重要，软件基本功仍然重要。尤其是理解 React 仍然重要，我甚至会说它比以往更重要。</p>
+
+<h2>Accelerators and brakes <span class="zh">油门与刹车</span></h2>
+
+<p class="en"><span class="ts">[02:01]</span>The reason is speed. This is the central promise of AI, right? That we are going to speed ourselves up. We're going to be able to ship faster, ship higher quality. And this has led to the idea of a software factory. This is the buzzword of the day, right? And a software factory, I think of it as having two parts. You've got accelerators, things that trigger the software factory autonomously to produce more work. A software factory is not just you prompting the agent, it's kind of like the system prompting the agent. And this could be bug reports coming in. This could be sort of feature requests, even support tickets come in. The agent produces some code or produces a reproduction.</p>
+<p class="zh"><span class="ts">[02:01]</span>原因在于速度。这是 AI 的核心承诺：让我们变快，交付得更快、质量更高。由此诞生了“软件工厂（software factory）”这个概念，算是当下最火的流行词。我认为软件工厂有两部分。一部分是油门（accelerators），也就是自动触发软件工厂产出更多工作的东西。软件工厂不是你在给 agent 写 prompt，而是系统在给 agent 写 prompt。触发源可以是进来的 bug 报告、功能需求，甚至客服工单，然后 agent 产出一些代码，或者产出一个复现。</p>
+
+<p class="en">But I don't want to talk about accelerators today, because what's the most important thing when you're learning to drive? You learn about the accelerator first, or do you learn about the brakes? The things that slow down your agent, the things that increase output quality. Because if you only have accelerators, you're just going to drive yourself into a <span class="ts">[03:00]</span>slop cannon, basically, right? You're going to go too fast. And whereas the brakes, the actual things that allow you to slow down your factory, increase output quality, they mean that you can actually move faster, ironically.</p>
+<p class="zh">但今天我不想讲油门。学开车时最重要的是什么？是先学油门，还是先学刹车？刹车就是让 agent 慢下来、提升产出质量的东西。如果只有油门，你基本上就把自己开成了一门“slop 大炮（slop cannon）”，跑得太快了。而刹车，也就是那些让工厂慢下来、提升产出质量的机制，讽刺的是，它们反而让你能跑得更快。</p>
+
+<h2>The three brakes <span class="zh">三个刹车</span></h2>
+
+<p class="en"><span class="ts">[03:30]</span>So I think of those being three brakes. And I kind of want to, in this talk-- Talk's always hard, right? Because, we're not looking at code necessarily. I want to give you words, I want to give you frameworks for thinking about your own software factories, your own processes, and maybe try to improve them.</p>
+<p class="zh"><span class="ts">[03:30]</span>我认为刹车有三个。这场演讲里我想……演讲总是很难讲，因为我们不一定在看代码。我想给你们一些词汇、一些思考框架，用来审视你自己的软件工厂、你自己的流程，也许能改进它们。</p>
+
+<p class="en">And so the three brakes I consider as being important are, first of all, automated checks. These are deterministic checks that we've had in our repos for ages and ages. And deterministic checks can get a lot of things. They can find a lot of bugs before you ship into production. But you also need a layer on top of that to catch kind of the crap that gets through. And this is automated review. So this is an agent checking the code, looking for coding standards. And then on top of that, you've got human review.</p>
+<p class="zh">我认为重要的三个刹车是：第一，自动检查（automated checks）。这是我们仓库里早就有的确定性检查，能抓住很多问题，在上线前发现很多 bug。但你还需要在它上面再加一层，拦住漏过去的垃圾，这就是自动审阅（automated review），也就是让一个 agent 检查代码、对照编码规范。再往上一层，是人工审阅（human review）。</p>
+
+<p class="en"><span class="ts">[04:00]</span>So a person actually looking at the code. And this is the thing we want to optimize for. We want to do as little human review as possible. We want to make it as efficient as possible, too. And the goal of all of this is to stop the slop, right? If we can reduce the amount of slop our agents create, if we can be reviewing higher quality stuff, then we're going to be able to move faster. Because human review is basically the bottleneck at the moment, right? We usually have a huge stack of PRs that our agents have accelerated for us, and we kind of need to get through them as quickly as possible.</p>
+<p class="zh"><span class="ts">[04:00]</span>也就是真人去看代码。这正是我们要优化的环节：人工审阅要做得尽可能少，也要尽可能高效。这一切的目标就是挡住 slop。如果能减少 agent 产出的 slop，如果我们审的都是更高质量的东西，就能跑得更快。因为眼下人工审阅基本就是瓶颈：agent 帮我们加速堆出了一大摞 PR，我们得尽快过完。</p>
+
+<h2>Brake 1: automated checks <span class="zh">刹车一：自动检查</span></h2>
+
+<p class="en"><span class="ts">[04:37]</span>So let's start with automated checks. What does this mean, especially in React apps? Well, the cool thing about checks is that they're cheap. Instead of costing tokens, they cost you CPU cycles, and so you can stack them high, right? You can run loads and loads of automated checks, and especially because loads of effort has gone into making these checks faster, like TypeScript being ported to Go and then Rust, and then Oxlint, for instance, coming around.</p>
+<p class="zh"><span class="ts">[04:37]</span>先从自动检查说起。尤其在 React 应用里，这意味着什么？检查的好处是便宜：它花的不是 token，而是 CPU 周期，所以可以叠得很高。你可以跑大量大量的自动检查，特别是大家已经投入了大量精力让这些检查变快，比如 TypeScript 被移植到 Go、再到 Rust，又比如 Oxlint 的出现。</p>
+
+<h3>Max out your lint rules <span class="zh">把 lint 规则开到最满</span></h3>
+
+<p class="en"><span class="ts">[05:06]</span>You can really, really jam loads of checks onto your application. So I recommend strongly that you max out your lint rules. Previously, there was a kind of a social contract around lint rules, right? I remember actually, in one of my first jobs, I actually wrote a lint rule, a custom lint rule, for a pattern that my boss really liked. And it would basically error every time he committed code. And he's like, "Did you write this for me?" And I was like, "Yes, I did." And so I was breaking that social contract.</p>
+<p class="zh"><span class="ts">[05:06]</span>你可以往应用上塞大量检查，所以我强烈建议把 lint 规则开到最满。以前 lint 规则背后有一种社交契约。我记得在我最早的一份工作里，我针对老板特别喜欢的一种写法写了一条自定义 lint 规则，结果他每次提交代码都会报错。他问：“这条是专门为我写的吗？”我说：“对，是的。”我就这样破坏了那份社交契约。</p>
+
+<p class="en">But if he was an agent, right? Like, agents actually benefit from friction. They really benefit from having their design choices reduced. Because if you can reduce the available design space for an agent, reduce the number of paths it can go down when it's creating code, that's a massive benefit. So, for instance, I'm using Oxlint, I'm using React Doctor, I'm using React compiler rules, and I'm also still writing custom lint rules, but now I don't have to feel bad about it.</p>
+<p class="zh">但如果他是个 agent 呢？agent 其实能从摩擦中受益，它们非常受益于设计选择被收窄。如果你能缩小 agent 可用的设计空间，减少它写代码时能走的路径数量，好处是巨大的。比如我在用 Oxlint、React Doctor、React Compiler 的规则，也仍然在写自定义 lint 规则，只是现在不用为此感到愧疚了。</p>
+
+<h3>Tests lie <span class="zh">测试会撒谎</span></h3>
+
+<p class="en"><span class="ts">[06:03]</span>But lint rules are fine. Type-checking is great. But tests are the real important thing, because tests actually run your code. They actually execute your code. They're not just looking at the source code. And tests are hard, right? They're really hard to get right. They've always been hard. Agents haven't made them easier, because it's really easy for tests to lie. Does a green CI mean that your code is ready for merge? No, it doesn't. Automated checks have always had holes.</p>
+<p class="zh"><span class="ts">[06:03]</span>lint 规则不错，类型检查很棒，但真正重要的是测试，因为测试会真的运行你的代码、执行你的代码，而不只是看源代码。而测试很难，很难写对，一直都难。agent 也没让它变容易，因为测试非常容易撒谎。CI 全绿就意味着代码可以合并了吗？不是。自动检查一直都有漏洞。</p>
+
+<p class="en"><span class="ts">[06:33]</span>And so I want to give you some words for how I think about bad tests and what bad tests actually look like. So, for instance, tautological tests. These are tests like a tautology, where the test only reasserts the implementation. We look at this piece of code. What do you think the test-- This is real code that my agent wrote, by the way. What do you think the test for this code actually looks like? It is expect expose character limit to be 280. So it's literally reasserting the implementation, right? Raise your hand if you've seen a test like this.</p>
+<p class="zh"><span class="ts">[06:33]</span>所以我想给你们一些词，描述我怎么看坏测试、坏测试到底长什么样。第一种是同义反复测试（tautological tests）：像同义反复一样，测试只是把实现再断言一遍。看这段代码，顺便说一句，这是我的 agent 真写出来的。你猜它的测试长什么样？就是 expect 导出的字符上限等于 280。字面意义上就是把实现重新断言一遍。见过这种测试的举个手。</p>
+
+<p class="en"><span class="ts">[07:01]</span>Yeah, Opus 5 got addicted to these. I don't know why. So this test is bad because it's sensitive to the structure of the code. Right? So as soon as the code changes, we need to rewrite that test, as soon as we rename the constant or move it around. And it's also just not asserting anything, right? It's just asserting something about the shape of the code, and it's not really executing anything.</p>
+<p class="zh"><span class="ts">[07:01]</span>对，Opus 5 对这种测试上瘾了，我也不知道为什么。这种测试之所以坏，是因为它对代码结构敏感：代码一变，比如常量一改名或挪个位置，就得重写测试。而且它根本没断言什么，只是断言了代码的形状，并没有真正执行任何东西。</p>
+
+<p class="en">So this one is a great one. This one is, I think I set this up in an environment where I didn't have React Testing Library or jsdom set up. And what this does is it reads the file. It's asserting that two buttons are in the right order on the page. It reads the file into memory, the source file. It checks where content plan is and then title video is, and then it checks that they're the right order in the source file. Now, anyone who's done any React knows this is garbage, because I can just extract that into a constant and just move them around in the page, and the test will fail. This test is too structure sensitive.</p>
+<p class="zh">下面这个是个经典。我记得当时的环境里没配 React Testing Library，也没配 jsdom。这个测试会去读文件，要断言页面上两个按钮的顺序正确：它把源文件读进内存，找到 content plan 的位置，再找 title video 的位置，然后检查它们在源文件里的先后顺序。写过 React 的人都知道这是垃圾，因为我只要把其中一个抽成常量、在页面里挪一挪，测试就挂了。这个测试对结构过于敏感（too structure sensitive）。</p>
+
+<p class="en"><span class="ts">[07:59]</span>And then the third one is tests that simply cannot fail, either for structural reasons or for just based on how you're testing. This one is a useAudioBoost hook from a real app of mine. And audio context is something that is in the DOM, and it has some very complicated rules about how you're allowed to use it. And in useAudioBoost, in this hook that we're testing, we're just ignoring all of that, and we're just stubbing it out. And we're saying, "We don't care about all those validation rules. We're just going to hit those in production." And so this is a bad test, right? Because this is a test that cannot fail in certain ways that will fail in production.</p>
+<p class="zh"><span class="ts">[07:59]</span>第三种是根本不可能失败的测试，要么是结构原因，要么是测试方式造成的。这是我一个真实应用里的 <code>useAudioBoost</code> hook。AudioContext 是 DOM 里的东西，它对怎么使用有一套非常复杂的规则。而在我们测试的 <code>useAudioBoost</code> 里，这些全被无视了，直接 stub 掉。等于在说：“那些校验规则我们不管，到生产环境再撞上吧。”所以这是个坏测试：生产环境里会出错的那几种方式，它永远测不出来。</p>
+
+<p class="en"><span class="ts">[08:44]</span>So try this. This is a little prompt you can copy.</p>
+<p class="zh"><span class="ts">[08:44]</span>试试这个，一个可以直接复制的小 prompt：</p>
+<div class="prompt-en">Explore my test suite and identify tests or groups of tests that are tautological, too structure sensitive, or where the mocks don't match reality.</div>
+<div class="prompt-zh">探索我的测试套件，找出属于同义反复、对结构过于敏感、或 mock 与现实不符的测试或测试组。</div>
+<p class="en">This will give you a little blast of your test suite and actually identify the really crap stuff.</p>
+<p class="zh">它会把你的测试套件过一遍，真正把那些烂测试揪出来。</p>
+
+<h3>Deep modules make checks harder to cheat <span class="zh">深模块让检查更难被钻空子</span></h3>
+
+<p class="en"><span class="ts">[09:01]</span>So the question is then, if automated checks can be cheated, how do we make them harder to cheat? What can we do using our intuition, using our expertise, to make them harder structurally to cheat? And this is where knowledge comes in. This is where codebase design comes in. Codebase design is still important, I would say more important than ever.</p>
+<p class="zh"><span class="ts">[09:01]</span>那么问题来了：既然自动检查能被钻空子，怎么让它更难被钻？我们能用直觉、用专业知识做些什么，从结构上让它更难被钻？这就是知识发挥作用的地方，也就是代码库设计（codebase design）。代码库设计依然重要，我会说比以往更重要。</p>
+
+<p class="en">And particularly, I want to draw your attention to an idea from John Ousterhout in "A Philosophy of Software Design," who talks about deep modules. Deep modules are modules like A over here. What A is doing is it has a lot of implementation hidden behind a very, very simple interface at the top. So you can think of JSON.parse, for instance. Everyone uses this module. Everyone knows what it is. It's got a very simple interface, relatively simple, and then a ton of stuff inside it that you never need to think about, because you're only ever using that tiny interface.</p>
+<p class="zh">我特别想请大家注意 John Ousterhout 在《A Philosophy of Software Design》（软件设计的哲学）里讲的深模块（deep modules）。深模块就像这里的 A：顶部是一个非常非常简单的接口，背后藏着大量实现。比如 <code>JSON.parse</code>，人人都用、人人都知道它是什么，接口很简单，里面却有一大堆你永远不用操心的东西，因为你只会用到那个小小的接口。</p>
+
+<p class="en"><span class="ts">[09:55]</span>Whereas B, up here, is like a module that an agent might typically write, which is just it exports every single function. You can use anything from inside it, exports all its constants. Everything inside it is available for testing. And if you have deeper modules in your application, then you end up with fewer structure-sensitive tests. Because if you have A over here, the agent that's doing the testing, or rather the tests, can only see that tiny interface. So they can only test the module through its interface. So you're hiding information inside that module, which is much better than B, because in B, the agent can just reach into every part of it, and you end up with a test that's very structure sensitive. So try this. Wait. No, we've done this. It's a duplicate slide.</p>
+<p class="zh"><span class="ts">[09:55]</span>而上面的 B，是 agent 通常会写出的那种模块：每个函数都导出，里面什么都能用，所有常量都导出，内部的一切都能拿来测试。应用里的模块越深，对结构敏感的测试就越少。因为对 A 来说，写测试的 agent，或者说测试本身，只能看到那个小接口，只能通过接口来测模块。你把信息藏在了模块内部，这比 B 好得多。在 B 里，agent 可以伸手进任何角落，最后得到的测试就非常结构敏感。那么试试这个……等等，不对，这个讲过了，重复的幻灯片。</p>
+
+<h3>Centralize React state in reducers <span class="zh">把 React 的 state 集中到 reducer</span></h3>
+
+<p class="en"><span class="ts">[10:44]</span>Now, the issue with React, or not an issue, I think the issue with how we generally code with React is that React pushes you, or how we think about React, pushes you to do lots of shallow modules. You have your components all available. You can nest components inside other components. This composability is something that's been a massive strength for React over the years. Any component can be inside any other.</p>
+<p class="zh"><span class="ts">[10:44]</span>React 的问题，或者说不算问题，而是我们通常用 React 写代码的方式的问题：React，或者说我们对 React 的理解方式，会推着你写出很多浅模块。所有组件都随手可用，组件可以嵌套在别的组件里。这种可组合性这些年一直是 React 的巨大优势：任何组件都能放进任何其他组件。</p>
+
+<p class="en">And the issue of this is: where does state live? Folks who followed my journey know that I was on the XState core team. I've been obsessed with state management for years, and now I get to talk about it again at the edge of AI, which I'm quite happy with. You can have components like this, which are stateful, the blue bits are stateful, and all your states can be in lots of different areas of your application. And agents tend to find this very, very troublesome, because state changes over time, and keeping track of loads of parts of it is really nasty.</p>
+<p class="zh">问题在于：state 放在哪？关注过我经历的人知道我曾是 XState 核心团队成员。我痴迷状态管理很多年了，现在在 AI 的前沿又能聊它，我挺开心的。你可能有这样的组件，蓝色部分是有状态的，你的 state 散落在应用的许多不同区域。agent 往往觉得这非常非常棘手，因为 state 随时间变化，同时追踪一大堆分散的部分真的很恶心。</p>
+
+<p class="en"><span class="ts">[11:38]</span>Whereas I found great success in extracting all of that state out and putting it in reducers. Good old Redux. No, not quite Redux, but any kind of state management where you're centralizing state is unbelievably useful for agents, because what you gain is locality. All the state lives in one particular spot. That means the agent only has to look in one file, and it's also you don't need a <span class="ts">[12:00]</span>browser to test it. Ends up in a pure function that just sits there on its own. The agent can easily add cases of it, easily understand the whole flow. So it's beautiful, and just reducers and state machines are just great with agents.</p>
+<p class="zh"><span class="ts">[11:38]</span>相比之下，我把这些 state 全部抽出来放进 reducer，效果非常好。老朋友 Redux。不，不完全是 Redux，而是任何把 state 集中起来的状态管理方式，对 agent 都极其有用，因为你获得了局部性（locality）：所有 state 都在一个地方。这意味着 agent 只需要看一个文件，而且你测试它都不需要浏览器。最后得到的是一个独立存在的纯函数，agent 能轻松给它加用例，轻松理解整个流程。非常漂亮。reducer 和状态机跟 agent 简直是绝配。</p>
+
+<p class="en"><span class="ts">[12:16]</span>Now, I have a skill for this. Folks who don't know, I've got a skills library. It's aihero.dev/skills, and this is one of my favorite skills, really, in the whole set, which is improve codebase architecture. This can take your horrendous vibe-coded app that you have inherited from yourself, and it will find opportunities to restructure it into deep modules. Now, in particular, you should try this on any application, any front-end application.</p>
+<p class="zh"><span class="ts">[12:16]</span>我为此做了一个 skill。不知道的朋友，我有一个 skills 库，在 aihero.dev/skills。这是整套里我最喜欢的 skill 之一：improve codebase architecture（改进代码库架构）。你从过去的自己手里“继承”来的那个惨不忍睹的 vibe coding 应用，它能找到重构成深模块的机会。尤其建议你在任何应用、任何前端应用上试试：</p>
+<div class="prompt-en">Improve codebase architecture, look for opportunities to turn my messy front-end state into reducers or state machines.</div>
+<div class="prompt-zh">改进代码库架构，寻找把我混乱的前端 state 改造成 reducer 或状态机的机会。</div>
+<p class="en">This will collect all of those states into one place that is easy to test. And this is what you get back, by the way.</p>
+<p class="zh">它会把这些 state 收拢到一个好测试的地方。顺便说一下，你拿回来的结果长这样。</p>
+
+<p class="en"><span class="ts">[13:00]</span>This is a HTML document, gives you loads of recommendations, and you can just say, "Yeah, do one, two, three, four, but not five." You get this, okay, this is from a real app of mine. All of these refs and state stuff over here, let's put it in one beautiful events-in, effects-out setup.</p>
+<p class="zh"><span class="ts">[13:00]</span>这是一份 HTML 文档，给你一大堆建议，你可以直接说：“行，做一二三四，第五条不做。”这个例子来自我的一个真实应用：这里所有的 ref 和 state，统一放进一个漂亮的“事件进、副作用出（events-in, effects-out）”结构里。</p>
+
+<h2>Brake 2: automated review <span class="zh">刹车二：自动审阅</span></h2>
+
+<p class="en"><span class="ts">[13:34]</span>Now, those are automated checks, and we know that automated checks are useful, and we sort of know how to cure our automated checks by designing our codebase better. But how do we do prevention? How do we prevent our code from getting in a messy state in the first place? And this is where automated review comes in. And in particular, how do we impose our coding standards? How do we say, "Okay, we need to validate every API endpoint, stuff that linters can't really catch"? How do we make sure the agent creates deep modules and creates good tests? Well, I think everybody gets this wrong, or most people get this wrong, which is you should not trust your implementer with your coding standards.</p>
+<p class="zh"><span class="ts">[13:34]</span>以上是自动检查。我们知道它有用，也大致知道怎么通过更好地设计代码库来“治”自动检查。但怎么预防？怎么从一开始就不让代码变乱？这就轮到自动审阅了。尤其是：怎么落实我们的编码规范？怎么规定“每个 API endpoint 都必须做校验”这种 linter 其实抓不到的东西？怎么确保 agent 写出深模块、写出好测试？我认为所有人，或者说大多数人，都搞错了一点：你不该把编码规范托付给实现者（implementer）。</p>
+
+<p class="en"><span class="ts">[14:03]</span>Your implementer agent, the one who's actually doing the work, is massively overloaded. If you think about the stuff an implementer agent needs to do, it needs to explore the codebase. It then needs to implement the code, and then it needs to debug the code that it wrote and fix any automated checks that broke. The implementer is super overloaded.</p>
+<p class="zh"><span class="ts">[14:03]</span>实现者 agent，也就是真正干活的那个，负担严重过载。想想它要做的事：探索代码库，然后实现代码，然后调试自己写的代码、修好所有挂掉的自动检查。实现者已经超载了。</p>
+
+<p class="en">Whereas if you do something like this, this is my code review skill. What this does is it runs a code reviewer inside a sub-agent, or actually a couple of sub-agents, that have a clear context window. They don't have all the history of doing the implementation and debugging, et cetera. It's like a fresh slate. It's like the guy from "Memento" waking up and realizing he needs to review some code. Reviewer, what this does is it takes in a diff, and so it doesn't need to explore very much, or only needs to explore a little bit around the diff, doesn't need to implement, doesn't need to debug. And so review is actually massively underloaded. So what review can do is it can take the burden of imposing your coding standards.</p>
+<p class="zh">换成这样做：这是我的 code review skill。它在一个 subagent 里运行代码审阅者，其实是几个 subagent，它们的 context window 是干净的，没有实现、调试等等的全部历史，一张白纸。就像电影《记忆碎片》（Memento）里那个人醒过来，发现自己得去审一段代码。审阅者接收的是一个 diff，所以不需要怎么探索，最多在 diff 周围探索一点，不需要实现，也不需要调试。所以审阅其实严重“欠载”。它正好可以承担落实编码规范的担子。</p>
+
+<p class="en"><span class="ts">[15:04]</span>So you can say, "Okay, all of my coding standards, they're going to go in code review. Implement, when I implement the code, I'm just going to make it work. And code review is where we make it good." Make sense? So it's kind of like red/green for the implement and refactor for code review.</p>
+<p class="zh"><span class="ts">[15:04]</span>于是你可以说：“好，我所有的编码规范都放进 code review。实现阶段只管让代码能跑；code review 阶段负责把它变好。”明白吧？有点像实现阶段做 red/green，code review 阶段做 refactor。</p>
+
+<p class="en">And this means, in terms of what you should be doing, is you should not put your coding standards inside AGENTS.md. Because if you're putting them inside AGENTS.md, which is a steering file that gets loaded into every session, if you do that, then it's just going to be kind of ignored by your implementer. Your implementer is going to go, "Oh, I've got too much stuff to do already. I can't do that as well." Whereas if you put it in coding standards, which is what code review reads, code review's only job is to impose the coding standards. And so you get much more bang for your buck if you do this two-phase approach.</p>
+<p class="zh">落到具体做法上，就是：不要把编码规范写进 <code>AGENTS.md</code>。<code>AGENTS.md</code> 是每个会话都会加载的引导文件（steering file），写在那里，实现者基本会无视它。实现者会想：“我手上的活已经太多了，这个顾不上。”而如果你把规范写进只给 code review 读的 coding standards 文件，code review 唯一的任务就是落实编码规范。所以这种两阶段做法性价比高得多。</p>
+
+<p class="en">The second thing I'd say is do not outsource this. <span class="ts">[16:01]</span>Do not use things like Cursor's BugBot, like CodeRabbit, or things like this. Because if you use this kind of general code review tool, it's just not going to be suited to your application. Automated review is really easy to set up yourself, because the value in automated review is making sure the agent doesn't shoot itself in the foot in the same way that you've seen it again and again. So your automated review needs to be based on mistakes that you've seen the agents make. And so in codingstandards.md, you can use things like make sure you use effects, use them sensibly, make sure state lives in reducers, and all the complicated rules around server components and client components.</p>
+<p class="zh">第二点：别外包这件事。<span class="ts">[16:01]</span>别用 Cursor 的 BugBot、CodeRabbit 之类的东西。这种通用的代码审阅工具不会适配你的应用。自动审阅自己搭起来很容易，因为它的价值在于确保 agent 别再以你反复见过的那种方式搬起石头砸自己的脚。所以你的自动审阅必须基于你亲眼见过 agent 犯的错。在 <code>codingstandards.md</code> 里，你可以写诸如：合理使用 effect、state 要放在 reducer 里，以及围绕 server component 和 client component 的那一大堆复杂规则。</p>
+
+<h2>Brake 3: human review <span class="zh">刹车三：人工审阅</span></h2>
+
+<p class="en"><span class="ts">[16:48]</span>So lastly, we come to human review. And I think what people don't get about human review is that it can be incredibly high leverage. Human review is not only about reviewing the code, it's also about reviewing the <span class="ts">[17:05]</span>system that produces the code. Because every single time you add a comment to a PR, you essentially never want to write the same comment twice. Because if you end up writing the same comment twice, first of all, it's just wasted effort. You should be thinking about how to upstream your comments, your taste, your intuition, and putting that inside automated review and automated checks. And that virtuous loop will keep improving the system over time.</p>
+<p class="zh"><span class="ts">[16:48]</span>最后来到人工审阅。我觉得大家没意识到的是，人工审阅的杠杆可以极高。人工审阅不只是审代码，也是在审<span class="ts">[17:05]</span>生产代码的那个系统。每次你在 PR 上写一条评论，本质上你永远不想把同一条评论写第二遍。如果你写了两遍，首先这就是白费功夫。你应该想办法把你的评论、你的品味、你的直觉往上游推（upstream），放进自动审阅和自动检查里。这个良性循环会让系统随时间不断变好。</p>
+
+<p class="en">And I've got a skill for this. This is called retro, and it suggests automated checks and automated review to make the next human review easier and faster. In other words, every single time you make a human review, you add some of your taste, that then gets put into the system. And this can just result in incredible automated checks, custom lint rules, stuff you actually really care about but don't ever want to mention again to the agent, <span class="ts">[18:00]</span>and also anything you want in codingstandards.md too.</p>
+<p class="zh">我也为此做了个 skill，叫 retro（复盘），它会建议新增哪些自动检查和自动审阅规则，让下一次人工审阅更轻松、更快。换句话说，你每做一次人工审阅，就往系统里注入一点自己的品味。最后能沉淀出非常棒的自动检查、自定义 lint 规则，那些你真正在乎、但再也不想跟 agent 重复提的东西，<span class="ts">[18:00]</span>以及任何你想写进 <code>codingstandards.md</code> 的内容。</p>
+
+<h3>Leading words <span class="zh">引导词</span></h3>
+
+<p class="en"><span class="ts">[18:06]</span>And this, too, is where your React vocabulary, the stuff you're going to learn about today, can be massively influential because it allows you to do something very, very clever. Let's say that we have a coding standard that ideally looks like this. When a user likes something, update the count immediately without waiting for the server. Blah, blah, blah, blah, blah. Huge, great, verbose chunk of stuff, right? The agent might follow it, might not. What about likes, follows, and saves are optimistic updates? The agent knows what optimistic updates are, right? It doesn't know what this first thing is.</p>
+<p class="zh"><span class="ts">[18:06]</span>这里也正是你的 React 词汇量，也就是你今天要学的东西，能发挥巨大作用的地方，因为它让你能做一件非常聪明的事。假设有一条编码规范，写成这样：“用户点赞时，立即更新计数，不要等服务器……”巴拉巴拉，一大坨冗长的文字。agent 可能照做，也可能不。换成“点赞、关注、收藏都是乐观更新（optimistic updates）”怎么样？agent 知道什么是乐观更新，但它不知道前面那一大段到底指什么。</p>
+
+<p class="en">Long list is slow to scroll. Blah, blah, blah, blah, blah, blah. Nope. Virtualize the list. If one widget throws, the rest of the page shouldn't go blank. Catch errors around each widget and show fallback. Blah, blah, blah, blah, blah. Every dashboard widget sits inside its own error boundary. This is terminology that you have picked up, that you'll be learning today, that is from your brain. And this domain language is incredibly powerful for <span class="ts">[19:02]</span>agents because I call these leading words.</p>
+<p class="zh">“长列表滚动很卡……”巴拉巴拉，不行，换成“对列表做虚拟化（virtualize）”。“一个 widget 抛错时，页面其余部分不应该白屏，要在每个 widget 外捕获错误并显示兜底内容……”巴拉巴拉，换成“每个 dashboard widget 都包在自己的 error boundary 里”。这些是你积累下来的术语，是你今天会学到的、装在你脑子里的东西。这种领域语言对<span class="ts">[19:02]</span>agent 威力极大，我把它们叫作引导词（leading words）。</p>
+
+<p class="en">If you use a word like error boundary in your prompts, in your codebase, then the agent will use that inside its own thinking traces. It will pick up that word, and it will start to reinforce it. And if you think about it, it's an incredibly compressed version of your knowledge, right? It's a way of compressing a ton of words into a tiny one. And so leading words are words that the agent thinks with. And it means that you, just with your expertise, can provide these really tight coding standards that end up leading the agent into the right path.</p>
+<p class="zh">如果你在 prompt 里、在代码库里用了 error boundary 这样的词，agent 就会在自己的思考过程（thinking traces）里用上它，捡起这个词并不断强化。仔细想想，这是你知识的一个高度压缩版本，把一大堆话压缩成一个小词。所以引导词就是 agent 用来思考的词。这意味着你仅凭自己的专业知识，就能写出非常精炼的编码规范，最终把 agent 引上正确的路。</p>
+
+<p class="en"><span class="ts">[19:39]</span>So here's one more.</p>
+<p class="zh"><span class="ts">[19:39]</span>再给一个 prompt：</p>
+<div class="prompt-en">Take a look at as many GitHub PR comments as you have access to from my team. Create suggestions for automated checks and updates to coding standards.</div>
+<div class="prompt-zh">尽可能多地查看你能访问到的、我团队的 GitHub PR 评论。据此给出自动检查以及编码规范更新的建议。</div>
+<p class="en">So this means that you can farm your existing data, your existing reviews, and make your system better. So understanding why React still matters is because you can feed it back in, <span class="ts">[20:00]</span>in your automated checks, into your automated review. You can make your human review faster, and you can gain the speed that we've all been promised, but maybe haven't quite seen yet.</p>
+<p class="zh">也就是说，你可以从现有数据、现有审阅记录里“收割”，让系统变得更好。所以，为什么理解 React 仍然重要？因为你可以把它反哺回<span class="ts">[20:00]</span>自动检查、自动审阅里，让人工审阅更快，从而获得大家都被许诺过、但可能还没真正看到的那种速度。</p>
+
+<p class="en"><span class="ts">[20:14]</span>If you like this stuff, then you'll enjoy my skills repo. Skills for real engineers. I'm sure we're all real engineers in this room. Thank you so much for having me. It's been a joy. And thank you for coming here for this wonderful conference. Have a great conf. I'll see you in the speaker room.</p>
+<p class="zh"><span class="ts">[20:14]</span>如果你喜欢这些内容，你会喜欢我的 skills 仓库：给真正工程师的 skills。我相信在座的都是真正的工程师。非常感谢邀请，很开心。也谢谢大家来参加这场很棒的大会，祝大会愉快，我们演讲者休息室见。</p>
+
+<h2>Q&amp;A <span class="zh">问答</span></h2>
+
+<h3>Will AI stifle long-term innovation? <span class="zh">AI 会扼杀长期创新吗？</span></h3>
+
+<p class="en"><span class="ts">[20:28]</span>(Host) So first of all, great talk. I really enjoyed the way you set up the talk at the start, and the way you talked about how it's really, really cheap with the tests, and then cheap with kind of AI review, and then human review being the most costly part of that. We have one which is kind of a general question about AI, which is, the pace of innovation has exploded with a focus on AI, as we all agree. Do you worry about the long-term innovation in software engineering outside of AI-led development? Could new languages, concepts, ideas that have never existed before be stifled in an AI world?</p>
+<p class="zh"><span class="ts">[20:28]</span>（主持人）首先，演讲很棒。我很喜欢你开头的铺垫，以及你讲的：测试非常非常便宜，AI 审阅也算便宜，而人工审阅是其中最贵的部分。有一个关于 AI 的总体问题：大家都同意，聚焦 AI 让创新步伐爆发了。你担心 AI 主导开发之外的软件工程长期创新吗？从未有过的新语言、新概念、新想法，会不会在 AI 世界里被扼杀？</p>
+
+<p class="en"><span class="ts">[21:15]</span>(Matt) So the TypeScript team took about two years to port TypeScript to Go. Right? That led to a 10 times speed up in how TypeScript works. And then, Theo Browne comes out with his own port in a couple of weeks that just ports it to Rust. And now, what's the company that has Vite... I can't remember what they're called. But they've come out with their own version, right? The team behind 11ty. They've come out with their own version. I think the labor costs of producing code have gone way, way down. And so why wouldn't you see massive innovation in the space? <span class="ts">[22:02]</span>I think we're all trying to, especially in the dev tool space, speed things up. And that means speeding up automated checks. That means trying out new languages even that work better with AI. I've seen this, what is it? Bean or Beam? Anyone seen this? It's like a coding language that has formal verification built into it. And so this is sort of an AI-specific language. So I just see there's so much more innovation happening now than there was before.</p>
+<p class="zh"><span class="ts">[21:15]</span>（Matt）TypeScript 团队花了大约两年把 TypeScript 移植到 Go，速度提升了 10 倍。然后 Theo Browne 几周就搞出了自己的版本，直接移植到 Rust。现在，那个做 Vite 的公司……我想不起名字了，他们也推出了自己的版本；11ty 背后的团队也推出了自己的版本。我认为生产代码的人力成本已经大幅大幅下降，那为什么不会出现大规模创新呢？<span class="ts">[22:02]</span>我觉得大家都在努力提速，尤其是开发工具领域，这意味着让自动检查更快，甚至意味着尝试和 AI 配合得更好的新语言。我见过一个，叫什么来着，Bean 还是 Beam？（字幕原文如此，可能指 Bend）有人见过吗？是一种内置形式化验证的编程语言，算是 AI 专用语言。所以我只看到现在的创新比以前多得多。</p>
+
+<p class="en"><span class="ts">[22:27]</span>(Host) And the kind of follow-up that I had: you spoke about how the React language that we've picked up, error boundaries, virtualization, really helps us to guide an AI agent in a more specific way. But all of those terms came from people solving problems, and then giving the solution a name. What's that going to be like in the future? Are we going to get more of these new terms as more problems get solved? And how can we make sure we learn them so we can continue to guide our AI agents in the right direction?</p>
+<p class="zh"><span class="ts">[22:27]</span>（主持人）我的追问是：你讲到我们积累的 React 语言，比如 error boundary、虚拟化，能帮我们更精确地引导 AI agent。但这些术语都来自有人解决了问题，然后给解法起了名字：有人写了我们在用的开源库，提出了这个概念，来到这样的大会分享给大家。未来会怎样？随着更多问题被解决，会出现更多这样的新术语吗？我们怎么确保学到它们，好继续把 agent 引向正确方向？</p>
+
+<p class="en"><span class="ts">[23:17]</span>(Matt) That stuff comes from conversation, right? It comes from talking about this stuff. And there's been a lot of talk about AI, right? So the amount of conversation, and I think crucially, the quality of the conversation, the quality of the thinking. I'm not necessarily an AI optimist. I'm quite happy with how things are right now. I don't necessarily need it to get a ton better. But just the fact that we're all talking about this stuff and thinking about process, especially. I'm obsessed with process, how we can make the process of software engineering better. And throughout thinking about that and talking about it, I've just learned loads of new terms, and loads of new thinking has been happening. So people are going to come up <span class="ts">[24:00]</span>with loop engineering, prompt engineering, context engineering. New terms pop up all the time.</p>
+<p class="zh"><span class="ts">[23:17]</span>（Matt）这些东西来自交流，来自大家讨论。关于 AI 的讨论非常多，讨论的数量，以及我认为关键的，讨论的质量、思考的质量都在上升。我不一定是 AI 乐观派，我对现状挺满意，不一定需要它变得好很多。但大家都在讨论这些、尤其在思考流程，这件事本身就很重要。我痴迷流程，痴迷怎么让软件工程的流程变得更好。在思考和讨论的过程中，我学到了大量新术语，大量新思考在发生。人们会不断提出<span class="ts">[24:00]</span>loop engineering、prompt engineering、上下文工程（context engineering）这样的词，新术语一直在冒出来。</p>
+
+<h3>AI checking AI: is it enough trust? <span class="zh">AI 审 AI 够可信吗？</span></h3>
+
+<p class="en"><span class="ts">[24:11]</span>(Host) And we've got another one, which is a classic. AI checking AI. Does it create enough trust?</p>
+<p class="zh"><span class="ts">[24:11]</span>（主持人）还有一个经典问题：AI 审 AI，能建立足够的信任吗？</p>
+
+<p class="en">(Matt) So what does enough trust mean, right? Does enough trust mean you can drop human review? I think so. In some cases, yes, you can drop human review for some type of changes. Obviously AI checking AI, right? It's sort of like, oh, it's all going to agree with itself. It's going to conspire against your codebase. It's going to not work as well as you think it's going to. And all of these are really just lines of defense, right? If you're working on financial software or healthcare software, if you're working on any software that's outward-facing and very security critical, then you can think of every change you make as kind of like a one-way door. <span class="ts">[25:01]</span>When you merge that PR, it's a door that you cannot walk back through. Now, not every change is a one-way door. You can have changes that are very easy to revert, right? It's just a button changing its name or something. That is a two-way door. It's a door that you can just walk through and then walk back.</p>
+<p class="zh">（Matt）“足够的信任”是什么意思？是指可以去掉人工审阅吗？我认为在某些情况下，是的，某些类型的改动可以不做人工审阅。AI 审 AI，大家自然会担心：它会跟自己意见一致，会合伙坑你的代码库，效果没你想的好。但这些其实都只是一道道防线。如果你做的是金融软件、医疗软件，或任何面向外部、安全攸关的软件，你可以把每次改动都看作一扇单向门（one-way door）。<span class="ts">[25:01]</span>PR 一合并，就是一扇走过去就回不来的门。但不是每个改动都是单向门。有些改动非常容易回滚，比如只是改了个按钮名称，那是双向门（two-way door），可以走过去再走回来。</p>
+
+<p class="en"><span class="ts">[25:17]</span>Now, one-way doors, I'm pretty sure you need to always do some level of human review, right? You need someone checking that. But two-way doors, I've got a PR skill that identifies whether the PR is a two-way door or a one-way door. And for the two-way doors, you can probably allow the agent to auto merge that, and just trust that the automated review and the automated checks are doing okay. And I think as well, if you design your code properly, you can actually turn one-way doors into two-way doors. So you can actually say, okay, instead of deleting that field from the database, maybe we just sort of deprecate it, and then we still retain that data, and so we can always walk that back. So I think that's the key differential, not how much <span class="ts">[26:00]</span>automated review or how good automated review is. It's what is the blast radius of the change?</p>
+<p class="zh"><span class="ts">[25:17]</span>对单向门，我很确定始终需要某种程度的人工审阅，得有人把关。对双向门，我有一个 PR skill，能判断一个 PR 是双向门还是单向门。双向门的 PR 大概可以让 agent 自动合并，相信自动审阅和自动检查做得还行。另外我认为，如果代码设计得当，你其实能把单向门变成双向门。比如不直接从数据库删掉那个字段，而是先把它标为 deprecated，数据还保留着，就随时能退回来。所以我认为关键区别不在于自动审阅有<span class="ts">[26:00]</span>多少、有多好，而在于这次改动的影响范围（blast radius）有多大。</p>
+
+<h3>Turning failures into better prompts <span class="zh">把失败变成更好的 prompt</span></h3>
+
+<p class="en"><span class="ts">[26:08]</span>(Host) When you go through these kind of AI loops or seeing AI checking AI, how do you identify, oh, this didn't work? Especially if the ticks went green, everything looked like it was going to work. How do you find those problems and then turn that into a change to the prompt?</p>
+<p class="zh"><span class="ts">[26:08]</span>（主持人）在这类 AI 循环、AI 审 AI 的过程中，你怎么识别“这次没成”？尤其是检查全绿、一切看起来都没问题的时候。你怎么找到这些问题，再把它变成对 prompt 的修改？</p>
+
+<p class="en"><span class="ts">[26:53]</span>(Matt) Yeah, that's what the retro skill is for, basically. So the retro is just a retrospective on a coding agent session. And even on successful runs, even on things where <span class="ts">[27:00]</span>the agent does a really good job, if you run retro on that run, it's going to probably find a ton of stuff. It looks at not only automated checks and review, but it also looks at tool economy, so how efficient it is with its tool calling. It looks at navigation as well, how easy the repo is to navigate. And essentially by looking at the actual tool calls that the agent makes, which is way too onerous to do yourself, it's really a pain in the a*s to go and actually read through these traces. By getting an agent to read them, you actually get a lot of value out of that. And you will notice things, or the retro agent will notice things that you would never even think to look for. And you'll notice, oh God, my agents are actually really struggling in this repo, and there's a very simple change I can make to just benefit all of my stuff going forward.</p>
+<p class="zh"><span class="ts">[26:53]</span>（Matt）对，这基本就是 retro skill 的用途。retro 就是对一次 coding agent 会话做复盘。即使是成功的运行，即使<span class="ts">[27:00]</span>agent 干得很好，你对那次运行跑一下 retro，大概也能找出一大堆东西。它不仅看自动检查和审阅，还看工具经济性（tool economy），也就是工具调用效率如何；还看导航，也就是这个仓库好不好找路。本质上它是在看 agent 实际发出的工具调用，这件事你自己做太繁重了，亲自去读那些 trace 真是痛苦得要命。让 agent 去读，你能从中得到很多价值。retro agent 会注意到你根本想不到去看的东西。你会发现：天哪，我的 agent 在这个仓库里其实挣扎得很厉害，而我只要做一个很简单的改动，以后所有工作都能受益。</p>
+
+<h3>How should juniors build fundamentals? <span class="zh">初级工程师怎么打基本功？</span></h3>
+
+<p class="en"><span class="ts">[28:01]</span>(Host) Imagine a situation where you've got a junior joining the team, right? You've got this pipeline of AI-supported coding built out. How do you recommend that junior, that mid-level engineer, improves their fundamental knowledge in this world, in this workflow, where AI is doing so much of the heavy lifting?</p>
+<p class="zh"><span class="ts">[28:01]</span>（主持人）设想有个初级工程师加入团队，而你已经搭好了这套 AI 辅助编码的流水线。在 AI 承担了大量重活的这个世界、这种工作流里，你建议初级、中级工程师怎么提升基本功？</p>
+
+<p class="en"><span class="ts">[28:18]</span>(Matt) So let's define what AI does, right? Programming has always had two main parts. This is John Ousterhout terminology, which I love. Programming has a tactical aspect, the day-to-day on the ground aspect, where you're sort of figuring out what the next thing we're building is, the actual writing of the code. But also programming has always had a strategic aspect. When you're writing that code, you should be thinking long term, right? You should be trying to understand what the next change is going to be, thinking about the long term health of the codebase. And many folks are sort of just like tactical tornadoes, basically, where they just only think about the current thing that they're building. <span class="ts">[29:00]</span>And they're kind of a nightmare on the team, right? Because they get all the credit, and then people think they're the fastest person in the world, but then you inherit their code and it's garbage. They're not thinking about the long term at all.</p>
+<p class="zh"><span class="ts">[28:18]</span>（Matt）先界定 AI 做的是什么。编程一直有两大部分，这是 John Ousterhout 的说法，我很喜欢。编程有战术层面（tactical），即日常的、一线的部分：想清楚接下来要做什么，实际去写代码。但编程也一直有战略层面（strategic）：写代码时你应该想得长远，试着理解下一次改动会是什么，考虑代码库的长期健康。很多人基本就是“战术龙卷风（tactical tornado）”，只想着手头正在做的东西。<span class="ts">[29:00]</span>他们在团队里有点像噩梦：功劳全归他们，大家以为他们是世界上最快的人，可等你接手他们的代码，发现全是垃圾。他们完全不考虑长远。</p>
+
+<p class="en">Now, agents are kind of like tactical tornadoes, basically, where they just sort of think about the day-to-day work. They don't think long term. And so you need a strategic mindset. And so as a junior, I would be thinking, how can I give this junior more agency so they can learn the strategic parts of the game? The way you do that is, first of all, everyone should be building personal software if you're a junior, right? You should be building stuff for yourself. But the issue of personal software is you're very forgiving of your own software. It's like if something goes wrong, you can kind of work around it yourself.</p>
+<p class="zh">而 agent 基本就像战术龙卷风，只考虑日常工作，不考虑长远，所以你需要战略思维。对初级工程师，我会思考：怎么给他们更多自主权，让他们学会这场游戏里的战略部分？做法是：首先，初级工程师人人都该写个人软件，给自己做东西。但个人软件的问题是你对自己的软件非常宽容，出了问题你自己绕过去就行。</p>
+
+<p class="en">But then, as a junior, before you get trusted with public-facing software, you need to build internal-facing software. So if you have juniors at your team, you should be getting them to own large chunks of stuff so they can think strategically and having a small base of internal users, <span class="ts">[30:01]</span>right? That means they need to be building dev tools for your team. You should think of your juniors as kind of like your platform for your team, for your agents. So by doing that, you're giving them large swathes of responsibility in a place where they can make mistakes that don't do that much damage. And that's how you should learn, right? Because you should be thinking strategically about the code you're writing, and once you've done that for a small base of users, then you're ready for a larger base. You can start contributing to the production app.</p>
+<p class="zh">所以，作为初级工程师，在被托付面向公众的软件之前，你需要先做面向内部的软件。如果你团队里有初级工程师，应该让他们负责一大块东西，这样他们能做战略性思考，同时有一小群内部用户，<span class="ts">[30:01]</span>也就是让他们给团队做开发工具。把初级工程师看作团队的平台组，服务团队、也服务你的 agent。这样你就把大片职责交给他们，而且是在一个犯错代价不大的地方。这才是该有的学习方式：你应该对自己写的代码做战略性思考，等你在一小群用户身上做到了，就可以面对更大的用户群，开始给生产应用做贡献。</p>
+
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
