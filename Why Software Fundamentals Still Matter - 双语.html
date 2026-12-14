@@ -42,6 +42,10 @@
   blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
   img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
   .ts { color:#999; font-size:12px; font-family: ui-monospace, Menlo, monospace; margin-right:6px; }
+  .summary { background:#fff; border:1px solid #e5e5e5; border-radius:6px; padding:4px 22px 14px; margin-bottom:40px; font-size:15.5px; }
+  .summary h2 { margin-top:20px; }
+  .summary h4 { font-size:16px; margin:20px 0 6px; color:#b4531a; }
+  .summary ul { padding-left:22px; } .summary li { margin:6px 0; }
   .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
 </style>
 </head>
@@ -54,6 +58,64 @@
   </h1>
   <div class="meta">作者：Matt Pocock（Total TypeScript / AI Hero） · 原文：<a href="https://gitnation.com/contents/why-software-fundamentals-still-matter">https://gitnation.com/contents/why-software-fundamentals-still-matter</a> · React Advanced 2026 演讲视频字幕稿（约 31 分钟，2026-10-23）· 中英双语对照 · 译文供个人阅读参考</div>
 </header>
+
+<section class="summary">
+<h2>要点总结 <span class="zh">基于视频英文自动字幕整理</span></h2>
+
+<h3>核心论点</h3>
+<ul>
+<li><strong>他反对 “code is cheap” 这个说法。</strong>写代码确实变便宜了，但代码还要维护。代码库本身就是 agent 最主要的 prompt，也是 agent 工作的环境。代码库越健康，agent 的设计选择就越少，产出也越好。所以软件基本功和 React 知识现在比以前更值钱。</li>
+<li><strong>软件工厂有两部分。</strong>一部分是 accelerators（油门），指 bug 报告、需求、工单这类自动触发 agent 干活的来源。另一部分是 brakes（刹车），也就是减慢速度、提高质量的机制。学开车得先学刹车，只有油门的工厂会变成 “slop cannon”（批量产出劣质代码的炮台）。有了刹车，整体反而更快。</li>
+</ul>
+
+<h3>三个刹车</h3>
+<p>刹车分三层，越往上越贵。最终目标是 “stop the slop”，让交到人手里审的东西尽量少、质量尽量高，因为人工审阅是现在的瓶颈。</p>
+
+<h4>1. 自动检查（automated checks）</h4>
+<p>这是确定性检查，只花 CPU，不花 token，所以可以尽量多叠。</p>
+<ul>
+<li><strong>lint 规则开到最严。</strong>以前给同事加自定义 lint 规则有人情压力，agent 没有这个问题。摩擦对 agent 有好处，因为它缩小了 agent 能走的设计空间。他自己在用 Oxlint、React Doctor 和 React Compiler 规则，也照样写自定义规则。</li>
+<li><strong>测试最重要，因为测试真的执行代码，但测试也会骗人。</strong>CI 全绿不代表可以合并。他总结了三类坏测试：
+  <ul>
+  <li><strong>同义反复（tautological）</strong>：测试只是把实现再断言一遍，比如 <code>expect(CHARACTER_LIMIT).toBe(280)</code>。他说 Opus 5 特别爱写这种。</li>
+  <li><strong>对结构过于敏感</strong>：比如读源文件文本，检查两个按钮在源码里的先后顺序。代码一重构，测试就挂。</li>
+  <li><strong>根本不可能失败</strong>：mock 和现实对不上。例子是 <code>useAudioBoost</code> 把 AudioContext 整个 stub 掉，生产环境才会出的错在测试里永远测不出来。</li>
+  </ul>
+</li>
+<li><strong>让检查更难被钻空子，要靠代码库设计。</strong>
+  <ul>
+  <li>采用 John Ousterhout 的深模块（deep module）：接口小、实现大，例子是 <code>JSON.parse</code>。测试只能从接口测，就不会对结构敏感。agent 默认写的是浅模块，什么都 export。</li>
+  <li>React 的组合方式容易让 state 散落在各个组件里，agent 很难追踪。把 state 集中到 reducer 或状态机里，agent 只需看一个文件，得到的是纯函数，不用浏览器就能测。</li>
+  <li>对应的 skill 是 <code>improve-codebase-architecture</code>（在 aihero.dev/skills）。它会输出一份 HTML 建议清单，你挑着让它执行。</li>
+  </ul>
+</li>
+</ul>
+
+<h4>2. 自动审阅（automated review）</h4>
+<p>自动检查负责治理，自动审阅负责预防。lint 抓不到的编码规范（比如每个 API endpoint 都要做校验）放在这一层。</p>
+<ul>
+<li><strong>不要把编码规范交给实现 agent。</strong>实现 agent 要探索代码、写代码、调试、修好挂掉的检查，负担已经很重。审阅 agent 在干净的子 agent 上下文里只看 diff，他比喻成 “《记忆碎片》主角醒来发现要审代码”，负担很轻，正好用来执行规范。</li>
+<li><strong>分工像 red/green/refactor。</strong>实现阶段只管让代码跑起来，审阅阶段负责把代码变好。</li>
+<li><strong>规范别写进 <code>AGENTS.md</code>。</strong>它每个会话都加载，实现 agent 会忽略。应该写进 <code>codingstandards.md</code>，只给 code review 读。</li>
+<li><strong>不要外包给通用审阅工具</strong>，比如 Cursor BugBot、CodeRabbit。自动审阅的价值在于拦住你亲眼见过 agent 反复犯的错，所以规则得来自你自己的观察。</li>
+</ul>
+
+<h4>3. 人工审阅（human review）</h4>
+<p>这一层要做得尽量少、尽量高效，而且它的杠杆最大。</p>
+<ul>
+<li><strong>审代码，也审生产代码的系统。</strong>同一条 PR 评论永远不要写第二次，要把它上推（upstream）成自动检查或审阅规范，形成良性循环。对应的 skill 是 <code>retro</code>：对 agent 会话做复盘，建议新增哪些检查和规范。它还会看工具调用效率和仓库好不好导航，这类 trace 人自己读太痛苦。</li>
+<li><strong>用 “leading words”（引导词）写规范。</strong>与其写一大段 “点赞后立刻更新计数，不等服务器……”，不如写 “likes、follows、saves 用 optimistic update”。同理，“virtualize the list”、“每个 dashboard widget 包一层 error boundary”。领域术语是压缩过的知识，agent 会在思考过程里沿用这些词，规范越短越准。这正是 React 词汇量的价值。</li>
+<li>他给的 prompt：让 agent 翻团队历史上的 GitHub PR 评论，从中提炼出自动检查和编码规范的修改建议。</li>
+</ul>
+
+<h3>问答要点</h3>
+<ul>
+<li><strong>AI 审 AI 够可信吗？</strong>关键不在审阅有多强，而在改动的影响范围（blast radius）。单向门（one-way door）改动，比如金融、医疗、安全敏感代码，必须有人审。双向门（two-way door）改动容易回滚，可以让 agent 自动合并。好的设计能把单向门变成双向门，比如数据库字段先 deprecate，而不是直接删。他有个 PR skill 专门判断一个 PR 属于哪种门。</li>
+<li><strong>初级工程师怎么在这种流程里打基本功？</strong>用 Ousterhout 的说法，编程分战术层（tactical）和战略层（strategic）。agent 像 “tactical tornado”（战术龙卷风），只顾眼前，不考虑长期。初级工程师应该先写个人软件，再负责一大块内部工具或平台，服务少量内部用户。这样出错代价小，又能练战略思维，之后再去碰生产应用。</li>
+</ul>
+</section>
+
+<h2>Full transcript <span class="zh">全文对照</span></h2>
 
 <p class="zh">说明：GitNation 页面暂无官方文字稿。本文英文部分来自 Vimeo 播放器的英文自动字幕（AI 生成），已做轻度清理（如 “code-based design” 还原为 codebase design、“OX Lints” 还原为 Oxlint、“John Asterhouse” 还原为 John Ousterhout），口语重复保留。时间戳为视频内大致位置。</p>
 
