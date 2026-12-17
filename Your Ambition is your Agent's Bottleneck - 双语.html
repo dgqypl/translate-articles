@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Your Ambition is your Agent's Bottleneck. · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Your Ambition is your Agent's Bottleneck.
+    <span class="zh">你的野心，就是你 Agent 的瓶颈</span>
+  </h1>
+  <div class="meta">作者：Addy Osmani · 原文：<a href="https://x.com/addyosmani/status/2128026328871952420">https://x.com/addyosmani/status/2128026328871952420</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<img src="https://pbs.twimg.com/media/HYghARTagAAW8ET.jpg" referrerpolicy="no-referrer" alt="封面：Your Ambition is your Agent's Bottleneck">
+
+<p class="en"><strong>The 10-100x more ambitious version of your goals may be more achievable with today's models than you think</strong>. You may be holding yourself back. That's because you need to overcome not just your own but also the model's estimate of its capabilities. If you do, you will rarely be blocked by its ability to do the work; you'll be blocked by the need to verify it, make decisions about it, or kill it. So the essay is mostly about these.</p>
+<p class="zh"><strong>目标定得比现在大胆 10 到 100 倍，用今天的模型反而可能比你想的更可达成</strong>。拖你后腿的可能就是你自己。因为你不仅要突破自己对能力的估计，还要突破模型对自身能力的估计。一旦突破了，真正拦住你的很少是模型干不了活，而是你得验证它、为它做决定，或者把它砍掉。所以这篇长文主要讲的就是这些。</p>
+
+<h2>The engine and the motor <span class="zh">引擎与电动机</span></h2>
+
+<p class="en">Starting around 1900, US factories began swapping steam engines for electric motors. But many kept the old layout which was line shafts and belts running through the building and multiple floors to keep every machine close to a shaft. Productivity didn't change much!</p>
+<p class="zh">大约从 1900 年起，美国工厂开始把蒸汽机换成电动机。但很多工厂保留了原来的布局：传动轴和皮带贯穿厂房、穿过多层楼，只为让每台机器都靠近一根传动轴。生产率并没怎么变！</p>
+
+<p class="en">It wasn't until the 1920s that factories were widely built around the motor (one per machine), single stories, and layouts designed for the workflow. The economic historian Paul David uses this example in his 1990 paper The Dynamo and the Computer to explain why computers were also failing to turn up in productivity stats.</p>
+<p class="zh">直到 1920 年代，工厂才普遍改为围绕电动机来建：每台机器配一台电机、单层厂房、按工作流程设计布局。经济史学家 Paul David 在 1990 年的论文《The Dynamo and the Computer》里用这个例子来解释，为什么计算机也没能在生产率统计里体现出来。</p>
+
+<img src="https://pbs.twimg.com/media/HYgcqgoaQAA0CLq.jpg" referrerpolicy="no-referrer" alt="Around 1900: the steam engine came out and a motor went in. The line shaft, belts and floors stayed.">
+
+<p class="en">If you put a new motor in the same building as the old engine, you get the same old results.</p>
+<p class="zh">把新电机装进和老引擎同一栋厂房里，得到的还是老结果。</p>
+
+<p class="en">The common take is about process. David's explanation is partly economic: it often didn't pay to replace a plant that still worked. The factory owners weren't stupid. But I think there's a lesson about courage here for us, because trying a new design now costs far less than rebuilding a factory. Swapping the engine still feels like the obvious choice, and a completely new design still feels unreasonable. Every week, I see teams do the same with agents: "We'll get a 3x speedup, this is going to take 30 days instead of 90." They keep the same plan, same three features, but faster. They give the agent the same small task they'd give an intern, and judge it by its performance on that.</p>
+<p class="zh">常见的解读是流程问题。David 的解释则部分出于经济原因：一座还能用的工厂，换掉它往往不划算。工厂主并不傻。但我觉得这里面有一个关于勇气的教训，因为今天尝试新设计的成本远低于重建一座工厂。换引擎仍然像是显而易见的选择，而彻底的新设计仍然显得不合理。每周我都能看到团队对 agent 做同样的事：“我们能提速 3 倍，这事本来要 90 天，现在 30 天就能做完。” 计划不变，还是那三个功能，只是更快。他们给 agent 的，还是原本交给实习生那种小任务，然后拿它在小任务上的表现来评判它。</p>
+
+<p class="en">Astro Teller, who runs X, Alphabet's moonshot factory, has been saying for years that a 10x improvement is often easier than a 10% one. A 10% improvement is in the same framework, but a 10x is a different framework. There was a time when this was advice for a few moonshot teams. It's now normal for any team building a product. So the essay says plainly: be more ambitious than feels reasonable with agents. Often, you can get the 10x or 100x version of your goal with today's models, but both you and the model think it won't work. We'll explore why and what you have to build to make sure it doesn't end up as scaled-up slop.</p>
+<p class="zh">掌管 Alphabet 登月工厂 X 的 Astro Teller 多年来一直在说，10 倍改进往往比 10% 的改进更容易。10% 的改进是在同一个框架里打转，而 10 倍意味着换一个框架。这话曾经只是给少数登月团队的忠告，如今对任何做产品的团队都是常态。所以这篇文章说得很直白：用 agent 时，要比“感觉合理”的尺度更有野心。很多时候，用今天的模型就能做到目标的 10 倍甚至 100 倍版本，只是你和模型都觉得这行不通。我们会探讨这是为什么，以及你得建些什么，才能确保它不会变成放大版的 slop。</p>
+
+<p class="en">10x production is easy these days, but I'd say 10x validated production is the goal now. By validation, I mean doing well on three things: verifying that the work is right, deciding whether it's worth shipping and killing it when it isn't. (colleague Felix Rieseberg's essay, <a href="https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/">How to be more ambitious: A tutorial for humans with models</a>)</p>
+<p class="zh">如今做到 10 倍产出很容易，但我得说，现在真正的目标是 10 倍且经过验证（validated）的产出。所谓验证，是指在三件事上做好：确认工作是对的，判断它值不值得交付，以及在它不值得时把它砍掉。（另见同事 Felix Rieseberg 的文章 <a href="https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/">How to be more ambitious: A tutorial for humans with models</a>）</p>
+
+<h2>You're usually the limiting factor <span class="zh">通常，你自己才是那个限制因素</span></h2>
+
+<p class="en">There's a pattern I've seen dozens of times. Someone asks an agent to do something small, benign and bounded. The agent does well, so they feel good and ask it to do another small, benign task. Six months later, they describe the agent as "good for small stuff." <strong>Your agent is only 'good for small stuff' because that's all you've asked it to do.</strong></p>
+<p class="zh">有个模式我见过几十次了。有人让 agent 做一件很小、无害、边界清晰的事。agent 做得不错，于是他很满意，又让它做另一件小而温和的任务。半年后，他们把 agent 描述成“只适合干点小事”。<strong>你的 agent 之所以“只适合干点小事”，只是因为你只让它干过这些。</strong></p>
+
+<p class="en">We tend to hobble our agents by being under ambitious with the tasks we give them. <strong>The job we give an agent is the ceiling for what we can discover about its ability.</strong> If we only ever ask for something small, we won't discover the ability to build the more ambitious features or products. If we don't try to discover that ability, it looks like it doesn't exist.</p>
+<p class="zh">我们交给 agent 的任务不够有野心，于是亲手把它们捆住了手脚。<strong>我们交给 agent 的任务，就是我们对它能力能了解到的上限。</strong> 如果我们永远只提小要求，就永远发现不了它有能力构建更有野心的功能或产品。而不去尝试发现这种能力，它看起来就好像根本不存在。</p>
+
+<img src="https://pbs.twimg.com/media/HYgdotjaQAEechp.png" referrerpolicy="no-referrer" alt="The job we give an agent is the ceiling for what we can discover about its ability.">
+
+<p class="en">Pretend your agent is a superintelligence. It doesn't matter if you believe it's true, just run that superintelligent version of the task. If you assume they have super intelligence (whether you believe that or not), more often than not they can surprise you at what they can complete.</p>
+<p class="zh">假装你的 agent 是一个超级智能。你信不信这不重要，只要按“超级智能版”的方式去跑这个任务。如果你假定它们拥有超级智能（信不信另说），它们往往能在完成度上给你惊喜。</p>
+
+<p class="en">The model's own estimates are another thing to watch out for. Models learned what work is from humans, so at times they just recite our memory of how long things take. The same inheritance makes models modest about scope. Sometimes it's an intelligent thing to do, but often it's just the reflex of cautious humans who wrote the texts they learned from. You should push models further than even they might suggest they can go. So there are two estimates to get past both yours and the model's. Give the agent the bigger goal, guardrails, and a clear definition of done. Don't script the steps. Let a real thought out check help decide.</p>
+<p class="zh">模型自己的估计是另一件要提防的事。模型是从人类身上学会“工作是什么”的，所以它们有时只是复述我们对“事情要花多久”的记忆。同样的继承也让模型在范围上很保守。有时这是明智的，但很多时候只是那些写训练文本的谨慎人类的条件反射。你应该把模型推得比它们自己以为的能到的更远。所以要跨过两个估计：你的，和模型的。给 agent 更大的目标、护栏，以及清晰的“完成定义”（definition of done）。不要规定步骤。让一个真正深思熟虑过的检查来帮你判断。</p>
+
+<h2>Slop also scales <span class="zh">Slop 也会规模化</span></h2>
+
+<p class="en">This subject is awkwardly symmetric: any factor that reduces the cost of getting things right also reduces the cost of getting things wrong - and, actually, more than reduces it, because no one is validating anything. There is plenty of evidence that slop is now 1000x cheaper to build than it was two years ago.</p>
+<p class="zh">这件事有一种尴尬的对称性：任何降低“做对”成本的因素，也同样降低了“做错”的成本——而且实际上降得更多，因为根本没人验证。有大量证据表明，如今生成 slop 的成本已经比两年前便宜了 1000 倍。</p>
+
+<p class="en">Ambition sets the target you're after and verification helps the agent know how well its reached it.</p>
+<p class="zh">野心设定你要追的目标，验证则帮 agent 知道它离目标有多近。</p>
+
+<p class="en">In fact, we've seen this before. It was some decades after the invention of the printing press that books became cheap, but it took the same amount of time for confident gibberish to also become cheap. And then it took another couple centuries to build the infrastructure for validating good books (editors, trustworthy publishers, eventually peer-reviewed scientific publications) — the bottleneck moved from production to validation.</p>
+<p class="zh">其实这个我们见过。印刷术发明几十年后，书才变便宜，但同样花了几十年，理直气壮的胡言乱语也变得便宜。之后又过了两百年，才建起验证好书所需的基础设施（编辑、可信的出版商，最后是同行评审的科学出版物）——瓶颈从生产转移到了验证。</p>
+
+<img src="https://pbs.twimg.com/media/HYgdzgya8AAhK0Q.jpg" referrerpolicy="no-referrer" alt="Books got cheap within a few decades of the press. Validating them took a couple of centuries more.">
+
+<p class="en">For product teams, validation means more than the tests passing:</p>
+<p class="zh">对产品团队来说，验证不止是测试通过：</p>
+
+<img src="https://pbs.twimg.com/media/HYgUsgEaQAAgtL7.png" referrerpolicy="no-referrer" alt="Layer / What it looks like: Automated rejection, Safe exposure, Real signal, A spec written down first">
+
+<p class="en">Many of the "AI just produces slop" complaints I hear are from orgs who don't have a spec for what "good" is, so there's nothing to check the result against and the model guesses.</p>
+<p class="zh">我听到的许多“AI 只会产出 slop”的抱怨，来自那些根本没有给“好”下过 spec 的组织——没有东西可以拿结果去对照，模型只能靠猜。</p>
+
+<p class="en">If an agent wrote fifty reasonable-looking features for you, how many of those would you be able to ship to production this Friday and say "this is my product, I stand by it"? Not fifty. That's your real velocity.</p>
+<p class="zh">如果一个 agent 给你写了 50 个看起来还说得过去的功能，其中有多少个你能在这个周五交付上线，并且说“这是我的产品，我敢为它背书”？不会是 50 个。那个数字才是你真实的速度。</p>
+
+<h2>The ladder: 2x, 5x, 10x, 100x <span class="zh">阶梯：2x、5x、10x、100x</span></h2>
+
+<p class="en">When I get asked how to be more ambitious, I ask the person to choose a multiplier. Not as a productivity statement, but as a question: if this was 2x, 5x, 10x or 100x cheaper to make, what would I do? What is helpful about using multipliers is that they break at different points.</p>
+<p class="zh">当有人问我怎么变得更有野心，我会让对方先选一个乘数。这不是一句关于生产率的宣言，而是一个提问：如果做这件事的成本便宜 2 倍、5 倍、10 倍或 100 倍，我会怎么做？乘数的好处在于，它们会在不同的地方“断掉”。</p>
+
+<img src="https://pbs.twimg.com/media/HYgd-VRaEAAQml3.jpg" referrerpolicy="no-referrer" alt="The bottleneck at each multiplier: 2x tools, 5x process, 10x verification, 100x decisions">
+
+<p class="en">You can't get to 5x if you just double down on the 2x approach. You have to change something. What that something is is a sign of where the bottleneck actually is.</p>
+<p class="zh">如果你只是把 2x 的做法加倍投入，是到不了 5x 的。你必须改变点什么。而要改变的那一点，恰好指明了瓶颈真正在哪里。</p>
+
+<img src="https://pbs.twimg.com/media/HYgU7EvaIAAYfgh.png" referrerpolicy="no-referrer" alt="Multiplier table: 2x, 5x, 10x, 100x — what you're really doing, what has to change, where the bottleneck moves, the question to ask">
+
+<p class="en">The bottleneck column is really a plot of the next few years of software. Two rows line up with Felix's framing: 2x (doing the same thing faster) is his Speed, and 100x (asking different questions) is close to his Range.</p>
+<p class="zh">表格里“瓶颈”那一列，其实就是未来几年软件业的剧情走向。有两行能和 Felix 的框架对上：2x（把同样的事做得更快）对应他说的 Speed（速度），100x（问不同的问题）接近他说的 Range（广度）。</p>
+
+<p class="en"><strong>Every zero is a new bottleneck to go hunt. Ambition is the habit of finding the bottleneck.</strong></p>
+<p class="zh"><strong>每一个零，都是一个要去追猎的新瓶颈。野心，就是养成寻找瓶颈的习惯。</strong></p>
+
+<p class="en">A few takeaways from the table above:</p>
+<p class="zh">上面那张表有几点值得记下：</p>
+
+<ul class="en">
+<li>Most people I talk to are at 2x but they think they're at 10x. I don't mean this as a criticism. 2x is real and important, and that's where everyone starts. But if a team is at 2x but thinks they're at 10x, they'll never build the verification needed to be at 10x, then conclude that AI just produces slop.</li>
+<li>Start with the hardest version you can check. You can skip rungs, but you can't skip the checks. A team that jumps straight to twenty experiments but doesn't have a way to coordinate them will get eaten alive by coordination problems. A team that tries 10x but doesn't have automated validation will get eaten alive by review problems.</li>
+<li>The top two rows are the product world. 2x and 5x are just a faster pair of hands. At 10x, the plan changes. At 100x, the company changes. It's a product problem, not an engineering problem.</li>
+</ul>
+<ul class="zh">
+<li>我聊过的大多数人处在 2x，却以为自己处在 10x。我这么说不是批评。2x 是实打实的，也很重要，人人都是从这儿起步的。但一个团队如果实际在 2x 却自认在 10x，就永远不会去建到 10x 所需的验证机制，最后得出结论说 AI 只会产出 slop。</li>
+<li>从你能验证的最难版本起步。台阶可以跳，但检查不能跳。一个团队如果直接跳到二十个实验并行，却没有协调它们的办法，就会被协调问题吞掉。一个团队如果尝试 10x 却没有自动化验证，就会被评审问题吞掉。</li>
+<li>最上面两行属于产品世界。2x 和 5x 只是多了一双更快的手。到了 10x，计划会变。到了 100x，公司会变。这是产品问题，不是工程问题。</li>
+</ul>
+
+<h2>Why not tomorrow? <span class="zh">为什么不是明天？</span></h2>
+
+<p class="en">When people talk about ambitious things, it usually translates to a "respectable" discount. "With AI, we can build this in 30 days instead of 90." Everyone nods. It sounds ambitious, but it's usually a 3x efficiency gain on a human-typing approach, and nobody questions why it can't be done in three days.</p>
+<p class="zh">人们谈“有野心”的事时，通常只是换来了一个“体面”的折扣：“有了 AI，这事 30 天就能做完，不用 90 天。” 大家纷纷点头。听起来很有野心，但通常只是在人手工打字的基础上提了 3 倍效率，没人问一句：为什么不能三天做完？</p>
+
+<p class="en">Estimates are a recollection of the past. Everything you've ever heard about "how long something takes" is a series of stories based on how many sprints it took to do the same thing before, which were based on how long it takes a human to type. But if implementation costs go down, your estimates don't update automatically; they just get discounted.</p>
+<p class="zh">估算是对过去的回忆。你听过的所有“这件事要多久”，都是一连串基于“以前做同样的事花了几个 sprint”的故事，而那些故事又基于人类打字要多久。可如果实现成本降了，你的估算不会自动更新，只会被打个折。</p>
+
+<p class="en">Here's an exercise you can use on any individual estimate. Take the estimate and divide by 30: three months becomes three days, three weeks becomes tomorrow. Don't commit to this estimate, instead ask yourself "what would it take to make this happen by (date)?" Write down all the answers, and notice that they fall into three categories:</p>
+<p class="zh">这里有个练习，可以用在任何一条具体估算上。把估算除以 30：三个月变成三天，三周变成明天。不要对除以 30 后的估算做出承诺，而是问自己：“要在（某日期）前做到，需要什么？” 把所有答案写下来，你会发现它们分成三类：</p>
+
+<img src="https://pbs.twimg.com/media/HYgVFTkbcAAIiaT.png" referrerpolicy="no-referrer" alt="Pile / Sounds like / What to do with it: Real constraints, Inherited constraints, Verification constraints">
+
+<p class="en">Let's take a very boring example: adding SSO to support enterprise customers. The project is scoped for a quarter. Divided by 30, it's clear that the development portion isn't the constraint - an agent can have a working integration with a test IdP in a day. The real constraints are security review and coordination with your enterprise customers' IT admins. You can start on those today. The assumed constraint is a two-round design doc process, designed for a feature you couldn't prototype. The missing verification is automated tests against real IdP sandboxes. It might take two weeks instead of three days, but it definitely isn't a quarter, and now you know why.</p>
+<p class="zh">举个很无聊的例子：加上 SSO 来支持企业客户。这个项目排期一个季度。除以 30 一看就明白，开发部分根本不是约束——agent 一天就能做出一个对接测试 IdP 的可用集成。真正的约束是安全审查，以及和企业客户 IT 管理员的协调。这些你今天就能启动。那个“想当然的约束”是两轮设计文档流程——它是为那种你没法做原型的特性准备的。缺失的验证是对真实 IdP 沙箱的自动化测试。最终可能花两周而不是三天，但绝对用不了一个季度，而且你现在知道为什么了。</p>
+
+<p class="en">The Empire State Building took about thirteen months to build. In fact, the steel framework went up several floors a week. That wasn't because of some super-human engineering feat; it was because the entire project was designed for speed. Materials were carefully timed to arrive on-site when they were needed. Components were pre-cut and designed for a fast assembly. Work was coordinated so that workers weren't waiting on each other. <strong>Speed was a property of the plan, not of the people.</strong></p>
+<p class="zh">帝国大厦建起来用了大约 13 个月。事实上，钢结构框架每周能升好几层。这不是靠什么超人般的工程壮举，而是因为整个项目就是为速度设计的。材料经过精心计时，在需要的时候才运抵现场。构件预先切割，专为快速装配而设计。各项工作协调到位，工人不用互相等待。<strong>速度是计划的属性，不是人的属性。</strong></p>
+
+<img src="https://pbs.twimg.com/media/HYgeGXTbwAAgG4O.png" referrerpolicy="no-referrer" alt="The Empire State Building took about thirteen months. Materials arrived when they were needed.">
+
+<p class="en">A few caveats. First, don't see this as a commitment; it's an experiment. Try the "tomorrow" version under the radar. At minimum, it will show you where the three weeks of work was. It's better than you can hope for with most estimates. Second, remember that speed matters because of what it means. If you can ship in a day instead of a month, you'll have a month of real users, not a month of speculating.</p>
+<p class="zh">几点提醒。第一，别把这当作承诺，它只是一次实验。悄悄试跑那个“明天就能做完”的版本。至少它能让你看清那三周的工作都花在了哪里。对大多数估算来说，这已经比你敢期望的还要好。第二，记住速度重要是因为它意味着什么。如果你能一天交付而不是一个月，你得到的是一个月的真实用户，而不是一个月的空想。</p>
+
+<p class="en">Speed isn't the point. It gets you evidence sooner, so you can decide sooner what to keep and what to kill.</p>
+<p class="zh">速度本身不是目的。它让你更早拿到证据，从而更早决定留下什么、砍掉什么。</p>
+
+<h2>Product ambition 1: Clear out your agreed-upon backlog <span class="zh">产品野心 1：清空你们早已达成共识的 backlog</span></h2>
+
+<p class="en">All product teams have a backlog. The backlog is a prioritized list of items that have been specified, estimated, and agreed upon. Your backlog is a list of things you already decided were worth doing, and then didn't. It was a capacity issue, and that capacity changed.</p>
+<p class="zh">所有产品团队都有 backlog。backlog 是一份按优先级排好、已经写明、估过、达成共识的事项清单。你的 backlog 是一份“你们已经认定值得做、后来却没做”的清单。那是个产能问题，而现在产能变了。</p>
+
+<p class="en">Instead of asking "which three can we do next?", the ambitious question is "what would it take to ship the top fifty items on our backlog in a month?" Once you really think about it, you'll see a lot of things that stand in the way of next month's top fifty. Fifty code reviews. Vague specifications ("improve onboarding"). Conflicting requirements. Customers who can't absorb fifty changes. None of these are "write the code."</p>
+<p class="zh">别问“接下来这三个我们能做哪个？”，更有野心的问题是：“要在一个月内交付 backlog 排名前 50 的事项，需要什么？” 你认真想一想，就会发现挡住“下个月前 50”的东西一大堆：50 次代码评审。含糊的 spec（“优化 onboarding”）。互相冲突的需求。消化不了 50 项变更的客户。没有一个是“把代码写出来”。</p>
+
+<img src="https://pbs.twimg.com/media/HYgeNnnaoAAOJR4.png" referrerpolicy="no-referrer" alt="Sort the backlog by risk and by how easy it is to verify: batch it / ship small, watch / review evidence / your human time">
+
+<p class="en">Try organizing your backlog by priority, but also by risk and verification.</p>
+<p class="zh">试试按优先级整理 backlog，同时再按风险和可验证性整理。</p>
+
+<img src="https://pbs.twimg.com/media/HYgVLenaUAATz-A.png" referrerpolicy="no-referrer" alt="Easy to verify / Hard to verify vs Low risk / High risk table">
+
+<p class="en">So much of the backlog is the top left. Teams often go years without working on it because it feels too small to bring up in sprint planning. Many companies try to make up for it with a yearly "fixit week". But with agents and good verification you can make this a nightly habit. The point isn't to ship 50 things for the sake of it. It's to let good verification carry the 45 routine ones, so your judgment goes to the 5 that need it.</p>
+<p class="zh">backlog 里有太多东西落在左上角那一格。团队往往好几年都不碰它，因为在 sprint planning 上提出来显得太小事一桩。很多公司想用一年一度的“修复周”（fixit week）来弥补。但有了 agent 和好的验证，你可以把它变成每晚的习惯。重点不是为交付 50 件事而交付。而是让好的验证去扛那 45 件常规的，把你的判断力留给真正需要它的 5 件。</p>
+
+<h2>Product ambition 2: Experiment 20 times, don't argue once <span class="zh">产品野心 2：实验 20 次，别争论一次</span></h2>
+
+<p class="en">We've all been here: a meeting to decide on a new onboarding UX, where there are three ideas under consideration. The designer has created two wireframes, and a senior leader has a hard belief in the third. Four meetings over three weeks end with a decision to ship one of the three. The next sprint is spent building that one, and we never find out if the other two ideas would have been better.</p>
+<p class="zh">我们都经历过这种场景：开会决定新的 onboarding UX，有三个方案在考虑。设计师画了两张线框图，一位高管坚信第三个方案。三周开了四次会，最后决定上线三个中的一个。下一个 sprint 全用来做这一个，而另外两个方案会不会更好，我们永远无从得知。</p>
+
+<p class="en">This model made sense when it took a sprint to build a variant. It makes less sense when it takes an afternoon. When build time &lt; meeting time, don't have the meeting.</p>
+<p class="zh">在做一个变体要花一个 sprint 的年代，这套模式是讲得通的。当它只要一个下午，就不太讲得通了。构建时间 &lt; 开会时间时，就别开那个会。</p>
+
+<p class="en">It's embarrassing to learn, but Ronny Kohavi, who ran personalization at Amazon and Microsoft, says that more than half of the changes Amazon tested didn't move the metrics they were trying to move. And these were changes that had already passed the prioritization filter. <a href="https://booking.com/">Booking.com</a> took this level of humility and embedded it in their product culture. As their engineers describe it, they're running over a thousand tests at any given time.</p>
+<p class="zh">学到的这一点让人有点难堪：曾在 Amazon 和 Microsoft 负责个性化的 Ronny Kohavi 说，Amazon 测试过的变更里有一半以上并没有推动他们想推动的指标。而且这些还是已经通过了优先级筛选的变更。<a href="https://booking.com/">Booking.com</a> 把这种程度的谦逊融入了产品文化。用他们工程师的话说，他们任何时刻都同时跑着一千多个测试。</p>
+
+<p class="en">But we aren't all <a href="https://booking.com/">Booking.com</a>. In the past, this was a good enough answer. But now that build time is no longer the constraint, the only legitimate objection is "but you probably don't have enough traffic to run twenty different A/B tests". Which is true. So don't. But test in a funnel. Use a cheaper test at each stage:</p>
+<p class="zh">但我们不是个个都是 <a href="https://booking.com/">Booking.com</a>。过去，这个回答够用了。但既然构建时间不再是约束，唯一站得住的反驳只剩“但你大概没那么多流量去跑二十个不同的 A/B 测试”。这话没错。那就别跑。改成漏斗式测试。每个阶段用更便宜的方式：</p>
+
+<ul class="en">
+<li>Build ten real prototypes, not wireframes. They should be real code, with a working UI, real backend interactions, running in a sandbox.</li>
+<li>Dogfood all ten for a day. Chances are you'll kill five of them, and probably for reasons you wouldn't have imagined from the wireframes.</li>
+<li>Run five real-user tests for each of the remaining. The classic Jakob Nielsen wisdom that you find most usability problems when you test five users still holds up, though he has always been more focused on the cheap iterations than the number five.</li>
+<li>Test the final two or three with a fake-door or small cohort test and track early metrics.</li>
+<li>A/B test the final one against the current version, with the traffic you have.</li>
+</ul>
+<ul class="zh">
+<li>做出十个真正的原型，而不是线框图。要真代码、能用的 UI、真实的后端交互，在沙箱里跑。</li>
+<li>把十个都自己用一天（dogfooding）。很可能你会砍掉五个，而且理由多半是看线框图时根本想不到的。</li>
+<li>对剩下的每个做五次真实用户测试。Jakob Nielsen 那个经典说法——测五个用户就能发现大部分可用性问题——依然成立，不过他一直更看重的是便宜地反复迭代，而不是“五”这个数字本身。</li>
+<li>最后两三个用假门（fake-door）测试或小范围 cohort 测试来验证，并跟踪早期指标。</li>
+<li>最后胜出的一个，用手头现有的流量，和当前版本做 A/B 测试。</li>
+</ul>
+
+<img src="https://pbs.twimg.com/media/HYgeaPLbMAATQGc.png" referrerpolicy="no-referrer" alt="Funnel: 10 built → 5 after dogfooding → 2-3 to a small cohort → 1 to A/B test">
+
+<p class="en">Most ideas get cut at the top, in the dogfooding and five-user-test stage. You're not a spec-writer anymore. You're designing the test funnel, setting the thresholds and success criteria. The prototype is your spec. The learning log becomes your PRD.</p>
+<p class="zh">大多数想法在漏斗上部——dogfooding 和五用户测试阶段——就被筛掉了。你的角色不再是写 spec 的人。你在设计测试漏斗，设定阈值和成功标准。原型就是你的 spec。学习日志成了你的 PRD。</p>
+
+<h2>Product ambition 3: Build what you don't know <span class="zh">产品野心 3：去构建你还不知道的东西</span></h2>
+
+<p class="en">Product orgs often have a list of possible features they might do in the future. Should we have a public API? Should we build a mobile app? Three of our competitors have done a Slack integration, so should we?</p>
+<p class="zh">产品组织常常有一份“将来可能做的功能”清单。我们要不要提供公开 API？我们要不要做一个移动 app？有三个竞争对手都做了 Slack 集成，我们是不是也该做？</p>
+
+<p class="en">It sits in the planning docs for months or years. In the past, the cost of discovery was nearly equal to the cost of commitment. So we made decisions by arguing and analogizing. "Competitor X has this, so we should do this too." Analogy, not data. They're going all-in for their users. But now, the cost of discovery is almost zero. Just build a decent guess, flag it, show it to the users who asked for it, and you know a week later.</p>
+<p class="zh">它一躺就是几个月甚至几年。过去，“弄清楚”的成本和“决定去做”的成本几乎一样高。所以我们靠争论和类比来做决定：“竞争对手 X 有这个，那我们也该做。” 靠的是类比，不是数据。“他们为了用户全力以赴。” 但现在，弄清真相的成本几乎为零。做一个像样的猜想，用 flag 控制，拿给提需求的用户看，一周后你就知道了。</p>
+
+<p class="en">Being cheap to build means being cheap to know. Now, for the real counter and counter-counter-argument: being cheap to build does not mean being cheap to maintain. Every feature you build, you're also adding support ticket volume, documentation, edge cases, security exposure, and one more thing that your users are going to ignore. It's rare for a product to be expensive to build, but it's common for a product to be expensive to maintain. That means that any organization that builds everything that's cheap to build is quickly going to be left with a bunch of features, a bunch of confusion, and a bunch of incomprehensible product.</p>
+<p class="zh">构建便宜意味着了解真相便宜。现在，来说说真正的反方论点和反反方论点：构建便宜不等于维护便宜。你每做一个功能，同时也在增加客服工单量、文档、边界情况、安全暴露面，以及又一件用户会无视的东西。罕见的是“构建昂贵”的产品，常见的是“维护昂贵”的产品。这意味着，任何组织只要因为构建便宜就什么都做，很快就会剩下一堆功能、一堆困惑，以及一个让人看不懂的产品。</p>
+
+<p class="en">Code is cheap. Promises aren't.</p>
+<p class="zh">代码廉价，承诺不廉价。</p>
+
+<p class="en">Here's a path forward that explicitly distinguishes between build for learning and build for maintaining:</p>
+<p class="zh">下面这条路线明确区分了“为学习而构建”和“为维护而构建”：</p>
+
+<ul class="en">
+<li>Put your metrics upfront: "If 15% of requesters are actively using this weekly after 30 days, we'll keep it." Document the metric. Date it. Before you launch.</li>
+<li>Put a kill date on it: "If we don't keep it by [date], it gets killed." And by default, it gets killed. If you've planned for it, killing is cheap too.</li>
+<li>Minimize blast radius: Mark it, put it in a cohort, label it "experimental," make it explicit.</li>
+<li>Celebrate the kill: Teller's lab at X is famous for incentivizing people to kill their own ideas early, rather than the norm across companies of quietly frowning on it. If killing is a career-impacting activity, nobody is going to really run an experiment.</li>
+</ul>
+<ul class="zh">
+<li>把指标写在前面：“如果 30 天后有 15% 的请求者每周都在用这个功能，我们就保留它。” 在发布之前就把指标写下来，并标注日期。</li>
+<li>给它定一个“处决日”：“到 [日期] 还没决定保留，就砍掉。” 默认结局是被砍掉。如果提前计划过，砍掉也很便宜。</li>
+<li>把影响范围（blast radius）降到最小：打上标记，放进一个 cohort，贴上“实验性”标签，明明白白。</li>
+<li>为“砍掉”庆祝：Teller 在 X 的实验室以鼓励人们尽早砍掉自己的想法而闻名，而不是像大多数公司那样对此默默皱眉。如果砍掉功能会影响职业发展，就没人会真心去做实验。</li>
+</ul>
+
+<h2>Product ambition 4: The next product, the next business <span class="zh">产品野心 4：下一个产品，下一个业务</span></h2>
+
+<p class="en">In 1985, Intel was in a deep hole. Their core business – the memory chip market they'd started in – was becoming a commodity, an unprofitable death spiral. So Andy Grove asked Gordon Moore the question that is now management legend: if we got fired, and the board hired a new CEO, what would they do? Moore answered instantly: they'd get out of the memory business. Grove then said basically, "why don't we just get up from our desks, walk out of the room, come back in, and do that?"</p>
+<p class="zh">1985 年，Intel 深陷泥潭。他们的核心业务——起家的存储芯片市场——正在变成大宗商品，陷入无利可图的死亡螺旋。于是 Andy Grove 问了 Gordon Moore 一个如今已成为管理学传奇的问题：如果我们被炒了，董事会聘了一位新 CEO，他会怎么做？Moore 脱口而出：他会退出存储业务。Grove 接着大意是说：“那我们为什么不干脆从工位站起来，走出房间，再走进来，然后就这么干？”</p>
+
+<p class="en">And that's how Intel became a microprocessor business. That's the 100x question: what would a new team in your market build? Not another feature – but a new product if you started today?</p>
+<p class="zh">Intel 就是这样转型成微处理器公司的。这就是那个 100x 的问题：你所在市场里的一个新团队会造什么？不是又一个功能——而是如果今天从零开始，会做出什么样的新产品？</p>
+
+<img src="https://pbs.twimg.com/media/HYgekgkbEAASg2b.png" referrerpolicy="no-referrer" alt="Walk out, come back in, and ask what a new team would build.">
+
+<p class="en">Look at the internal tools that are secretly products (Slack started as a chat tool for a failing game studio, Basecamp as a project tool for a web design agency), and at the workarounds your customers run around you: the Monday CSV export, the Zapier automation, the intern manually porting data between your product and the other one. Every workaround is a half-assed product someone really needed.</p>
+<p class="zh">看看那些暗地里其实是产品的内部工具（Slack 起家于一家快倒闭的游戏工作室的内部聊天工具，Basecamp 起家于一家网页设计公司的项目工具），再看看客户为了绕开你而搞的变通手段：周一早上导出的 CSV、Zapier 自动化、实习生在你家产品和另一家产品之间手工搬数据。每一个变通手段，都是某人真正需要的、做得很糙的产品。</p>
+
+<p class="en">And look at the startup that'd run you out of town. Imagine you were a startup today. How'd you pitch the company that'd take you out of business? Imagine that startup had a small team, and AI agents built into the core. Now imagine what that startup's early prototype would look like. Not a strategy slide deck, but a piece of code that you prototype over a few weeks, with one or two engineers. Run that up against your product and see what you learn. If you learn that someone could build a better product, that's the single most important thing you learn this year. It's way better to learn that than to watch someone's launch. Build the company that'll replace you before someone else does.</p>
+<p class="zh">还要看看那个会把你挤出市场的创业公司。想象你今天是一家创业公司。你会怎么向那个能把你干掉的自己推销？想象那家创业公司有个小团队，核心处嵌着 AI agent。再想象那家创业公司的早期原型会是什么样。不是一份战略幻灯片，而是一两个工程师花几周做出来的一段代码。拿它来和你的产品碰一碰，看看能学到什么。如果你发现别人能做出更好的产品，那是你今年学到的最重要的一件事。学到这一点，远好于眼看别人发布。在别人取代你之前，先亲手做出那个会取代你的公司。</p>
+
+<p class="en">Obviously you can fool yourself here. It's still hard work to do the expensive parts: distribution, trust, sales, support, and a thousand other judgment calls on what not to build. Building was never the only hard part. Now it's a much smaller one. Now, you don't have to raise money or spin up a division to explore if a new idea is worth the expensive parts.</p>
+<p class="zh">显然，你在这里也可能自欺欺人。那些昂贵的部分依然难做：分发、信任、销售、支持，还有一千个关于“不该造什么”的判断。构建从来不是唯一难的部分。现在它只是一个占比小得多的难处。如今，你不需要融资，也不需要新设一个部门，就能去探一探一个新想法值不值得投入那些昂贵的部分。</p>
+
+<h2>What actually stops you at 10x and 100x <span class="zh">在 10x 和 100x 处，真正拦住你的是什么</span></h2>
+
+<p class="en">As building gets cheaper, the constraint moves to verifying the work, deciding what deserves to ship, and killing what doesn't. Agents can help with all three, but people still own the judgment. This is the factory floor we opened with. Spin up the motor, leave the floor alone, and here's where you run into the walls.</p>
+<p class="zh">随着构建越来越便宜，约束转移到了验证工作、决定什么值得交付、砍掉不值得的东西上。agent 在这三件事上都能帮上忙，但判断仍然归人所有。这就是开头那座厂房。装上电机、别的都不动，你就会在这些地方撞墙。</p>
+
+<img src="https://pbs.twimg.com/media/HYgVTVxa8AAW9nq.png" referrerpolicy="no-referrer" alt="Constraint table: Customer attention, Decision cadence, The rest of the company, Collisions, Taste">
+
+<p class="en">Lean manufacturing has a great phrase for the second row: "inventory". The stuff that's done, but hasn't shipped yet. Not a great thing to leave sitting there, not going anywhere, until it expires. Many of the teams taking this path are about to find out they're actually operating a warehouse.</p>
+<p class="zh">精益生产对表里第二行有个很好的说法：“库存”（inventory）。已完成、但还没交付的东西。把它搁在那儿、哪儿也去不了，直到过期，可不是什么好事。很多走这条路的团队即将发现，他们实际上是在运营一座仓库。</p>
+
+<img src="https://pbs.twimg.com/media/HYgez_Vb0AA1EQu.png" referrerpolicy="no-referrer" alt="inventory: done, not shipped">
+
+<p class="en">The row I think about most is the last one. When it was expensive to build, scarcity did a lot of our decision-making for us. It made sense that we didn't build everything. Now we don't have to rely on scarcity. We need new ways to force discipline, and they're all rooted in humans with judgment, and the guts to use it.</p>
+<p class="zh">我最常想的是最后一行。构建昂贵的时候，稀缺替我们做了很多决定。我们不什么都做，是合理的。现在不必再依赖稀缺了。我们需要新的方式来强行保持纪律，而它们都植根于有判断力、也有胆量使用判断力的人。</p>
+
+<p class="en">The stuff you choose not to build is the product.</p>
+<p class="zh">你选择不造的东西，才是产品。</p>
+
+<h2>Earning each zero <span class="zh">挣来每一个零</span></h2>
+
+<img src="https://pbs.twimg.com/media/HYgVZINagAAUlFb.png" referrerpolicy="no-referrer" alt="Next level / Prerequisites / You've arrived when table for 2x, 5x, 10x, 100x">
+
+<p class="en">Track one signal for each constraint: revert rate for verification, time from evidence to decision for deciding, and the share of missed-threshold experiments you actually kill on time for killing.</p>
+<p class="zh">每个约束各跟踪一个信号：验证看回滚率（revert rate），决策看从拿到证据到做出决定的时间，砍掉看未达阈值的实验里你按时真正砍掉的比例。</p>
+
+<p class="en">Revert rate is your slop meter, so watch it first.</p>
+<p class="zh">回滚率是你的 slop 计量表，所以先盯它。</p>
+
+<img src="https://pbs.twimg.com/media/HYgfJm-awAAWY1W.jpg" referrerpolicy="no-referrer" alt="Add zeros one at a time, and watch the revert rate: revert rate vs checks skipped / checks built">
+
+<p class="en">If you're adding a zero and the revert rate is climbing, go back a level and build the checks you skipped. <strong>Only add zeros as fast as your checks can keep up.</strong></p>
+<p class="zh">如果你在加一个零，而回滚率在往上走，就退回去一级，把跳过的检查补上。<strong>加零的速度，只能跟检查能跟上的速度一样快。</strong></p>
+
+<h2>Keep an impossible list <span class="zh">保留一份“不可能清单”</span></h2>
+
+<p class="en">Keep an IMPOSSIBLE.md in your repo: what your agent tried and failed at, with the task, the prompt, the context and the check that failed. When someone asks you, "but can the AI really make the leap?", the best thing you can say is your impossible list and how your list has evolved. Models are changing every few months. If someone says confidently "this agent can't do X" it's likely that in three months they will be wrong. The next time you re-run your impossible list, try a better input and a better check, because many things that are impossible are simply underspecified.</p>
+<p class="zh">在你的 repo 里放一份 IMPOSSIBLE.md：记录 agent 试过但失败的事，附上任务、prompt、上下文，以及失败的检查。当有人问你“但 AI 真的能实现这个飞跃吗？”，你能给出的最好回答就是你的不可能清单，以及这份清单是怎么演变的。模型每几个月就变一次。如果有人信誓旦旦说“这个 agent 做不了 X”，三个月后他很可能就错了。下次重跑不可能清单时，换个更好的输入、更好的检查，因为很多“不可能”的事只是没说清楚。</p>
+
+<p class="en">Your impossible list tests both estimates, yours and the model's, against what actually happened. As models and your checks improve, rerun it and let your ambition rise with the results.</p>
+<p class="zh">你的不可能清单，是在拿实际情况检验两个估计：你的，和模型的。随着模型和你的检查不断变好，重跑它，让你的野心跟着结果一起往上走。</p>
+
+<p class="en">Some prompts I'd use to push a plan:</p>
+<p class="zh">我会用来“逼一逼”计划的一些 prompt：</p>
+
+<img src="https://pbs.twimg.com/media/HYgbRZJbcAA0XrI.png" referrerpolicy="no-referrer" alt="Prompt 示例截图">
+
+<h2>Move the machines <span class="zh">挪动机器</span></h2>
+
+<p class="en"><strong>Pick a project soon, ideally one you've been putting off because it seems too big.</strong> Take the estimate and divide it by a number like 30. Then ask what would have to be true to hit that date. Write down everything in the way.</p>
+<p class="zh"><strong>尽快挑一个项目，最好是你因为觉得太大而一直拖着的那个。</strong> 把估算除以 30 这样的数。然后问：要在这个日期前完成，必须有哪些前提成立？把所有挡路的东西写下来。</p>
+
+<p class="en">Start on those today. Some of it will be there because building used to be slow. Try the project without those steps. The rest will be checks you don't have yet. Build those first. Then give the agent the goal, along with guardrails, a clear definition of done and a way to check its work. See how far it gets.</p>
+<p class="zh">今天就开始处理它们。其中一部分之所以在那儿，是因为过去构建很慢——试着跳过这些步骤做这个项目。剩下的会是你还没有的检查——先把这些建起来。然后把目标交给 agent，附上护栏、清晰的完成定义，以及一种检查它工作的方法。看看它能走多远。</p>
+
+<p class="en"><strong>If it works, try something bigger! If it doesn't, find out why.</strong></p>
+<p class="zh"><strong>如果行得通，就试个更大的！如果不行，就弄清楚为什么。</strong></p>
+
+<p class="en">Maybe the goal was vague, the checks were missing or the model can't do it yet. Fix what you can, add the rest to IMPOSSIBLE.md, and try again when the next model comes out. Keep an eye on your revert rate, how long decisions take, and whether you kill things on time. If reverts start climbing, fix your checks before you add another zero.</p>
+<p class="zh">也许是目标太模糊，检查缺失，或者模型确实还做不到。能修的修，剩下的加进 IMPOSSIBLE.md，等下一个模型出来再试。盯紧你的回滚率、决定要花多久、以及你是否按时砍掉了该砍的东西。如果回滚开始上升，先修检查，再加下一个零。</p>
+
+<p class="en">Electric motors helped factories, but many still had layouts built around the old shafts. To get more out of the motors, they had to move the machines.</p>
+<p class="zh">电动机帮到了工厂，但很多工厂的布局依然是围着旧传动轴建的。要榨出电动机更多的价值，他们必须挪动机器。</p>
+
+<p class="en">Your plan was probably made when building was expensive. <strong>Before you ask an agent to do it faster, ask if you'd still make the same plan today. If you wouldn't, start there.</strong></p>
+<p class="zh">你的计划很可能是在“构建很贵”的年代做出来的。<strong>在要求 agent 把它做得更快之前，先问问：今天你还会做同样的计划吗？如果不会，就从那里改起。</strong></p>
+
+<p class="en"><em>I know I'm writing this from the perspective of someone at an AI lab and most folks have to think about a token budget. I'm not suggesting you burn through these. Pick one ambitious task on your existing plan that would teach you most about what your agent can do and start there.</em></p>
+<p class="zh"><em>我知道我是站在 AI 实验室员工的角度写这些的，大多数人还得掂量 token 预算。我不是在建议你把这些都烧一遍。在你现有的计划里挑一个最有野心的任务——那个最能让你了解 agent 能做到什么的任务——从那里开始。</em></p>
+
+<img src="https://pbs.twimg.com/media/HYg8-c4bcAAYTQJ.png" referrerpolicy="no-referrer" alt="Pangram: Fully Human-Written">
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
