@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Our PRs doubled every 45 days. Here&#x27;s how code review kept up. · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+
+  /* ---- figures / diagrams (inline SVG extracted from source page) ---- */
+  .art-diagram { --bg:#faf9f5; --ink:#141413; --ink-2:#4c4b45; --line:#14141338; --line-soft:#1414131c;
+    --accent:#d97757; --fig-focal:var(--accent); --viz-muted:#65645e; --viz-b9:#8e8c87; --viz-m1:#3d3d3a;
+    margin: 28px 0 6px; border: 1px solid #e8e6df; border-radius: 6px; background: #fff; }
+  .art-diagram .fig-head { padding: 14px 16px 0; }
+  .art-diagram .fig-title { font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .art-diagram .fig-sub { font-size: 13px; color: #666; margin-top: 4px; }
+  .art-diagram .fig-title .zh, .art-diagram .fig-sub .zh, .art-diagram .cap .zh { display: block; color: #555; font-weight: 500; }
+  .art-diagram .fig-draw { padding: 12px 16px; }
+  .art-diagram svg { width: 100%; height: auto; display: block; }
+  .art-diagram .art-diagram-narrow { display: none; }
+  @media (max-width: 640px) {
+    .art-diagram .art-diagram-wide { display: none; }
+    .art-diagram .art-diagram-narrow { display: block; max-width: 420px; margin: 0 auto; }
+  }
+  .art-diagram .cap { display: flex; gap: 12px; border-top: 1px solid #e8e6df; padding: 10px 16px; font-size: 13px; color: #666; line-height: 1.55; }
+  .art-diagram .cap b { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; font-weight: 500; color: #4c4b45; }
+  .fig-desc { font-size: 13px; color: #555; background: #f4f3ee; border-left: 3px solid #d97757; padding: 8px 12px; margin: 0 0 24px; border-radius: 0 3px 3px 0; }
+  .fig-desc b { color: #333; }
+  table.bi { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; background: #fff; }
+  table.bi th, table.bi td { border: 1px solid #e2e0d8; padding: 8px 12px; text-align: left; }
+  table.bi th { background: #f4f3ee; }
+  table.bi .tzh { display: block; font-size: 13px; color: #555; font-weight: 400; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Our PRs doubled every 45 days. Here&#x27;s how code review kept up.
+    <span class="zh">我们的 PR 每 45 天翻一番，code review 是怎么跟上的</span>
+  </h1>
+  <div class="meta">作者：Mohamed Hegazy · 原文：<a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">https://claude.dev/blog/our-prs-doubled-every-45-days/</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="en">From June to October, across the Claude Code CLI and the Claude web, desktop, and mobile apps, the rate at which we revert changes went down by about two thirds, while we landed more than seven times as many changes.</p>
+<p class="zh">从 6 月到 10 月，横跨 Claude Code CLI 以及 Claude 的 web、桌面和移动端 app，我们回滚改动的比例下降了约三分之二，同时交付的改动量增长到七倍多。</p>
+
+<h2>Earlier this year, we had a problem <span class="zh">今年早些时候，我们遇到了一个问题</span></h2>
+
+<p class="en">We were opening PRs faster than we could clear them. Changes were piling up.</p>
+<p class="zh">我们开 PR 的速度比清 PR 的速度还快。改动越堆越多。</p>
+
+<figure class="art-fig art-diagram">
+<div class="fig-head"><div class="fig-head-row"><div class="fig-title">Merged changes a week grew more than 12x in 23 weeks<span class="zh">每周合并的改动量在 23 周内增长了 12 倍多</span></div></div>
+<div class="fig-sub">Web and desktop, mobile and CLI repos together, by week, 2026<span class="zh">web 和桌面、移动端和 CLI 仓库合计，按周统计，2026 年</span></div></div>
+<div class="fig-draw" role="img" aria-label="Bar chart of merged changes per week across the web and desktop, mobile and CLI repos, from the week of June 1 to the week of November 9, 2026. The weeks of June and July stay between about 2,600 and 4,100. From August the bars climb almost every week, from 4,558 to 30,323 in the week of November 2, and the last bar, the week of November 9, is 38,876, up from 3,099 in the first week. The week of July 27 has no bar."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="our-prs-weekly-merged" width="651" height="280" viewBox="0 0 651 280" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-weekly-merged text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-weekly-merged .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-weekly-merged .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="6.5" y="232.6" width="18" height="17.4" style="fill:var(--viz-b9)"/>
+<rect x="33.4" y="235.2" width="18" height="14.8" style="fill:var(--viz-b9)"/>
+<rect x="60.4" y="234.6" width="18" height="15.4" style="fill:var(--viz-b9)"/>
+<rect x="87.4" y="230" width="18" height="20" style="fill:var(--viz-b9)"/>
+<rect x="114.3" y="231.7" width="18" height="18.3" style="fill:var(--viz-b9)"/>
+<rect x="141.3" y="230.6" width="18" height="19.4" style="fill:var(--viz-b9)"/>
+<rect x="168.2" y="226.9" width="18" height="23.1" style="fill:var(--viz-b9)"/>
+<rect x="195.2" y="231.8" width="18" height="18.2" style="fill:var(--viz-b9)"/>
+<rect x="249.1" y="224.4" width="18" height="25.6" style="fill:var(--viz-b9)"/>
+<rect x="276.1" y="213.2" width="18" height="36.8" style="fill:var(--viz-b9)"/>
+<rect x="303" y="205.8" width="18" height="44.2" style="fill:var(--viz-b9)"/>
+<rect x="330" y="193.8" width="18" height="56.2" style="fill:var(--viz-b9)"/>
+<rect x="356.9" y="191.7" width="18" height="58.3" style="fill:var(--viz-b9)"/>
+<rect x="383.9" y="182" width="18" height="68" style="fill:var(--viz-b9)"/>
+<rect x="410.9" y="179.1" width="18" height="70.9" style="fill:var(--viz-b9)"/>
+<rect x="437.8" y="164.1" width="18" height="85.9" style="fill:var(--viz-b9)"/>
+<rect x="464.8" y="147.6" width="18" height="102.4" style="fill:var(--viz-b9)"/>
+<rect x="491.7" y="137.5" width="18" height="112.5" style="fill:var(--viz-b9)"/>
+<rect x="518.7" y="121.8" width="18" height="128.2" style="fill:var(--viz-b9)"/>
+<rect x="545.6" y="100.8" width="18" height="149.2" style="fill:var(--viz-b9)"/>
+<rect x="572.6" y="118.4" width="18" height="131.6" style="fill:var(--viz-b9)"/>
+<rect x="599.6" y="80" width="18" height="170" style="fill:var(--viz-b9)"/>
+<rect x="626.5" y="32" width="18" height="218" style="fill:var(--fig-focal)"/>
+<line x1="2" x2="649" y1="250.5" y2="250.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="6.5" y="224.6" font-size="13" class="tnum" style="fill:var(--ink-2)">3,099</text>
+<text x="644.5" y="24" text-anchor="end" font-size="13" font-weight="500" class="tnum" style="fill:var(--ink)">38,876</text>
+<line x1="15.5" x2="15.5" y1="251" y2="255" stroke-width="1" style="stroke:var(--line)"/>
+<text x="6.5" y="271" font-size="12" class="tnum" style="fill:var(--viz-muted)">Jun 1</text>
+<line x1="258.1" x2="258.1" y1="251" y2="255" stroke-width="1" style="stroke:var(--line)"/>
+<text x="258.1" y="271" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Aug 3</text>
+<line x1="473.8" x2="473.8" y1="251" y2="255" stroke-width="1" style="stroke:var(--line)"/>
+<text x="473.8" y="271" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Sep 28</text>
+<line x1="635.5" x2="635.5" y1="251" y2="255" stroke-width="1" style="stroke:var(--line)"/>
+<text x="644.5" y="271" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">Nov 9</text>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="our-prs-weekly-merged-mobile" width="323" height="244" viewBox="0 0 323 244" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-weekly-merged-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-weekly-merged-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-weekly-merged-mobile .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="4.1" y="199.8" width="9" height="14.2" style="fill:var(--viz-b9)"/>
+<rect x="17.4" y="202" width="9" height="12" style="fill:var(--viz-b9)"/>
+<rect x="30.7" y="201.4" width="9" height="12.6" style="fill:var(--viz-b9)"/>
+<rect x="44" y="197.7" width="9" height="16.3" style="fill:var(--viz-b9)"/>
+<rect x="57.3" y="199.1" width="9" height="14.9" style="fill:var(--viz-b9)"/>
+<rect x="70.6" y="198.2" width="9" height="15.8" style="fill:var(--viz-b9)"/>
+<rect x="83.9" y="195.2" width="9" height="18.8" style="fill:var(--viz-b9)"/>
+<rect x="97.2" y="199.1" width="9" height="14.9" style="fill:var(--viz-b9)"/>
+<rect x="123.8" y="193.1" width="9" height="20.9" style="fill:var(--viz-b9)"/>
+<rect x="137.1" y="183.9" width="9" height="30.1" style="fill:var(--viz-b9)"/>
+<rect x="150.4" y="177.9" width="9" height="36.1" style="fill:var(--viz-b9)"/>
+<rect x="163.6" y="168.1" width="9" height="45.9" style="fill:var(--viz-b9)"/>
+<rect x="176.9" y="166.4" width="9" height="47.6" style="fill:var(--viz-b9)"/>
+<rect x="190.2" y="158.5" width="9" height="55.5" style="fill:var(--viz-b9)"/>
+<rect x="203.5" y="156.1" width="9" height="57.9" style="fill:var(--viz-b9)"/>
+<rect x="216.8" y="143.8" width="9" height="70.2" style="fill:var(--viz-b9)"/>
+<rect x="230.1" y="130.4" width="9" height="83.6" style="fill:var(--viz-b9)"/>
+<rect x="243.4" y="122.2" width="9" height="91.8" style="fill:var(--viz-b9)"/>
+<rect x="256.7" y="109.3" width="9" height="104.7" style="fill:var(--viz-b9)"/>
+<rect x="270" y="92.2" width="9" height="121.8" style="fill:var(--viz-b9)"/>
+<rect x="283.3" y="106.5" width="9" height="107.5" style="fill:var(--viz-b9)"/>
+<rect x="296.6" y="75.2" width="9" height="138.8" style="fill:var(--viz-b9)"/>
+<rect x="309.9" y="36" width="9" height="178" style="fill:var(--fig-focal)"/>
+<line x1="2" x2="321" y1="214.5" y2="214.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="4.1" y="191.8" font-size="14" class="tnum" style="fill:var(--ink-2)">3,099</text>
+<text x="318.9" y="28" text-anchor="end" font-size="14" font-weight="500" class="tnum" style="fill:var(--ink)">38,876</text>
+<line x1="8.6" x2="8.6" y1="215" y2="219" stroke-width="1" style="stroke:var(--line)"/>
+<text x="4.1" y="235" font-size="13" class="tnum" style="fill:var(--viz-muted)">Jun 1</text>
+<line x1="128.3" x2="128.3" y1="215" y2="219" stroke-width="1" style="stroke:var(--line)"/>
+<text x="128.3" y="235" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Aug 3</text>
+<line x1="234.6" x2="234.6" y1="215" y2="219" stroke-width="1" style="stroke:var(--line)"/>
+<text x="234.6" y="235" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Sep 28</text>
+<line x1="314.4" x2="314.4" y1="215" y2="219" stroke-width="1" style="stroke:var(--line)"/>
+<text x="318.9" y="235" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">Nov 9</text>
+</svg></div>
+<figcaption class="cap"><b>FIG A</b><span>Merged changes per week, June 1 to November 15, 2026. The week of July 27 is left out because its data is incomplete<span class="zh">每周合并的改动量，2026 年 6 月 1 日至 11 月 15 日。7 月 27 日那一周数据不完整，已略去</span></span></figcaption>
+</figure>
+<p class="fig-desc"><b>图注：</b>柱状图：web 和桌面、移动端和 CLI 仓库每周合并的改动数，2026 年 6 月 1 日那周至 11 月 9 日那周。6 月和 7 月各周在约 2,600 到 4,100 之间。从 8 月起柱子几乎每周都在上升，从 4,558 升到 11 月 2 日那周的 30,323；最后一根柱子（11 月 9 日那周）为 38,876，而第一周是 3,099。7 月 27 日那周没有柱子。</p>
+
+<p class="en">We saw people develop one of two patterns to address this challenge:</p>
+<p class="zh">我们看到大家形成了两种应对模式：</p>
+
+<ul class="en">
+  <li><strong>Some teams started stamping changes for each other.</strong> We had stamp channels on Slack, where people would post their PRs and unblock each other.</li>
+  <li><strong>Other teams held the line on review</strong>. They had weeks of backlog, and it wasn't sustainable.</li>
+</ul>
+<ul class="zh">
+  <li><strong>有些团队开始互相给改动盖戳（stamp，即直接批准）。</strong> 我们在 Slack 上有 stamp 频道，大家把 PR 发进去，互相帮对方解除阻塞。</li>
+  <li><strong>另一些团队坚持守住 review 这道线。</strong> 他们的 backlog 积压了好几周，这不是长久之计。</li>
+</ul>
+
+<p class="en">This is not a problem unique to Anthropic. Our customers have been running into it, even with AI code review in place.</p>
+<p class="zh">这不是 Anthropic 独有的问题。我们的客户也遇到了同样的困境，即使已经用上了 AI code review。</p>
+
+<p class="en">A <a href="https://fion.ac/jellyfish.pdf">Harvard study of 655 firms</a> found that coding agents raised the number of pull requests while the time from submission to approval went up. And 79% of those firms had already adopted AI code review tools.</p>
+<p class="zh">一项针对 655 家公司的<a href="https://fion.ac/jellyfish.pdf">哈佛研究</a>发现，coding agent 让 pull request 的数量上升，而从提交到批准的时间也变长了。而这些公司中有 79% 已经采用了 AI code review 工具。</p>
+
+<p class="en">In my experience, adding an AI reviewer alone is not enough. If a person still has to approve every change, people are still the limit.</p>
+<p class="zh">以我的经验，只加一个 AI reviewer 是不够的。如果每个改动仍然必须由人来批准，瓶颈就仍然在人。</p>
+
+<p class="en">PRs for Claude Code and the Claude apps were doubling roughly every 45 days. At that rate, any approach that relies on humans looking at everything will not keep up.</p>
+<p class="zh">Claude Code 和 Claude 各 app 的 PR 数量大约每 45 天翻一番。按这个速度，任何依赖人来看每一个改动的做法都跟不上。</p>
+
+<p class="en">In October, we shared <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">how the Claude Code team does code review</a>. This is the next chapter: how we decide which changes need a human, what worked, and what did not.</p>
+<p class="zh">10 月，我们分享了 <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">Claude Code 团队如何做 code review</a>。这一篇是下一章：我们如何决定哪些改动需要人来看，哪些做法有效，哪些无效。</p>
+
+<h2>Making PR approval tunable <span class="zh">让 PR 批准策略可调</span></h2>
+
+<p class="en">The first thing we wanted was a way to control the PR approval policy automatically.</p>
+<p class="zh">我们想要的第一样东西，是一种能自动控制 PR 批准策略的方法。</p>
+
+<p class="en">Having humans look at every change was not sustainable. But we also did not feel that we were ready to have no humans look at the code at all. We were worried about our outcomes. What would this change mean for reliability? For the quality of the product? For user satisfaction? For performance?</p>
+<p class="zh">让人看每一个改动不可持续。但我们也不觉得自己已经准备好完全没人看代码。我们担心结果：这会对可靠性意味着什么？对产品质量？对用户满意度？对性能？</p>
+
+<p class="en">We had previously built a collection of GitHub workflows and bots, each looking at a different aspect of the PR. But we realized the interaction between them was making it harder for our engineers to know what was happening, and for central DevEx teams to know which areas needed attention.</p>
+<p class="zh">我们之前建了一堆 GitHub workflow 和 bot，各自盯 PR 的不同方面。但我们意识到，它们之间的交互让工程师更难搞清到底发生了什么，也让中央 DevEx 团队更难知道哪些区域需要关注。</p>
+
+<p class="en">So we needed a policy that was adaptable and could let us extract signal from noise.</p>
+<p class="zh">所以我们需要一套可调整的策略，能让我们从噪声里提取信号。</p>
+
+<p class="en">What we ended up creating became <a href="https://claude.com/product/claude-ship">Claude Approvals</a>, now in beta. It is a deterministic system that runs a certain set of checks on every change and defines who should approve it. That could be a human approval, code review, or any other signal we care about.</p>
+<p class="zh">我们最终做出来的东西就是 <a href="https://claude.com/product/claude-ship">Claude Approvals</a>，目前处于 beta。它是一个确定性系统，对每个改动运行一组检查，并定义应该由谁来批准它。批准者可以是人工批准、code review，或我们关心的任何其他信号。</p>
+
+<p class="en">The part that matters is that it is fine-grained. Instead of just saying “this file is sensitive,” we can talk about what kind of changes are allowed to be made to this file. We built classifiers to detect specific changes, and then applied an approval policy on top.</p>
+<p class="zh">关键在于它是细粒度的。我们不是简单地说“这个文件很敏感”，而是可以规定这个文件允许做哪类改动。我们构建了 classifier 来检测特定的改动，再在上面套一层批准策略。</p>
+
+<p class="en">One of the common problems we had early on with this is that the same PR would go through multiple iterations of review, which meant a person would have to approve the same PR multiple times.</p>
+<p class="zh">早期我们遇到的一个常见问题是，同一个 PR 会经历多轮 review 迭代，意味着同一个人得反复批准同一个 PR。</p>
+
+<p class="en">So we made it simpler. Claude Approvals can detect whether the intent or the shape of the PR has changed enough to require a reapproval, rather than blindly asking for one after every push.</p>
+<p class="zh">所以我们把它简化了。Claude Approvals 能检测 PR 的意图或形态是否变化到需要重新批准的程度，而不是每次 push 后都盲目要求重新批准。</p>
+
+<p class="en">That has improved the quality of life of our engineers significantly. You can approve a PR, leave a comment with the changes you want, and trust that the PR will land without you having to take another look, as long as the changes that follow stay within your comments and do not add risk or scope.</p>
+<p class="zh">这大大改善了工程师的工作体验。你可以批准一个 PR，留言说明想要的修改，然后放心地让 PR 落地，不用再看第二眼——只要后续的修改都在你的留言范围内，没有增加风险或扩大范围。</p>
+
+<h2>Identifying safe changes by looking at outcomes <span class="zh">通过看结果来识别安全改动</span></h2>
+
+<p class="en">Once we had that in place, we started trying to identify what is a safe change and what is not.</p>
+<p class="zh">这套东西就位后，我们开始尝试区分什么是安全改动、什么不是。</p>
+
+<p class="en">We originally looked at code review comments. That did not turn out to be useful because code review comments can be subjective. They also tend to not be consistent or exhaustive, so it is hard to build an eval on top of them.</p>
+<p class="zh">我们最初看的是 code review 评论。结果发现没用，因为 review 评论很主观，而且往往不一致、不全面，很难在上面建 eval。</p>
+
+<p class="en">What we did instead is look at outcomes: issues that had user impact. The nice quality of these is that they usually have a single source of truth. We can tell whether a change was safe or not.</p>
+<p class="zh">我们转而看结果：真正影响到用户的问题。这类问题的好处是通常有唯一的事实来源。我们能判断一个改动是否安全。</p>
+
+<p class="en">So we went through all of our activity over the last 12 months and collected:</p>
+<p class="zh">于是我们翻了过去 12 个月的所有活动，收集了：</p>
+
+<ul class="en">
+  <li><strong>Incidents.</strong> Every incident that impacted users, tracked down to the changes that caused it.</li>
+  <li><strong>Public issues.</strong> What users reported on GitHub that was trending, or got reactions from multiple users.</li>
+  <li><strong>Reverts.</strong> All of them.</li>
+  <li><strong>Fix-forwards.</strong> Changes that fixed regressions we had introduced.</li>
+  <li><strong>App-specific signals.</strong> For the Claude Code CLI we have a canary release. Every time we failed to promote a canary to stable, we took that as a data point and looked at the changes that blocked it.</li>
+</ul>
+<ul class="zh">
+  <li><strong>事故（incident）。</strong> 每一个影响到用户的事故，一直追查到导致它的改动。</li>
+  <li><strong>公开 issue。</strong> 用户在 GitHub 上报告的热门 issue，或得到多个用户回应的 issue。</li>
+  <li><strong>回滚。</strong> 全部。</li>
+  <li><strong>向前修复（fix-forward）。</strong> 修复我们引入的回归的改动。</li>
+  <li><strong>特定 app 的信号。</strong> Claude Code CLI 有 canary 发布。每次我们没能把 canary 提升为 stable，就把它当作一个数据点，去看是哪些改动挡住了它。</li>
+</ul>
+
+<p class="en">Once we had this data set, we started building our eval to test whether our pipeline was catching the right things or not.</p>
+<p class="zh">有了这个数据集，我们开始构建 eval，检验我们的流水线有没有抓住该抓的东西。</p>
+
+<h2>Getting Code Review to where green means something <span class="zh">让 Code Review 做到：变绿就真的有含义</span></h2>
+
+<p class="en">With our eval set in hand, we wanted code review to catch the majority of these issues. If it was green on a PR, we wanted to be confident there was a high probability that the PR was bug free.</p>
+<p class="zh">有了 eval 集，我们希望 code review 能抓住其中大部分问题。如果一个 PR 显示绿色，我们希望能确信这个 PR 大概率没有 bug。</p>
+
+<p class="en">So we built <a href="https://claude.com/product/code-review">Code Review</a> and optimized it on that data set. We also built other public data sets, and tested against the benchmarks that are available in the industry. By the end of September, Code Review was catching close to 80% of the real incidents in our eval.</p>
+<p class="zh">于是我们构建了 <a href="https://claude.com/product/code-review">Code Review</a>，并在这个数据集上优化它。我们还构建了其他公开数据集，并对照业界可用的 benchmark 做了测试。到 9 月底，Code Review 已经能抓住我们 eval 中接近 80% 的真实事故。</p>
+
+<p class="en">The other thing we worked on is how many rounds of review and fixes a PR goes through before it can land. We spent a lot of time on that, and our <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">October post</a> covers a lot of it.</p>
+<p class="zh">我们做的另一件事，是减少一个 PR 落地前要经历多少轮 review 和修复。我们在这上面花了很多时间，<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">10 月那篇文章</a>讲了不少。</p>
+
+<p class="en">This was a two-way street. We changed our coding standards to be more clear about what we expect to help Claude get it right the first time, and we optimized the reviewer to give fewer, more useful comments.</p>
+<p class="zh">这是双向的。我们把 coding standard 改得更清楚，明确我们的期望，帮 Claude 一次做对；同时优化 reviewer，让它给出更少、更有用的评论。</p>
+
+<figure class="art-fig art-diagram">
+<div class="fig-head"><div class="fig-head-row"><div class="fig-title">Review rounds and time to land per PR<span class="zh">每个 PR 的 review 轮数与落地时间</span></div></div>
+<div class="fig-sub">Rounds are pushes that followed review feedback. Time to land is from opened to merged. By week, 2026<span class="zh">轮数指收到 review 反馈后的 push 次数。落地时间从 PR 创建到合并。按周统计，2026 年</span></div></div>
+<div class="fig-draw" role="img" aria-label="Line chart by week from July 6 to November 2, 2026, with two axes. The solid line, 95th percentile review rounds per merged PR on the left axis, starts at 11, rises to a peak of 16 in the week of August 24, then falls to between 6 and 8 from late September on, ending at 7. The dashed line, median time to land in hours on the right axis, runs between about 9 and 14 hours through August and falls to between about 5 and 7 hours from late September, ending at 5.7 hours."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="our-prs-review-rounds" width="651" height="342" viewBox="0 0 651 342" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-review-rounds text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-review-rounds .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-review-rounds .tnum{font-variant-numeric:tabular-nums}</style>
+<path d="M0 9.5 L22 9.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="11" cy="9.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="30" y="14" font-size="13" style="fill:var(--ink-2)">95th percentile rounds</text>
+<path d="M200 9.5 L222 9.5" fill="none" stroke-width="1" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="211" cy="9.5" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<text x="230" y="14" font-size="13" style="fill:var(--ink-2)">median time to land (hours, right)</text>
+<line x1="46" x2="593" y1="284.5" y2="284.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="40" y="288" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">0</text>
+<text x="599" y="288" font-size="12" class="tnum" style="fill:var(--viz-muted)">0 h</text>
+<line x1="46" x2="593" y1="204" y2="204" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="208" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">6</text>
+<text x="599" y="208" font-size="12" class="tnum" style="fill:var(--viz-muted)">10 h</text>
+<line x1="46" x2="593" y1="124" y2="124" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="128" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">12</text>
+<text x="599" y="128" font-size="12" class="tnum" style="fill:var(--viz-muted)">20 h</text>
+<line x1="46" x2="593" y1="44" y2="44" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="48" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">18</text>
+<text x="599" y="48" font-size="12" class="tnum" style="fill:var(--viz-muted)">30 h</text>
+<text transform="translate(9 164) rotate(-90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Review rounds, 95th percentile</text>
+<text transform="translate(637 164) rotate(90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Median time to land, hours</text>
+<line x1="52" x2="52" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="52" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Jul 6</text>
+<line x1="209.4" x2="209.4" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="209.4" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Aug 10</text>
+<line x1="398.2" x2="398.2" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="398.2" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Sep 21</text>
+<line x1="587" x2="587" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="587" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Nov 2</text>
+<text x="319.5" y="334" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Week starting, 2026</text>
+<g class="series">
+<path d="M52 186.6 L83.5 214.4 L114.9 196.2 L177.9 193.7 L209.4 178 L240.8 174.6 L272.3 214.3 L303.8 191.6 L335.2 215.6 L366.7 214.2 L398.2 227.8 L429.6 229.8 L461.1 241 L492.6 227.6 L524.1 229.9 L555.5 227.7 L587 238.2" fill="none" stroke-width="1" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="52" cy="186.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="83.5" cy="214.4" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="114.9" cy="196.2" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="177.9" cy="193.7" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="209.4" cy="178" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="240.8" cy="174.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="272.3" cy="214.3" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="303.8" cy="191.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="335.2" cy="215.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="366.7" cy="214.2" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="398.2" cy="227.8" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="429.6" cy="229.8" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="461.1" cy="241" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="492.6" cy="227.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="524.1" cy="229.9" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="555.5" cy="227.7" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="587" cy="238.2" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+</g>
+<g class="series">
+<path d="M52 137.3 L83.5 124 L114.9 97.3 L177.9 124 L209.4 97.3 L240.8 84 L272.3 70.7 L303.8 110.7 L335.2 137.3 L366.7 150.7 L398.2 177.3 L429.6 190.7 L461.1 204 L492.6 190.7 L524.1 177.3 L555.5 177.3 L587 190.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="52" cy="137.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="83.5" cy="124" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="114.9" cy="97.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="177.9" cy="124" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="209.4" cy="97.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="240.8" cy="84" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="272.3" cy="70.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="303.8" cy="110.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="335.2" cy="137.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="366.7" cy="150.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="398.2" cy="177.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="429.6" cy="190.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="461.1" cy="204" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="492.6" cy="190.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="524.1" cy="177.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="555.5" cy="177.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="587" cy="190.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+</g>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="our-prs-review-rounds-mobile" width="323" height="340" viewBox="0 0 323 340" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-review-rounds-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-review-rounds-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-review-rounds-mobile .tnum{font-variant-numeric:tabular-nums}</style>
+<path d="M0 9.5 L22 9.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="11" cy="9.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="30" y="14" font-size="13" style="fill:var(--ink-2)">95th percentile rounds</text>
+<path d="M0 31.5 L22 31.5" fill="none" stroke-width="1" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="31.5" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<text x="30" y="36" font-size="13" style="fill:var(--ink-2)">median time to land (hours, right)</text>
+<line x1="46" x2="265" y1="282.5" y2="282.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="40" y="286" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">0</text>
+<text x="271" y="286" font-size="13" class="tnum" style="fill:var(--viz-muted)">0 h</text>
+<line x1="46" x2="265" y1="208.7" y2="208.7" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="212.7" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">6</text>
+<text x="271" y="212.7" font-size="13" class="tnum" style="fill:var(--viz-muted)">10 h</text>
+<line x1="46" x2="265" y1="135.3" y2="135.3" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="139.3" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">12</text>
+<text x="271" y="139.3" font-size="13" class="tnum" style="fill:var(--viz-muted)">20 h</text>
+<line x1="46" x2="265" y1="62" y2="62" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="40" y="66" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">18</text>
+<text x="271" y="66" font-size="13" class="tnum" style="fill:var(--viz-muted)">30 h</text>
+<text transform="translate(10 172) rotate(-90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Review rounds, 95th percentile</text>
+<text transform="translate(309 172) rotate(90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Median time to land, hours</text>
+<line x1="52" x2="52" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="52" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Jul 6</text>
+<line x1="112.9" x2="112.9" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="112.9" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Aug 10</text>
+<line x1="185.9" x2="185.9" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="185.9" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Sep 21</text>
+<line x1="259" x2="259" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="259" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Nov 2</text>
+<text x="155.5" y="332" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Week starting, 2026</text>
+<g class="series">
+<path d="M52 192.8 L64.2 218.2 L76.4 201.5 L100.7 199.2 L112.9 184.8 L125.1 181.8 L137.2 218.1 L149.4 197.3 L161.6 219.3 L173.8 218.1 L185.9 230.5 L198.1 232.3 L210.3 242.6 L222.5 230.3 L234.6 232.4 L246.8 230.4 L259 240" fill="none" stroke-width="1" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="52" cy="192.8" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="64.2" cy="218.2" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="76.4" cy="201.5" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="100.7" cy="199.2" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="112.9" cy="184.8" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="125.1" cy="181.8" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="137.2" cy="218.1" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="149.4" cy="197.3" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="161.6" cy="219.3" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="173.8" cy="218.1" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="185.9" cy="230.5" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="198.1" cy="232.3" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="210.3" cy="242.6" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="222.5" cy="230.3" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="234.6" cy="232.4" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="246.8" cy="230.4" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="259" cy="240" r="3.5" stroke-width="1" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+</g>
+<g class="series">
+<path d="M52 147.6 L64.2 135.3 L76.4 110.9 L100.7 135.3 L112.9 110.9 L125.1 98.7 L137.2 86.4 L149.4 123.1 L161.6 147.6 L173.8 159.8 L185.9 184.2 L198.1 196.4 L210.3 208.7 L222.5 196.4 L234.6 184.2 L246.8 184.2 L259 196.4" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="52" cy="147.6" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="64.2" cy="135.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="76.4" cy="110.9" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="100.7" cy="135.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="112.9" cy="110.9" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="125.1" cy="98.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="137.2" cy="86.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="149.4" cy="123.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="161.6" cy="147.6" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="173.8" cy="159.8" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="185.9" cy="184.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="198.1" cy="196.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="210.3" cy="208.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="222.5" cy="196.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="234.6" cy="184.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="246.8" cy="184.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="259" cy="196.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+</g>
+</svg></div>
+<figcaption class="cap"><b>FIG B</b><span>95th percentile of review rounds per merged PR, and median hours from opening a PR to merging it, by week. Web and desktop, mobile and CLI repos, July 6 to November 8, 2026. The week of July 27 is interpolated<span class="zh">每个已合并 PR 的 review 轮数第 95 百分位，以及从创建 PR 到合并的中位小时数，按周统计。web 和桌面、移动端和 CLI 仓库，2026 年 7 月 6 日至 11 月 8 日。7 月 27 日那一周为插值</span></span></figcaption>
+</figure>
+<p class="fig-desc"><b>图注：</b>折线图：2026 年 7 月 6 日至 11 月 2 日按周统计，双轴。实线是左轴的每个已合并 PR 的 review 轮数第 95 百分位，起点 11，在 8 月 24 日那周达到峰值 16，之后从 9 月下旬起降到 6 到 8 之间，最终为 7。虚线是右轴的落地中位小时数，8 月间在约 9 到 14 小时之间，从 9 月下旬起降到约 5 到 7 小时，最终为 5.7 小时。</p>
+
+<p class="en">The changes to the reviewer are part of the product. For example, Code Review skips drafts by default. It also gives feedback on the pattern, instead of on every instance of it. We also had Code Review focus on important issues rather than nits or pre-existing issues. And later rounds focus on the new changes, without reopening findings that were already closed.</p>
+<p class="zh">对 reviewer 的这些改进也是产品的一部分。比如，Code Review 默认跳过 draft。它对模式给出反馈，而不是对每一处实例都给。我们还让 Code Review 聚焦重要问题，而不是 nit 或先前就存在的问题。后续轮次只关注新的改动，不重新打开已经关闭的 finding。</p>
+
+<p class="en">With fewer rounds, our engineers do not have to babysit a PR, or keep checking on what is blocking it. Ultimately, they wait less for a PR to land.</p>
+<p class="zh">轮数少了，工程师就不用一直守着 PR，或反复查看是什么卡住了它。最终，他们等 PR 落地的时间也变短了。</p>
+
+<h2>Deciding what needs human review <span class="zh">决定哪些改动需要人工 review</span></h2>
+
+<figure class="art-fig art-diagram">
+<div class="fig-head"><div class="fig-head-row"><div class="fig-title">PRs merged, and the share with one human or fewer<span class="zh">合并的 PR 数，以及只有一人或无人参与的比例</span></div></div>
+<div class="fig-sub">Web and desktop, mobile and CLI repos together, 2026. PRs by day, share by week<span class="zh">web 和桌面、移动端和 CLI 仓库合计，2026 年。PR 数按天，比例按周</span></div></div>
+<div class="fig-draw" role="img" aria-label="Line chart from June 29 to November 8, 2026, with two axes. The line with dots, on the left axis, is the weekly share of merged PRs that went in with one human or fewer: 61.9% in the week of June 29, around 60 to 72% through August, then rising to 87.1% in the week of September 21 and 95.9% in the week of November 2. The line without dots, on the right axis, is PRs merged a day, with a weekday and weekend sawtooth: about 600 on weekdays in early July, rising to between about 3,800 and 5,100 on weekdays in November."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="our-prs-human-share" width="651" height="342" viewBox="0 0 651 342" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-human-share text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-human-share .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-human-share .tnum{font-variant-numeric:tabular-nums}</style>
+<path d="M0 9.5 L22 9.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="11" cy="9.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="30" y="14" font-size="13" style="fill:var(--ink-2)">one human or fewer</text>
+<path d="M180 9.5 L202 9.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-b9)"/>
+<text x="210" y="14" font-size="13" style="fill:var(--ink-2)">PRs merged a day</text>
+<line x1="58" x2="593" y1="284.5" y2="284.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="52" y="288" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">0%</text>
+<text x="599" y="288" font-size="12" class="tnum" style="fill:var(--viz-muted)">0</text>
+<line x1="58" x2="593" y1="224" y2="224" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="228" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">25%</text>
+<text x="599" y="228" font-size="12" class="tnum" style="fill:var(--viz-muted)">1.5K</text>
+<line x1="58" x2="593" y1="164" y2="164" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="168" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">50%</text>
+<text x="599" y="168" font-size="12" class="tnum" style="fill:var(--viz-muted)">3K</text>
+<line x1="58" x2="593" y1="104" y2="104" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="108" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">75%</text>
+<text x="599" y="108" font-size="12" class="tnum" style="fill:var(--viz-muted)">4.5K</text>
+<line x1="58" x2="593" y1="44" y2="44" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="48" text-anchor="end" font-size="12" class="tnum" style="fill:var(--viz-muted)">100%</text>
+<text x="599" y="48" font-size="12" class="tnum" style="fill:var(--viz-muted)">6K</text>
+<text transform="translate(9 164) rotate(-90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Share with one human or fewer</text>
+<text transform="translate(637 164) rotate(90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">PRs merged a day</text>
+<line x1="64" x2="64" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="64" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Jun 29</text>
+<line x1="230.4" x2="230.4" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="230.4" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Aug 10</text>
+<line x1="396.8" x2="396.8" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="396.8" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Sep 21</text>
+<line x1="587" x2="587" y1="285" y2="289" stroke-width="1" style="stroke:var(--line)"/>
+<text x="587" y="305" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">Nov 8</text>
+<text x="325.5" y="334" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Day, 2026</text>
+<g class="series">
+<path d="M64 260.3 L68 259 L71.9 257 L75.9 260.3 L79.8 274 L83.8 278.2 L87.8 273.2 L91.7 262.2 L95.7 259.7 L99.7 259.9 L103.6 261.3 L107.6 267.1 L111.5 273.1 L115.5 271.2 L119.5 260.8 L123.4 255.4 L127.4 255.2 L131.4 256.8 L135.3 258.3 L139.3 272.3 L143.2 269.2 L147.2 261.9 L151.2 253.1 L155.1 258.4 L159.1 263.8 L163.1 268.2 L167 277.1 L171 279.8 L202.7 266 L206.6 256.8 L210.6 253.7 L214.6 265.4 L218.5 246.5 L222.5 259.4 L226.4 262 L230.4 253.1 L234.4 239.7 L238.3 240.4 L242.3 242.4 L246.3 230.2 L250.2 258.1 L254.2 266.2 L258.1 252.5 L262.1 232.6 L266.1 231.4 L270 218.7 L274 225 L278 255.2 L281.9 262.7 L285.9 233.7 L289.8 218.2 L293.8 215.9 L297.8 208.4 L301.7 217.8 L305.7 251.9 L309.7 260.5 L313.6 232 L317.6 229 L321.5 201.3 L325.5 210.8 L329.5 213.1 L333.4 252.2 L337.4 268.1 L341.3 245.8 L345.3 215.1 L349.3 199.1 L353.2 187.3 L357.2 202.2 L361.2 244.8 L365.1 254.3 L369.1 213.3 L373 193.8 L377 203.3 L381 205.2 L384.9 208.5 L388.9 255.1 L392.9 245.7 L396.8 204.9 L400.8 200.4 L404.7 188.5 L408.7 178.3 L412.7 183.4 L416.6 230 L420.6 223.9 L424.6 179.3 L428.5 158.1 L432.5 151.4 L436.4 172.8 L440.4 176.4 L444.4 218.9 L448.3 209.7 L452.3 174.6 L456.2 133.6 L460.2 122.4 L464.2 139 L468.1 157.6 L472.1 218.4 L476.1 249.6 L480 205 L484 149.1 L487.9 110.4 L491.9 102 L495.9 120 L499.8 208.9 L503.8 187.8 L507.8 127.5 L511.7 105.7 L515.7 118.2 L519.6 79.5 L523.6 99.4 L527.6 185.9 L531.5 225.1 L535.5 129.1 L539.5 139.6 L543.4 153.8 L547.4 105.6 L551.3 125.2 L555.3 192.6 L559.3 222.6 L563.2 132.6 L567.2 78.9 L571.2 118 L575.1 103.9 L579.1 87.5 L583 144.6 L587 121.1" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-b9)"/>
+</g>
+<g class="series">
+<path d="M75.9 135.4 L103.6 132.1 L131.4 129.1 L159.1 138.5 L214.6 116 L242.3 115 L270 122.5 L297.8 111.4 L325.5 96.6 L353.2 89.9 L381 97.4 L408.7 75.1 L436.4 63.9 L464.2 58.8 L491.9 58.4 L519.6 58.3 L547.4 57.5 L575.1 53.9" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="75.9" cy="135.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="103.6" cy="132.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="131.4" cy="129.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="159.1" cy="138.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="214.6" cy="116" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="242.3" cy="115" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="270" cy="122.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="297.8" cy="111.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="325.5" cy="96.6" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="353.2" cy="89.9" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="381" cy="97.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="408.7" cy="75.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="436.4" cy="63.9" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="464.2" cy="58.8" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="491.9" cy="58.4" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="519.6" cy="58.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="547.4" cy="57.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="575.1" cy="53.9" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+</g>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="our-prs-human-share-mobile" width="323" height="340" viewBox="0 0 323 340" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-human-share-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-human-share-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-human-share-mobile .tnum{font-variant-numeric:tabular-nums}</style>
+<path d="M0 9.5 L22 9.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="11" cy="9.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="30" y="14" font-size="13" style="fill:var(--ink-2)">one human or fewer</text>
+<path d="M0 31.5 L22 31.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-b9)"/>
+<text x="30" y="36" font-size="13" style="fill:var(--ink-2)">PRs merged a day</text>
+<line x1="58" x2="265" y1="282.5" y2="282.5" stroke-width="1" style="stroke:var(--line)"/>
+<text x="52" y="286" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">0%</text>
+<text x="271" y="286" font-size="13" class="tnum" style="fill:var(--viz-muted)">0</text>
+<line x1="58" x2="265" y1="227" y2="227" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="231" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">25%</text>
+<text x="271" y="231" font-size="13" class="tnum" style="fill:var(--viz-muted)">1.5K</text>
+<line x1="58" x2="265" y1="172" y2="172" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="176" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">50%</text>
+<text x="271" y="176" font-size="13" class="tnum" style="fill:var(--viz-muted)">3K</text>
+<line x1="58" x2="265" y1="117" y2="117" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="121" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">75%</text>
+<text x="271" y="121" font-size="13" class="tnum" style="fill:var(--viz-muted)">4.5K</text>
+<line x1="58" x2="265" y1="62" y2="62" stroke-width="1" style="stroke:var(--line-soft)"/>
+<text x="52" y="66" text-anchor="end" font-size="13" class="tnum" style="fill:var(--viz-muted)">100%</text>
+<text x="271" y="66" font-size="13" class="tnum" style="fill:var(--viz-muted)">6K</text>
+<text transform="translate(10 172) rotate(-90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Share with one human or fewer</text>
+<text transform="translate(309 172) rotate(90)" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">PRs merged a day</text>
+<line x1="64" x2="64" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="64" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Jun 29</text>
+<line x1="126" x2="126" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="126" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Aug 10</text>
+<line x1="188.1" x2="188.1" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="188.1" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Sep 21</text>
+<line x1="259" x2="259" y1="283" y2="287" stroke-width="1" style="stroke:var(--line)"/>
+<text x="259" y="303" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--viz-muted)">Nov 8</text>
+<text x="161.5" y="332" text-anchor="middle" font-size="13" style="fill:var(--viz-muted)">Day, 2026</text>
+<g class="series">
+<path d="M64 260.3 L65.5 259.1 L67 257.2 L68.4 260.3 L69.9 272.8 L71.4 276.6 L72.9 272.1 L74.3 262.1 L75.8 259.7 L77.3 259.9 L78.8 261.2 L80.2 266.5 L81.7 272 L83.2 270.3 L84.7 260.8 L86.2 255.8 L87.6 255.6 L89.1 257 L90.6 258.5 L92.1 271.3 L93.5 268.4 L95 261.7 L96.5 253.7 L98 258.6 L99.5 263.4 L100.9 267.5 L102.4 275.7 L103.9 278.1 L115.7 265.5 L117.2 257 L118.7 254.2 L120.1 265 L121.6 247.6 L123.1 259.4 L124.6 261.9 L126 253.7 L127.5 241.4 L129 242.1 L130.5 243.8 L132 232.7 L133.4 258.2 L134.9 265.7 L136.4 253.1 L137.9 234.8 L139.3 233.8 L140.8 222.1 L142.3 228 L143.8 255.6 L145.2 262.5 L146.7 235.9 L148.2 221.7 L149.7 219.6 L151.2 212.7 L152.6 221.4 L154.1 252.6 L155.6 260.5 L157.1 234.3 L158.5 231.6 L160 206.2 L161.5 214.9 L163 217 L164.5 252.8 L165.9 267.4 L167.4 246.9 L168.9 218.9 L170.4 204.2 L171.8 193.4 L173.3 207 L174.8 246.1 L176.3 254.8 L177.8 217.2 L179.2 199.4 L180.7 208 L182.2 209.8 L183.7 212.8 L185.1 255.5 L186.6 246.9 L188.1 209.5 L189.6 205.4 L191 194.4 L192.5 185.1 L194 189.8 L195.5 232.5 L197 226.9 L198.4 186 L199.9 166.6 L201.4 160.5 L202.9 180.1 L204.3 183.3 L205.8 222.3 L207.3 213.9 L208.8 181.7 L210.2 144.2 L211.7 133.9 L213.2 149.1 L214.7 166.1 L216.2 221.9 L217.6 250.5 L219.1 209.6 L220.6 158.3 L222.1 122.8 L223.5 115.2 L225 131.7 L226.5 213.1 L228 193.8 L229.5 138.6 L230.9 118.5 L232.4 130 L233.9 94.6 L235.4 112.8 L236.8 192.1 L238.3 228 L239.8 140 L241.3 149.6 L242.8 162.7 L244.2 118.4 L245.7 136.5 L247.2 198.3 L248.7 225.7 L250.1 143.3 L251.6 94 L253.1 129.8 L254.6 116.9 L256 101.9 L257.5 154.2 L259 132.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-b9)"/>
+</g>
+<g class="series">
+<path d="M68.4 145.7 L78.8 142.7 L89.1 140 L99.5 148.7 L120.1 128 L130.5 127.1 L140.8 134 L151.2 123.7 L161.5 110.2 L171.8 104 L182.2 111 L192.5 90.5 L202.9 80.2 L213.2 75.5 L223.5 75.2 L233.9 75.1 L244.2 74.3 L254.6 71.1" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<circle cx="68.4" cy="145.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="78.8" cy="142.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="89.1" cy="140" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="99.5" cy="148.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="120.1" cy="128" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="130.5" cy="127.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="140.8" cy="134" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="151.2" cy="123.7" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="161.5" cy="110.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="171.8" cy="104" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="182.2" cy="111" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="192.5" cy="90.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="202.9" cy="80.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="213.2" cy="75.5" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="223.5" cy="75.2" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="233.9" cy="75.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="244.2" cy="74.3" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="254.6" cy="71.1" r="3.5" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+</g>
+</svg></div>
+<figcaption class="cap"><b>FIG C</b><span>Web and desktop, mobile and CLI repos, June 29 to November 8, 2026. Daily PR counts are approximate. One human or fewer counts a human author plus anyone who approved the final commit. The week of July 27 is interpolated. CLI moved into the web and desktop repo on November 4. Ends before changes started moving to another code host, where Approvals does not run<span class="zh">web 和桌面、移动端和 CLI 仓库，2026 年 6 月 29 日至 11 月 8 日。每日 PR 数为近似值。“一人或更少”指人类作者加上任何批准最终 commit 的人。7 月 27 日那一周为插值。CLI 于 11 月 4 日迁入 web 和桌面仓库。数据止于改动开始迁移到另一个代码托管平台之前，Approvals 在那里不运行</span></span></figcaption>
+</figure>
+<p class="fig-desc"><b>图注：</b>折线图：2026 年 6 月 29 日至 11 月 8 日，双轴。带点的线是左轴，即每周在“一人或更少”情况下合并的 PR 占比：6 月 29 日那周为 61.9%，整个 8 月在 60% 到 72% 左右，之后在 9 月 21 日那周升至 87.1%，11 月 2 日那周达到 95.9%。不带点的线是右轴，即每日合并的 PR 数，呈工作日和周末的锯齿形：7 月初工作日约 600，到 11 月工作日升至约 3,800 到 5,100。</p>
+
+<p class="en">Once we had metrics that convinced us Code Review was a good building block, the next question was: which changes are safe for us to land without additional humans looking at them, and which are not?</p>
+<p class="zh">当我们有了足够的指标，确信 Code Review 是一个好的积木之后，下一个问题是：哪些改动可以在没有额外人工过目的情况下安全落地，哪些不行？</p>
+
+<p class="en">Some background to keep in mind: we run an <a href="https://code.claude.com/docs/en/claude-security">additional security scan</a> on changes, which captures some of the deeper issues that are not typically caught by our bug finder. We also built a set of classifiers that identify the risk and the scope of impact of any change.</p>
+<p class="zh">一些背景：我们对改动还会跑一次<a href="https://code.claude.com/docs/en/claude-security">额外的安全扫描</a>，它能抓到一些我们的 bug finder 通常抓不到的更深层问题。我们还构建了一组 classifier，用来识别任何改动的风险和影响范围。</p>
+
+<p class="en">Our first attempt was too complicated. We had a multi-vector decision tree. It looked at which files were risky, a general risk analysis, the change itself, the size of the change, and tried to use all of these to lead to a decision. The recall was fine. The problem was the precision: we were flagging too many safe changes as issues. It was too strict.</p>
+<p class="zh">我们的第一次尝试太复杂了。我们用了一棵多向量决策树，看哪些文件有风险、做一般性风险分析、看改动本身、看改动大小，试图用所有这些来得出决定。召回率还行，问题出在精确率：我们把太多安全改动标成了有问题。太严了。</p>
+
+<p class="en">What worked best, interestingly, was a much simpler solution. We describe our system: what kind of product it is, where the risks are, and where we feel the cost of fixing is high. And then we had a classifier ask the model to help us figure out if this change needs additional human input or not.</p>
+<p class="zh">有意思的是，效果最好的是一个简单得多的方案。我们描述自己的系统：它是什么类型的产品，风险在哪里，哪些地方我们认为修复成本高。然后让一个 classifier 请模型帮我们判断这个改动是否需要额外的人工输入。</p>
+
+<p class="en">Because we tuned and tested our classifiers on historic data, with a set held out, we had a lot of confidence before enabling any of this in production. We could run the same classifier on the PRs from the last year, and the output was a good indicator of what it would do.</p>
+<p class="zh">因为我们在历史数据上调优并测试了 classifier，还留出了一部分验证集，所以在上线启用之前我们就很有信心。我们可以在过去一年的 PR 上跑同一个 classifier，输出就能很好地预示它实际会怎么做。</p>
+
+<p class="en">That allowed us to split changes into two sets, high risk and lower risk.</p>
+<p class="zh">这让我们能把改动分成两类：高风险和较低风险。</p>
+
+<p class="en">For the lower risk ones we relied on our signals. If they are green, the change goes in with one human in the loop, which means it has been looked at by just one person. Usually that is the person who instructed Claude to build the change in the first place. Once all the signals are green, they look at the code, decide that it is safe to land, and click merge.</p>
+<p class="zh">对较低风险的改动，我们依赖信号。如果信号都是绿的，改动就在“人在回路中只有一个人”的情况下落地，也就是只有一个人看过。通常就是最初让 Claude 做这个改动的人。等所有信号变绿，他们看一眼代码，判断可以安全落地，然后点 merge。</p>
+
+<p class="en">We kept the other parts of the code so changes require two humans in the loop.</p>
+<p class="zh">其余部分的代码保持不变，改动需要两个人在回路中。</p>
+
+<h3>From one to zero <span class="zh">从一到零</span></h3>
+
+<p class="en">The next step was: how can we get review down to zero human approvals for the majority of the code? We started looking at where we were requiring human approvals, and why. Why did we have these risk levels?</p>
+<p class="zh">下一步是：如何让大部分代码的 review 降到零人工批准？我们开始审视我们在哪些地方要求人工批准、为什么。为什么会有这些风险等级？</p>
+
+<p class="en">Some of it made sense. Some risks are inherent because of the scope of impact: anything that has to do with billing, handling user data, security, logging in, or managing credentials.</p>
+<p class="zh">有些是合理的。有些风险是影响范围本身带来的：任何涉及计费、处理用户数据、安全、登录或管理凭据的改动。</p>
+
+<p class="en">Some of it is also compliance. Like many of our customers, we have industry regulations we must follow, and some paths always need a person.</p>
+<p class="zh">有些是合规要求。和许多客户一样，我们有必须遵守的行业法规，有些路径永远需要人。</p>
+
+<p class="en">Our observation was that the vast majority of changes do not touch these parts. So we focused on everything else, and set out on a path to minimize human review time without raising the incident rate.</p>
+<p class="zh">我们观察到，绝大多数改动都不碰这些部分。所以我们聚焦其余一切，走上一条在不提高事故率的前提下尽量减少人工 review 时间的路。</p>
+
+<p class="en">Where the risk was low, we allowed it, <strong>while still having a monitor that goes off whenever our target metrics go off the rails.</strong> Where we couldn't make that decision, it got us to look at the design of the system. Why is this change riskier than we thought? Usually it meant that our design needed to be revisited.</p>
+<p class="zh">风险低的地方，我们就放行，<strong>同时保留一个监控，只要我们的目标指标偏离轨道就会报警。</strong> 遇到无法判断的情况，就促使我们去看系统设计。为什么这个改动比我们想的更有风险？通常意味着我们的设计需要重新审视。</p>
+
+<p class="en">An example is the Claude Code CLI startup sequence. The cost of recovering from a crash on startup, before auto-update kicks in, is significantly higher than recovering from a bug later on.</p>
+<p class="zh">一个例子是 Claude Code CLI 的启动流程。在 auto-update 生效之前，从启动崩溃中恢复的代价，比之后从 bug 中恢复要高得多。</p>
+
+<p class="en">But loading most of our components in the startup path made other code risky too. Every exception in most of your code can result in a crash on startup.</p>
+<p class="zh">但把大部分组件都加载进启动路径，也让其他代码变得有风险。你代码里几乎任何异常都可能导致启动时崩溃。</p>
+
+<p class="en">So the solution is to revisit the startup path, tie it down to the smallest set of pieces that are required to start the application, and handle exceptions normally after that. We embarked on some of these design changes, and that allowed us to isolate the risk into significantly smaller components.</p>
+<p class="zh">所以解决办法是重新审视启动路径，把它收窄到启动应用所需的最小一组部件，之后异常就按正常方式处理。我们着手做了其中一些设计改动，从而把风险隔离到小得多的组件里。</p>
+
+<p class="en">The other part that was helpful in getting us to more automated approvals was gaining user trust. Once we enabled Claude Approvals to allow PRs with zero human approvals, we still saw people requesting code reviews, and blocking their own changes until someone had reviewed them. What we learned is that the tools to enable the policy were only part of the puzzle.</p>
+<p class="zh">另一件帮助我们走向更多自动批准的事，是赢得用户信任。我们启用 Claude Approvals 允许零人工批准的 PR 之后，仍然看到有人主动请求 code review，把自己的改动拦住直到有人看过。我们学到的是，提供策略的工具只是拼图的一部分。</p>
+
+<p class="en">The rest was the team building trust in the system, and that took time. The next section on the outer loop explains how we built that trust.</p>
+<p class="zh">剩下的是团队对系统建立信任，这需要时间。下一节讲外循环，说明我们是怎么建立这种信任的。</p>
+
+<p class="en">By early November, 96% of our changes across our web and desktop, mobile and CLI repos went in with one human or fewer, and about a third went in with no human review at all, where policy allows.</p>
+<p class="zh">到 11 月初，我们 web 和桌面、移动端和 CLI 仓库中 96% 的改动是在一人或更少人类参与的情况下落地的，约三分之一在策略允许的地方完全没有任何人工 review。</p>
+
+<h2>The outer loop: checking that quality holds <span class="zh">外循环：检查质量是否守得住</span></h2>
+
+<p class="en">The most important questions in all of this are: how do we make sure that we are not causing degradation in quality, reliability, and user satisfaction? And how does that work over time?</p>
+<p class="zh">这一切里最重要的问题是：我们如何确保没有造成质量、可靠性和用户满意度的下降？以及这件事长期如何维持？</p>
+
+<p class="en">So we built a loop on top of our loop, as you can see below.</p>
+<p class="zh">所以我们在我们的循环之上又建了一个循环，如下图。</p>
+
+<figure class="art-fig art-diagram">
+<div class="fig-head"><div class="fig-head-row"><div class="fig-title">What happens after the merge decides what the next change needs<span class="zh">合并之后发生的事，决定了下一个改动需要什么</span></div></div></div>
+<div class="fig-draw" role="img" aria-label="Diagram of two loops. The inner loop, for every change: a change, which Claude writes and a person asked for, goes to signals and policy (code review, security scan, risk classifiers), and then it lands, with two humans, one or none. From there an arrow leads down to the outer loop, run every day: look at outcomes (incidents, bugs, reverts, reliability, blocked canaries), then check the baselines (run the evals; a missed baseline means there is a problem to look at), then update the classifiers, so the next change like it gets the right review. An arrow leads from updating the classifiers back up into signals and policy."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="our-prs-outer-loop" width="651" height="312.5" viewBox="0 0 651 312.5" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-outer-loop text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-outer-loop .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-outer-loop .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="0.5" y="0.5" width="650" height="140" fill-opacity="0.5" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<text x="14.5" y="23" font-size="11" font-weight="500" class="mono" letter-spacing="0.08em" style="fill:var(--ink-2)">INNER LOOP, EVERY CHANGE</text>
+<rect x="14.5" y="36.5" width="184" height="88" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="28.5" y="61.5" font-size="14" font-weight="500" style="fill:var(--ink)">A change</text>
+<text x="28.5" y="81.5" font-size="12.5" style="fill:var(--ink-2)">Claude writes it, a person</text>
+<text x="28.5" y="99" font-size="12.5" style="fill:var(--ink-2)">asked for it</text>
+<rect x="234.5" y="36.5" width="184" height="88" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="248.5" y="61.5" font-size="14" font-weight="500" style="fill:var(--ink)">Signals and policy</text>
+<text x="248.5" y="81.5" font-size="12.5" style="fill:var(--ink-2)">Code review, security scan,</text>
+<text x="248.5" y="99" font-size="12.5" style="fill:var(--ink-2)">risk classifiers</text>
+<rect x="454.5" y="36.5" width="184" height="88" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="468.5" y="61.5" font-size="14" font-weight="500" style="fill:var(--ink)">It lands</text>
+<text x="468.5" y="81.5" font-size="12.5" style="fill:var(--ink-2)">With two humans, one</text>
+<text x="468.5" y="99" font-size="12.5" style="fill:var(--ink-2)">or none</text>
+<path d="M198.5 80.5 L234.5 80.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M230.5 77 L234.5 80.5 L230.5 84" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M418.5 80.5 L454.5 80.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M450.5 77 L454.5 80.5 L450.5 84" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<text x="14.5" y="196.5" font-size="11" font-weight="500" class="mono" letter-spacing="0.08em" style="fill:var(--fig-focal)">OUTER LOOP, EVERY DAY</text>
+<rect x="14.5" y="212.5" width="184" height="96" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="28.5" y="237.5" font-size="14" font-weight="500" style="fill:var(--ink)">Update the classifiers</text>
+<text x="28.5" y="257.5" font-size="12.5" style="fill:var(--ink-2)">So the next change like it</text>
+<text x="28.5" y="275" font-size="12.5" style="fill:var(--ink-2)">gets the right review</text>
+<rect x="234.5" y="212.5" width="184" height="96" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="248.5" y="237.5" font-size="14" font-weight="500" style="fill:var(--ink)">Check the baselines</text>
+<text x="248.5" y="257.5" font-size="12.5" style="fill:var(--ink-2)">Run the evals. A missed</text>
+<text x="248.5" y="275" font-size="12.5" style="fill:var(--ink-2)">baseline means there is</text>
+<text x="248.5" y="292.5" font-size="12.5" style="fill:var(--ink-2)">a problem to look at</text>
+<rect x="454.5" y="212.5" width="184" height="96" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="468.5" y="237.5" font-size="14" font-weight="500" style="fill:var(--ink)">Look at outcomes</text>
+<text x="468.5" y="257.5" font-size="12.5" style="fill:var(--ink-2)">Incidents, bugs, reverts,</text>
+<text x="468.5" y="275" font-size="12.5" style="fill:var(--ink-2)">reliability, blocked</text>
+<text x="468.5" y="292.5" font-size="12.5" style="fill:var(--ink-2)">canaries</text>
+<path d="M546.5 141 L546.5 212.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M543 208.5 L546.5 212.5 L550 208.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M234.5 260.5 L198.5 260.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M202.5 257 L198.5 260.5 L202.5 264" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M454.5 260.5 L418.5 260.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M422.5 257 L418.5 260.5 L422.5 264" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M188.5 212.5 L188.5 176.5 L326.5 176.5 L326.5 141" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M323 145 L326.5 141 L330 145" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="our-prs-outer-loop-mobile" width="323" height="688.5" viewBox="0 0 323 688.5" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-outer-loop-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-outer-loop-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-outer-loop-mobile .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="0.5" y="0.5" width="322" height="326" fill-opacity="0.5" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<text x="14.5" y="23" font-size="12" font-weight="500" class="mono" letter-spacing="0.08em" style="fill:var(--ink-2)">INNER LOOP, EVERY CHANGE</text>
+<rect x="14.5" y="36.5" width="286" height="76" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="28.5" y="61.5" font-size="14" font-weight="500" style="fill:var(--ink)">A change</text>
+<text x="28.5" y="81.5" font-size="13" style="fill:var(--ink-2)">Claude writes it, a person</text>
+<text x="28.5" y="99.5" font-size="13" style="fill:var(--ink-2)">asked for it</text>
+<rect x="14.5" y="136.5" width="286" height="76" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="28.5" y="161.5" font-size="14" font-weight="500" style="fill:var(--ink)">Signals and policy</text>
+<text x="28.5" y="181.5" font-size="13" style="fill:var(--ink-2)">Code review, security scan,</text>
+<text x="28.5" y="199.5" font-size="13" style="fill:var(--ink-2)">risk classifiers</text>
+<rect x="14.5" y="236.5" width="286" height="76" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="28.5" y="261.5" font-size="14" font-weight="500" style="fill:var(--ink)">It lands</text>
+<text x="28.5" y="281.5" font-size="13" style="fill:var(--ink-2)">With two humans, one</text>
+<text x="28.5" y="299.5" font-size="13" style="fill:var(--ink-2)">or none</text>
+<path d="M157.5 112.5 L157.5 136.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M154 132.5 L157.5 136.5 L161 132.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M157.5 212.5 L157.5 236.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M154 232.5 L157.5 236.5 L161 232.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<text x="14.5" y="356" font-size="12" font-weight="500" class="mono" letter-spacing="0.08em" style="fill:var(--fig-focal)">OUTER LOOP, EVERY DAY</text>
+<rect x="14.5" y="372.5" width="286" height="94" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="28.5" y="397.5" font-size="14" font-weight="500" style="fill:var(--ink)">Look at outcomes</text>
+<text x="28.5" y="417.5" font-size="13" style="fill:var(--ink-2)">Incidents, bugs, reverts,</text>
+<text x="28.5" y="435.5" font-size="13" style="fill:var(--ink-2)">reliability, blocked</text>
+<text x="28.5" y="453.5" font-size="13" style="fill:var(--ink-2)">canaries</text>
+<rect x="14.5" y="490.5" width="286" height="94" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="28.5" y="515.5" font-size="14" font-weight="500" style="fill:var(--ink)">Check the baselines</text>
+<text x="28.5" y="535.5" font-size="13" style="fill:var(--ink-2)">Run the evals. A missed</text>
+<text x="28.5" y="553.5" font-size="13" style="fill:var(--ink-2)">baseline means there is</text>
+<text x="28.5" y="571.5" font-size="13" style="fill:var(--ink-2)">a problem to look at</text>
+<rect x="14.5" y="608.5" width="286" height="76" fill-opacity="0.08" stroke-width="1" style="fill:var(--fig-focal);stroke:var(--fig-focal)"/>
+<text x="28.5" y="633.5" font-size="14" font-weight="500" style="fill:var(--ink)">Update the classifiers</text>
+<text x="28.5" y="653.5" font-size="13" style="fill:var(--ink-2)">So the next change like it</text>
+<text x="28.5" y="671.5" font-size="13" style="fill:var(--ink-2)">gets the right review</text>
+<path d="M236.5 327 L236.5 372.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M233 368.5 L236.5 372.5 L240 368.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M157.5 466.5 L157.5 490.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M154 486.5 L157.5 490.5 L161 486.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M157.5 584.5 L157.5 608.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M154 604.5 L157.5 608.5 L161 604.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M300.5 646.5 L311.5 646.5 L311.5 174.5 L300.5 174.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+<path d="M304.5 171 L300.5 174.5 L304.5 178" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--fig-focal)"/>
+</svg></div>
+<figcaption class="cap"><b>FIG D</b><span>The outer loop<span class="zh">外循环</span></span></figcaption>
+</figure>
+<p class="fig-desc"><b>图注：</b>双循环示意图。内循环，对每个改动：一个由 Claude 编写、由人提出的改动，进入信号与策略（code review、安全扫描、风险 classifier），然后落地，参与人数为两人、一人或零人。从那里有一支箭头向下指向外循环，每天运行：看结果（事故、bug、回滚、可靠性、被挡住的 canary），然后检查基线（跑 eval；未达基线意味着有问题需要查看），然后更新 classifier，让下一个类似的改动得到正确的 review。有一支箭头从更新 classifier 指回上方的信号与策略。</p>
+
+<p class="en">Every day we look at data we care about: reliability, incidents, bugs, reverts, all of the outcomes I mentioned earlier. We use that data to guide our classifiers that decide what changes are safe to land without additional human oversight and what is not, and we keep iterating on them.</p>
+<p class="zh">每天我们都会看我们关心的数据：可靠性、事故、bug、回滚，以及前面提到的所有结果。我们用这些数据来指导那些判断哪些改动可以在没有额外人工监督下安全落地的 classifier，并持续迭代它们。</p>
+
+<p class="en">We have established eval baselines that tell us when there is a problem. When there is, we go look at the problem and update our classifiers.</p>
+<p class="zh">我们建立了 eval 基线，能告诉我们什么时候出了问题。一旦出问题，我们就去查，并更新 classifier。</p>
+
+<figure class="art-fig art-diagram">
+<div class="fig-head"><div class="fig-head-row"><div class="fig-title">Reverts per 1,000 changes fell from 4.9 in June to 1.6 in October<span class="zh">每 1,000 个改动中的回滚数从 6 月的 4.9 降到 10 月的 1.6</span></div></div>
+<div class="fig-sub">Merged reverts per 1,000 merged changes, June to October 2026, with the number of changes merged<span class="zh">每 1,000 个已合并改动中的已合并回滚数，2026 年 6 月至 10 月，附已合并改动数</span></div></div>
+<div class="fig-draw" role="img" aria-label="Bar chart of merged reverts per 1,000 merged changes by month in 2026: June 4.9 with 13,362 changes merged, July 3.6 with 13,098, August 2.5 with 30,527, September 1.6 with 58,235, and October 1.6 with 100,788."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="our-prs-reverts" width="651" height="248" viewBox="0 0 651 248" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-reverts text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-reverts .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-reverts .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="27.1" y="30" width="76" height="170" style="fill:var(--viz-b9)"/>
+<text x="65.1" y="22" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--ink-2)">4.9</text>
+<text x="65.1" y="222" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--ink)">Jun</text>
+<text x="65.1" y="241" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">13,362 merged</text>
+<rect x="157.3" y="75.1" width="76" height="124.9" style="fill:var(--viz-b9)"/>
+<text x="195.3" y="67.1" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--ink-2)">3.6</text>
+<text x="195.3" y="222" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--ink)">Jul</text>
+<text x="195.3" y="241" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">13,098 merged</text>
+<rect x="287.5" y="113.3" width="76" height="86.7" style="fill:var(--viz-b9)"/>
+<text x="325.5" y="105.3" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--ink-2)">2.5</text>
+<text x="325.5" y="222" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--ink)">Aug</text>
+<text x="325.5" y="241" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">30,527 merged</text>
+<rect x="417.7" y="144.5" width="76" height="55.5" style="fill:var(--viz-b9)"/>
+<text x="455.7" y="136.5" text-anchor="middle" font-size="13" class="tnum" style="fill:var(--ink-2)">1.6</text>
+<text x="455.7" y="222" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--ink)">Sep</text>
+<text x="455.7" y="241" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">58,235 merged</text>
+<rect x="547.9" y="144.5" width="76" height="55.5" style="fill:var(--fig-focal)"/>
+<text x="585.9" y="136.5" text-anchor="middle" font-size="13" font-weight="500" class="tnum" style="fill:var(--ink)">1.6</text>
+<text x="585.9" y="222" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--ink)">Oct</text>
+<text x="585.9" y="241" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">100,788 merged</text>
+<line x1="0" x2="651" y1="200.5" y2="200.5" stroke-width="1" style="stroke:var(--line)"/>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="our-prs-reverts-mobile" width="323" height="232" viewBox="0 0 323 232" xmlns="http://www.w3.org/2000/svg"><style>#our-prs-reverts-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-reverts-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-reverts-mobile .tnum{font-variant-numeric:tabular-nums}</style>
+<rect x="12.3" y="30" width="40" height="140" style="fill:var(--viz-b9)"/>
+<text x="32.3" y="22" text-anchor="middle" font-size="14" class="tnum" style="fill:var(--ink-2)">4.9</text>
+<text x="32.3" y="192" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--ink)">Jun</text>
+<text x="32.3" y="210" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">13,362</text>
+<text x="32.3" y="226" text-anchor="middle" font-size="12" style="fill:var(--viz-muted)">merged</text>
+<rect x="76.9" y="67.1" width="40" height="102.9" style="fill:var(--viz-b9)"/>
+<text x="96.9" y="59.1" text-anchor="middle" font-size="14" class="tnum" style="fill:var(--ink-2)">3.6</text>
+<text x="96.9" y="192" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--ink)">Jul</text>
+<text x="96.9" y="210" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">13,098</text>
+<text x="96.9" y="226" text-anchor="middle" font-size="12" style="fill:var(--viz-muted)">merged</text>
+<rect x="141.5" y="98.6" width="40" height="71.4" style="fill:var(--viz-b9)"/>
+<text x="161.5" y="90.6" text-anchor="middle" font-size="14" class="tnum" style="fill:var(--ink-2)">2.5</text>
+<text x="161.5" y="192" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--ink)">Aug</text>
+<text x="161.5" y="210" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">30,527</text>
+<text x="161.5" y="226" text-anchor="middle" font-size="12" style="fill:var(--viz-muted)">merged</text>
+<rect x="206.1" y="124.3" width="40" height="45.7" style="fill:var(--viz-b9)"/>
+<text x="226.1" y="116.3" text-anchor="middle" font-size="14" class="tnum" style="fill:var(--ink-2)">1.6</text>
+<text x="226.1" y="192" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--ink)">Sep</text>
+<text x="226.1" y="210" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">58,235</text>
+<text x="226.1" y="226" text-anchor="middle" font-size="12" style="fill:var(--viz-muted)">merged</text>
+<rect x="270.7" y="124.3" width="40" height="45.7" style="fill:var(--fig-focal)"/>
+<text x="290.7" y="116.3" text-anchor="middle" font-size="14" font-weight="500" class="tnum" style="fill:var(--ink)">1.6</text>
+<text x="290.7" y="192" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--ink)">Oct</text>
+<text x="290.7" y="210" text-anchor="middle" font-size="12" class="tnum" style="fill:var(--viz-muted)">100,788</text>
+<text x="290.7" y="226" text-anchor="middle" font-size="12" style="fill:var(--viz-muted)">merged</text>
+<line x1="0" x2="323" y1="170.5" y2="170.5" stroke-width="1" style="stroke:var(--line)"/>
+</svg></div>
+<figcaption class="cap"><b>FIG E</b><span>Web and desktop, mobile and CLI repos together. Fix-forwards are not counted as reverts<span class="zh">web 和桌面、移动端和 CLI 仓库合计。fix-forward 不计入回滚</span></span></figcaption>
+</figure>
+<p class="fig-desc"><b>图注：</b>柱状图：2026 年按月统计每 1,000 个已合并改动中的已合并回滚数：6 月 4.9（合并 13,362 个改动），7 月 3.6（13,098），8 月 2.5（30,527），9 月 1.6（58,235），10 月 1.6（100,788）。</p>
+
+<p class="en"><strong>From June to October, the rate at which we revert changes went down by about two thirds, while we landed more than seven times as many changes.</strong></p>
+<p class="zh"><strong>从 6 月到 10 月，我们回滚改动的比例下降了约三分之二，同时交付的改动量增长到七倍多。</strong></p>
+
+<p class="en">Over the last three months, availability of the Claude chat API went from 99.76% to 99.988%, and the Claude Code API from 99.82% to 99.985%. A lot of work from a lot of teams went into that, but the key point is that landing more changes did not get in the way of that work.</p>
+<p class="zh">过去三个月，Claude chat API 的可用性从 99.76% 提升到 99.988%，Claude Code API 从 99.82% 提升到 99.985%。这背后是很多团队的大量工作，但关键点是，落地更多改动并没有妨碍这些工作。</p>
+
+<p class="en">The outer loop is what allowed us to maintain the invariants around quality and user experience while we were optimizing our internal pipeline. It is also what built trust with our internal users.</p>
+<p class="zh">外循环让我们在优化内部流水线的同时，守住质量和用户体验的不变量。它也是赢得内部用户信任的原因。</p>
+
+<h2>Letting teams write their own policies <span class="zh">让团队写自己的策略</span></h2>
+
+<p class="en">We started with a single policy and a single set of classifiers that covered our web and desktop, mobile and CLI repos. Then we discovered that cross-cutting risk classification does not work, especially when the product is different, e.g. a CLI or a desktop app, an API or a backend service. It is either too strict or too loose.</p>
+<p class="zh">我们一开始用一套单一策略和一组 classifier 覆盖 web 和桌面、移动端和 CLI 仓库。后来发现，跨领域的风险分类行不通，尤其当产品不同时，比如 CLI 或桌面 app、API 或后端服务。它不是太严就是太松。</p>
+
+<p class="en">So we changed it. Now we have a default policy that covers most of our code. Projects and teams then override some of these risk classifications, based on what they ship and how they ship it. And since our central policy is still in place, we can ensure that changes to a policy or a classifier follow the same process across all projects.</p>
+<p class="zh">所以我们改了。现在我们有一套默认策略覆盖大部分代码。项目组和团队会根据自己交付什么、怎么交付，覆盖其中一些风险分类。而由于中央策略仍然生效，我们能确保对策略或 classifier 的修改在所有项目里走同一套流程。</p>
+
+<p class="en">Having a system that lets us quickly define policies, per folder, per product, or for the whole org, was a great boon. It let teams build their own insights into their systems and decide their own policies.</p>
+<p class="zh">有一个能按文件夹、按产品、或对整个组织快速定义策略的系统，是大有裨益的。它让团队能建立对自己系统的理解，并决定自己的策略。</p>
+
+<p class="en">We have seen people build custom classifiers for:</p>
+<p class="zh">我们看到大家为这些用途构建了自定义 classifier：</p>
+
+<ul class="en">
+  <li><strong>Risk.</strong> How bad could it be if this change is wrong?</li>
+  <li><strong>Architecture.</strong> What are the invariants that this system, or this part of it, needs to maintain?</li>
+  <li><strong>Decisions.</strong> Is there a decision being made in this PR that needs a human?</li>
+  <li><strong>Break glass.</strong> Is this PR part of an ongoing incident response? If so, we can relax some of the rules that apply before landing.</li>
+</ul>
+<ul class="zh">
+  <li><strong>风险。</strong> 如果这个改动错了，后果能有多糟？</li>
+  <li><strong>架构。</strong> 这个系统、或它的这一部分需要维持哪些不变量？</li>
+  <li><strong>决策。</strong> 这个 PR 里是否有一个需要人来做的决定？</li>
+  <li><strong>破窗（break glass）。</strong> 这个 PR 是否属于正在进行的故障响应？如果是，我们可以放宽一些落地前适用的规则。</li>
+</ul>
+
+<p class="en">It also lets us federate. Claude Approvals supports nested policy files, so there is no single policy that everybody has to abide by, but there is an existing default top-level policy.</p>
+<p class="zh">它还让我们能联邦化。Claude Approvals 支持嵌套的策略文件，所以不存在一个所有人都必须遵守的单一策略，但有一个现成的默认顶层策略。</p>
+
+<p class="en">Our security team uses a variation of this that allows them to set Approval policies to get large swath of vulnerability fixes in quickly.</p>
+<p class="zh">我们的安全团队用了它的一个变体，让他们可以设置 Approval 策略，快速合入大批漏洞修复。</p>
+
+<p class="en">This is helpful because without a way to quickly review and merge fixes, those fixes can stack up, and our engineering teams can get bogged down processing them.</p>
+<p class="zh">这很有用，因为如果没有快速 review 和合并修复的办法，这些修复会堆积起来，工程团队会陷在处理它们里。</p>
+
+<h2>From approval to merge <span class="zh">从批准到合并</span></h2>
+
+<p class="en">Getting a PR approved is not the end of the process of course. The next step is to get from approval to merge.</p>
+<p class="zh">当然，PR 被批准并不是流程的终点。下一步是从批准走到合并。</p>
+
+<p class="en">For that, we built a tool we call <a href="https://code.claude.com/docs/en/pr-steward">PR Steward</a>, now in beta. Its job is to get a PR ready to land without a human having to babysit it.</p>
+<p class="zh">为此，我们做了一个工具叫 <a href="https://code.claude.com/docs/en/pr-steward">PR Steward</a>，目前处于 beta。它的工作是在不需要人守着的情况下，让 PR 准备好落地。</p>
+
+<p class="en">If there is a merge conflict, it works on it for you. If a test failed, it works on it for you. It is designed not to approve or merge anything itself.</p>
+<p class="zh">如果有 merge conflict，它替你处理。如果测试失败，它替你处理。它被设计成不自行批准或合并任何东西。</p>
+
+<p class="en">It also coordinates around main. If main happens to be broken by a change, it waits until main is fixed and then updates the rest of the branches, instead of every branch trying to figure out how to fix it.</p>
+<p class="zh">它还会围绕 main 做协调。如果 main 被某个改动弄坏了，它会等 main 修好，再去更新其余分支，而不是让每个分支各自想办法修。</p>
+
+<p class="en">And landing is only half of the story. Keeping main healthy and getting tens of thousands of changes a week out to production pushed us to optimize our land and release flows too. That is a big story by itself, and we will share how we did it in a follow-up post.</p>
+<p class="zh">而落地只是一半。保持 main 健康、每周把数万个改动送到生产，也促使我们优化落地和发布流程。这本身就是一个大话题，我们会在后续文章里分享怎么做的。</p>
+
+<h2>Focusing on developer experience as an empirical problem <span class="zh">把开发者体验当作一个实证问题</span></h2>
+
+<p class="en">People trust the system to land changes, and they are involved when they have to do actual code review. Questions like: is this the right problem to solve? Is this the right approach? What are the constraints and the trade-offs?</p>
+<p class="zh">人们信任系统去落地改动，只在需要做真正的 code review 时参与。问的是：这是不是该解决的问题？这是不是对的方法？有哪些约束和取舍？</p>
+
+<p class="en">They do not have to go ask for code reviews, argue for some of these reviews, babysit the fixes until they are done, and keep waiting until tests are green to land. A lot of that process is now managed for them, when it is safe and when it makes sense.</p>
+<p class="zh">他们不用去求人做 code review，不用为某些 review 去争辩，不用守着修复直到完成，也不用一直等到测试变绿才能落地。这个过程的一大部分现在由系统代管，在安全且合理的时候。</p>
+
+<p class="en">Here is what that looks like for claude.ai on the web:</p>
+<p class="zh">这是 claude.ai web 端的情况：</p>
+
+<table class="bi">
+<thead><tr>
+<th>Median time<span class="tzh">中位数时间</span></th>
+<th>About three months ago<span class="tzh">大约三个月前</span></th>
+<th>Early November<span class="tzh">11 月初</span></th>
+</tr></thead>
+<tbody>
+<tr><td>Waiting for approval<span class="tzh">等待批准</span></td><td>5 hours<span class="tzh">5 小时</span></td><td>2 hours<span class="tzh">2 小时</span></td></tr>
+<tr><td>Landing to production<span class="tzh">落地到生产</span></td><td>11 hours<span class="tzh">11 小时</span></td><td>4 hours<span class="tzh">4 小时</span></td></tr>
+<tr><td>First push to production<span class="tzh">首次 push 到生产</span></td><td>21 hours<span class="tzh">21 小时</span></td><td>8 hours<span class="tzh">8 小时</span></td></tr>
+</tbody></table>
+
+<p class="en">Approvals is one part of that. Continuous deployment and faster, more reliable review are in there too.</p>
+<p class="zh">Approvals 只是其中一部分。持续部署，以及更快、更可靠的 review 也在里面。</p>
+
+<p class="en">We achieved these results in part by taking an empirical approach to the developer experience. We looked at the problem in terms of outcomes, and in terms of numbers.</p>
+<p class="zh">我们取得这些结果，部分原因是把开发者体验当作一个实证问题来对待。我们从结果看问题，也从数字看问题。</p>
+
+<p class="en">We are not trusting any single piece of the system to do everything, or to just work. We built confidence in these pieces by testing them through evals and tuning them against historic data. And then we make sure that every part has some sort of guard around it, so that we know the whole system is moving in the right direction.</p>
+<p class="zh">我们不指望系统中的任何单一部件包办一切，或理所当然地能跑。我们通过 eval 测试、用历史数据调优，来建立对这些部件的信心。然后确保每个部分外面都有某种护栏，这样我们才知道整个系统在朝正确的方向走。</p>
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
