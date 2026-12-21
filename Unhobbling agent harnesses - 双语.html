@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Unhobbling agent harnesses · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  h4 { font-size: 16px; margin: 22px 0 6px; color:#333; }
+  h4 .zh { font-size:14px; color:#666; font-weight:600; margin-left:8px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img, video { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  figure { margin: 20px 0; }
+  figcaption { font-size: 13.5px; color: #555; }
+  figcaption .zh { display:block; color:#0f1419; margin-top:4px; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Unhobbling agent harnesses
+    <span class="zh">给 agent harness 松绑</span>
+  </h1>
+  <div class="meta">作者：Lance Martin（Anthropic）· 分类：Playbooks · 发布于 2026-12-08 · 原文：<a href="https://claude.dev/blog/unhobbling-agent-harnesses/">https://claude.dev/blog/unhobbling-agent-harnesses/</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="en"><em>Common anti-patterns to avoid.</em></p>
+<p class="zh">应当避免的常见反模式。</p>
+
+<p class="en">Agent harnesses need to balance <strong>adding structure</strong> with <strong>getting out of Claude’s way</strong>.</p>
+<p class="zh">Agent harness 需要在<strong>加结构</strong>和<strong>别挡 Claude 的路</strong>之间取得平衡。</p>
+
+<p class="en">Harness engineering often involves <strong>adding structure</strong>, such as prescriptive instructions, to patch model limitations or fix observed agent failures. But, as Claude gets more capable, it’s important to <strong>get out of Claude’s way</strong> by removing structure that is no longer helpful (Figure 1).</p>
+<p class="zh">Harness 工程常常意味着<strong>加结构</strong>，比如写规定性的指令，用来弥补模型的局限，或修复观察到的 agent 失败。但随着 Claude 越来越强，重要的是要<strong>别挡 Claude 的路</strong>——把已经不再有用的结构拿掉（图 1）。</p>
+
+<p class="en">This article identifies several harness anti-patterns that hobble frontier models. We also share two commands, <a href="#applying-this-guidance">harness-audit and prompt-audit</a>, in the <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api">claude-api skill</a> to help you find and fix them.</p>
+<p class="zh">本文列出几种会束缚前沿模型的 harness 反模式。我们还在 <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api">claude-api skill</a> 里提供了两条命令——<a href="#applying-this-guidance">harness-audit 和 prompt-audit</a>——帮你找出并修掉它们。</p>
+
+<figure>
+<video src="https://claude.dev/media/ed673d996eff9552dbc1d0c6153c8fd47d3117c597fa7895be4d9cc88924e1a7.mp4" poster="https://claude.dev/media/ebe264e4cde2863fffbbba4cb478494d09aaf7e87680652af6a991194de4e697.png" controls muted loop playsinline></video>
+<figcaption>FIG 1 · The “goldilocks” zone of harness structure changes from model to model.<span class="zh">图 1 · harness 结构的“恰到好处”区间（goldilocks zone）随模型而变。（示意图：性能随 harness 结构变化的曲线。新模型的曲线峰值更高、且出现在结构更少的位置，所以对旧模型恰到好处的 harness，对新模型就成了过度约束。）</span></figcaption>
+</figure>
+
+<h2 id="patching-a-gap-that-claude-no-longer-has">Patching a gap that Claude no longer has <span class="zh">给 Claude 已经不存在的短板打补丁</span></h2>
+
+<p class="en">Claude has gotten better at checking its work and longer-horizon tasks, which has turned yesterday’s best practices into today’s anti-patterns. The patches below now often add cost without adding any performance gains.</p>
+<p class="zh">Claude 在检查自己的工作和处理更长跨度的任务上都变强了，这让昨天的最佳实践成了今天的反模式。下面这些补丁如今往往只增加成本，不带来任何性能提升。</p>
+
+<h3 id="verification-rituals">Verification rituals <span class="zh">验证仪式</span></h3>
+
+<p class="en">Earlier Claude models <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">would call work completed without checking it</a>. To address this, harnesses added structure in the form of prescriptive instructions like “double-check your work.”</p>
+<p class="zh">早期的 Claude 模型<a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">会不检查就宣布工作完成</a>。为此，harness 以规定性指令的形式加了结构，比如“再检查一遍你的工作”。</p>
+
+<p class="en">More advanced models, starting with the Opus 5 release, began to check their own work without being asked. We now recommend in our documentation to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification">remove these types of verification ritual instructions</a>.</p>
+<p class="zh">更先进的模型，从 Opus 5 发布开始，会在没人要求的情况下自己检查工作。我们现在在文档里建议<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification">删掉这类验证仪式指令</a>。</p>
+
+<p class="en">To demonstrate the negative effects, we used a verification ritual on a toy support-desk benchmark. When we injected a ritual telling Claude Opus 5.5 to look an order up again after any refund or escalation, we saw cost increase ~23% due to unnecessary lookups without any gain in performance (Figure 2).</p>
+<p class="zh">为了演示负面效果，我们在一个玩具级的客服工单 benchmark 上加了验证仪式。当我们注入一条仪式指令，让 Claude Opus 5.5 在任何退款或升级处理之后都再查一次订单时，不必要的查询让成本上升了约 23%，而性能毫无提升（图 2）。</p>
+
+<figure>
+<img src="https://claude.dev/media/fbc53c0bfb80918044c8b98c55bfa81508b3c8929aa96e10f5ab575d0bac8a46.png" referrerpolicy="no-referrer" alt="验证仪式让每张工单成本从 1.59¢ 升到 1.95¢，上升 23%">
+<figcaption>FIG 2 · On a support-desk benchmark, a verification ritual telling the agent to look the order up again after any refund or escalation raised cost by ~23% per ticket on average across all 44 tickets.<span class="zh">图 2 · 在客服工单 benchmark 上，一条让 agent 在任何退款或升级之后都再查一次订单的验证仪式，在全部 44 张工单上平均让每张工单成本上升约 23%（1.59¢ → 1.95¢）。</span></figcaption>
+</figure>
+
+<h3 id="redundant-review-steps">Redundant review steps <span class="zh">冗余的审查步骤</span></h3>
+
+<p class="en">Earlier Claude models were less reliable at long-horizon tasks. This could be mitigated with harnesses that added structure such as prompting Claude to review <em>intermediate</em> actions or work stages to steer its next decision. For example, when building a game maker with Claude Opus 4.5, <a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">we added an evaluator agent</a> to test the app after each build stage.</p>
+<p class="zh">早期的 Claude 模型在长跨度任务上不太可靠。harness 可以通过加结构来缓解，比如提示 Claude 审查<em>中间</em>动作或工作阶段，以引导它的下一步决策。例如，用 Claude Opus 4.5 构建一个游戏制作器时，<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">我们加了一个评估者 agent</a>，在每个构建阶段之后测试这个 app。</p>
+
+<p class="en">With Claude Opus 4.6, we moved this evaluator from the intermediate build stages to a single work completion check of the final application. Now you can use harness features, such as <a href="https://code.claude.com/docs/en/goal">/goal</a> in Claude Code and <a href="https://platform.claude.com/docs/en/managed-agents/workflow-runs">dynamic workflows</a> in Claude Managed Agents (beta), to do those final completion checks.</p>
+<p class="zh">到了 Claude Opus 4.6，我们把这个评估者从中间构建阶段挪到了对最终应用的一次完工检查。现在你可以用 harness 自带的功能来做这类最终完工检查，比如 Claude Code 里的 <a href="https://code.claude.com/docs/en/goal">/goal</a>，以及 Claude Managed Agents（beta）里的<a href="https://platform.claude.com/docs/en/managed-agents/workflow-runs">动态 workflow</a>。</p>
+
+<p class="en">On our support-desk benchmark, a reviewer that checks every tool call raised cost per ticket by ~89% and didn’t improve accuracy (Figure 3).</p>
+<p class="zh">在我们的客服工单 benchmark 上，一个检查每次工具调用的审查者让每张工单成本上升了约 89%，而准确率没有提升（图 3）。</p>
+
+<figure>
+<img src="https://claude.dev/media/4ffaa369fd941d892651004b70f10d8c18b522f423e166ba43e8d024b20b9266.png" referrerpolicy="no-referrer" alt="审查每次工具调用让每张工单成本从 1.81¢ 升到 3.42¢，上升 89%">
+<figcaption>FIG 3 · On our support-desk benchmark, a reviewer model checking every tool call raised cost ~89% per ticket on average over the baseline harness.<span class="zh">图 3 · 在客服工单 benchmark 上，一个检查每次工具调用的审查模型，相对基线 harness 平均让每张工单成本上升约 89%（1.81¢ → 3.42¢）。</span></figcaption>
+</figure>
+
+<h3 id="reasoning-scaffolds">Reasoning scaffolds <span class="zh">推理脚手架</span></h3>
+
+<p class="en">Before built-in thinking, Claude could only reason in its visible output. Harnesses added structure that told Claude to think out loud or brainstorm in specific <code>&lt;brainstorm&gt;</code> tags. Later, harnesses also could use dedicated <a href="https://www.anthropic.com/engineering/claude-think-tool">“think” tools</a> to enable thinking between tool calls.</p>
+<p class="zh">在内置 thinking 出现之前，Claude 只能在可见输出里推理。harness 加了结构，让 Claude 把思考说出来，或在特定的 <code>&lt;brainstorm&gt;</code> 标签里头脑风暴。后来，harness 还可以用专门的 <a href="https://www.anthropic.com/engineering/claude-think-tool">“think” 工具</a>，让 Claude 在工具调用之间思考。</p>
+
+<p class="en">Starting with Claude 4 models, <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">interleaved thinking</a> let Claude reason between tool calls natively, and dedicated think tools became unnecessary in most cases. With <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5">Opus 5.5</a>, instructions that ask Claude to write out its reasoning may even cause a request to be declined.</p>
+<p class="zh">从 Claude 4 系列模型开始，<a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">交错思考（interleaved thinking）</a>让 Claude 能原生地在工具调用之间推理，专门的 think 工具在大多数情况下就不再需要了。到了 <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5">Opus 5.5</a>，要求 Claude 把推理过程写出来的指令，甚至可能导致请求被拒绝。</p>
+
+<h2 id="telling-claude-how-to-solve-problems">Telling Claude how to solve problems <span class="zh">告诉 Claude 该怎么解决问题</span></h2>
+
+<p class="en">Structure can prescribe how Claude solves a problem, but now Claude can often find a better solution on its own (Figure 4).</p>
+<p class="zh">结构可以规定 Claude 用什么方式解决问题，但现在 Claude 常常能自己找到更好的解法（图 4）。</p>
+
+<figure>
+<video src="https://claude.dev/media/be194e02c6999b9f745be927c743ef70c5516f51234b81de6518c56cbce82017.mp4" poster="https://claude.dev/media/ec7caccfe909f3a9a364a67401c5bedb1181fdc055dee8941c3e4ef58390c193.png" controls muted loop playsinline></video>
+<figcaption>FIG 4 · Harnesses can constrain Claude by specifying a particular way to solve problems<span class="zh">图 4 · harness 可能通过规定某种特定解法来束缚 Claude。（示意图：工具调用上套着一个“固定步骤”框；旁边一条五步的长路线和 Claude 自己的两步短路线都能从起点走到完成。）</span></figcaption>
+</figure>
+
+<h3 id="fixed-process-guidance">Fixed process guidance <span class="zh">固定的流程指导</span></h3>
+
+<p class="en">Earlier Claude models often needed guidance on how to do a task. Harnesses added this structure in code, such as a <a href="https://www.anthropic.com/research/building-effective-agents">workflow</a> with a fixed order of steps, or as rules. In our game maker, Claude Opus 4.5 needed <a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">long builds split into sprints</a> to stay coherent, and Claude Code used rules to prevent mistakes such as deleting files.</p>
+<p class="zh">早期的 Claude 模型常常需要别人告诉它任务该怎么做。harness 把这种结构加在代码里，比如一个步骤顺序固定的 <a href="https://www.anthropic.com/research/building-effective-agents">workflow</a>，或者写成规则。在我们的游戏制作器里，Claude Opus 4.5 需要<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">把长构建拆成一个个 sprint</a> 才能保持连贯；Claude Code 则用规则来防止删文件之类的错误。</p>
+
+<p class="en">For models like Claude Opus 5 and Claude Fable 5, Claude Code removed <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">over 80% of its system prompt</a>, including many fixed rules, with no measurable loss on coding evaluations. The change moved judgment from the prompt to Claude.</p>
+<p class="zh">针对 Claude Opus 5 和 Claude Fable 5 这样的模型，Claude Code 删掉了<a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">超过 80% 的系统提示词</a>，其中包括许多固定规则，而在编码评测上没有可测量的损失。这次改动把判断权从提示词交给了 Claude。</p>
+
+<p class="en">For example, the old Claude Code system prompt told Claude to avoid comments by default. That rule was decided in advance, so it could be wrong for a codebase with detailed docstrings. The prompt that replaced it told Claude to match the surrounding code’s “comment density, naming, and idiom,” so Claude decided based on the codebase context.</p>
+<p class="zh">例如，旧的 Claude Code 系统提示词告诉 Claude 默认不写注释。这条规则是事先定死的，所以对一个 docstring 写得很详细的代码库来说可能是错的。替换它的提示词让 Claude 匹配周边代码的“注释密度、命名和惯用写法”，于是 Claude 根据代码库的上下文自己做决定。</p>
+
+<p class="en">Our formalizations of <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">Fermat’s Last Theorem</a> (FLT) show a similar shift. In our <a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem">first formalization</a>, agents lost track of the project in several early attempts. We added structure by switching to Prove2Me, a platform that organized how agents split and tracked the work. An internal research model roughly comparable to Claude Fable 5.1 then completed the proof. In a <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">later run</a>, we replaced Prove2Me with general tools, like git and a SQL database. An early version of Fable 5.2 chose how to coordinate the team (Figure 5). Starting with parts of the earlier proof, the team finished faster and used one-third of the output tokens.</p>
+<p class="zh">我们对<a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">费马大定理</a>（Fermat’s Last Theorem，FLT）的形式化也体现了类似的转变。在<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem">第一次形式化</a>中，agent 在早期几次尝试里都弄丢了项目的脉络。我们加了结构：换用 Prove2Me——一个负责组织 agent 如何拆分和跟踪工作的平台。之后，一个大致相当于 Claude Fable 5.1 的内部研究模型完成了证明。在<a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">后来的一次运行</a>中，我们把 Prove2Me 换成了 git 和 SQL 数据库这类通用工具，由早期版本的 Fable 5.2 自己决定如何协调团队（图 5）。从先前证明的部分成果出发，这个团队完成得更快，输出 token 只用了三分之一。</p>
+
+<figure>
+<video src="https://claude.dev/media/996a30494cb2f3ede1c24e67fe2c93f6e9129a71e844fe732131edd6a2acaf38.mp4" poster="https://claude.dev/media/af1d3ca9824305d7bb0b845d3ff4e7f001c8032361b65aaebb5c58dc5de70902.png" controls muted loop playsinline></video>
+<figcaption>FIG 5 · For the formalization of FLT, we gave Claude a database but did not tell Claude how to use it. The lead agent set up tables that the 1,000-agent team wrote to (red) and read from (green).<span class="zh">图 5 · 在 FLT 形式化中，我们给了 Claude 一个数据库，但没告诉它怎么用。主 agent 建了 announce、assign、notes、subtasks、landed 等表，由 1,000 个 agent 组成的团队往里写（红）、从中读（绿）。30 小时的运行到最后共 36,612 次写入、311,734 次读取；最繁忙的是 notes 表，20,625 次写、177,177 次读。</span></figcaption>
+</figure>
+
+<h3 id="narrow-tools">Narrow tools <span class="zh">窄工具</span></h3>
+
+<p class="en">Tools shape how Claude solves a problem by determining which actions it can take. Narrow tools can help less capable models by making a specific action easy to find and use. For example, a messaging tool gives agents a clear way to communicate.</p>
+<p class="zh">工具决定了 Claude 能采取哪些动作，从而塑造它解决问题的方式。窄工具能让某个特定动作容易发现、容易使用，这对能力较弱的模型有帮助。例如，一个消息工具给了 agent 一种清晰的沟通方式。</p>
+
+<p class="en">But as Claude gets more capable, <a href="/blog/seeing-like-an-agent/">a narrow tool can become a ceiling</a> because its author decides in advance what it can do. More capable models can make better use of general tools, which often pair a simple interface Claude understands well with a wide range of uses.</p>
+<p class="zh">但随着 Claude 越来越强，<a href="https://claude.dev/blog/seeing-like-an-agent/">窄工具可能变成天花板</a>，因为它能做什么是作者事先定好的。能力更强的模型能更好地利用通用工具——通用工具往往把 Claude 很熟悉的简单接口和广泛的用途结合在一起。</p>
+
+<p class="en">In our <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">FLT</a> work, we gave agents a shared SQL database instead of a messaging tool. Claude created database tables for announcements, assignments, notes, subtasks, and finished work (Figure 5).</p>
+<p class="zh">在 <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">FLT</a> 项目中，我们给 agent 的是一个共享 SQL 数据库，而不是消息工具。Claude 自己建了数据库表，分别存放公告、任务分配、笔记、子任务和已完成的工作（图 5）。</p>
+
+<h3 id="mis-calibrated-sub-agents">Mis-calibrated sub-agents <span class="zh">校准失当的 subagent</span></h3>
+
+<p class="en">Harnesses can also shape how Claude solves problems by dividing the work. With earlier models, harnesses sometimes added structure that split context across pre-defined sub-agent roles and enforced sub-agent delegation decisions.</p>
+<p class="zh">harness 也可以通过切分工作来塑造 Claude 解决问题的方式。对早期模型，harness 有时会加这样的结构：把上下文分给预先定义好的 subagent 角色，并强制规定何时委派给 subagent。</p>
+
+<p class="en">Claude has gotten better at context management and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration">delegates to sub-agents without being told</a>. Across several enterprise deployments, we <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">found</a> that a single agent using skills to manage its context often outperformed a pre-defined team of specialist sub-agents.</p>
+<p class="zh">Claude 在上下文管理上变强了，并且会<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration">在没人吩咐的情况下自己委派给 subagent</a>。在多个企业部署中，我们<a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">发现</a>，一个用 skill 管理自身上下文的单 agent，往往胜过一支预先定义好的专家 subagent 团队。</p>
+
+<p class="en">On our support-desk benchmark, requiring Claude to send fact-finding to a specialist, rather than just making one available, raised cost per ticket by ~55%. The specialist ran its own lookups, and Claude often looked up the same order anyway (Figure 6).</p>
+<p class="zh">在我们的客服工单 benchmark 上，强制 Claude 把查证工作交给一个专家 agent（而不只是提供一个可用的专家），让每张工单成本上升了约 55%。专家自己跑了一遍查询，而 Claude 往往还是会再查同一个订单（图 6）。</p>
+
+<figure>
+<img src="https://claude.dev/media/1b63d7d7ed649d4c7c889027c7753d56e502d66fd4c7e447df8554612f9aa46c.png" referrerpolicy="no-referrer" alt="强制委派让每张工单成本从 1.63¢ 升到 2.52¢，上升 55%">
+<figcaption>FIG 6 · On our support-desk benchmark, a mandate to delegate fact-finding to a specialist raised average cost per ticket ~55% over the same harness with the specialist offered but not required.<span class="zh">图 6 · 在客服工单 benchmark 上，强制把查证委派给专家，相比同一个 harness 中“提供专家但不强制”的做法，平均每张工单成本上升约 55%（1.63¢ → 2.52¢）。</span></figcaption>
+</figure>
+
+<h2 id="hiding-or-distorting-resource-signals">Hiding or distorting resource signals <span class="zh">隐藏或扭曲资源信号</span></h2>
+
+<p class="en">To decide how to solve a problem, Claude often benefits from knowing how much time it has, how much it can spend, and how hard to work. Harnesses can hide or distort these signals (Figure 7).</p>
+<p class="zh">在决定如何解决问题时，如果 Claude 知道自己有多少时间、能花多少、该多卖力，往往会做得更好。harness 可能隐藏或扭曲这些信号（图 7）。</p>
+
+<figure>
+<video src="https://claude.dev/media/9dba267cb8c0784bcc275a54cac28d852db79741caf18053a2f1eaf6b43e43b1.mp4" poster="https://claude.dev/media/e6b4d72f3bb3bdcc1262442f44a47ff982936b86c799a14eded00bfb6804fd7e.png" controls muted loop playsinline></video>
+<figcaption>FIG 7 · Claude can’t plan around a limit it can’t see, and a limit that’s too small stops the work early<span class="zh">图 7 · Claude 没法围绕一个看不见的限额做规划，而太小的限额会让工作提前停下。（示意图：从 Claude 到完成的三条路径——隐藏的限额把工作截断；可见但太小的限额让 Claude 提前收尾；可见且与工作量匹配的限额让它顺利完成。）</span></figcaption>
+</figure>
+
+<h3 id="undersized-token-budgets">Undersized token budgets <span class="zh">过小的 token 预算</span></h3>
+
+<p class="en">Harnesses can add structure that limits Claude’s work output, such as a fixed token budget. Token use varies by model and a budget sized for one model may be too small for another.</p>
+<p class="zh">harness 可能加一种限制 Claude 工作产出的结构，比如固定的 token 预算。token 用量因模型而异，为一个模型定的预算，对另一个模型可能太小。</p>
+
+<p class="en">For example, thinking, which can increase output <a href="https://platform.claude.com/docs/en/models/opus-5-5/migration-guide">tokens per request</a>, was off by default with Claude Opus 4.8 and earlier Opus models. With Opus 5.5, it’s always on.</p>
+<p class="zh">例如，thinking 会增加<a href="https://platform.claude.com/docs/en/models/opus-5-5/migration-guide">每次请求的输出 token</a>，它在 Claude Opus 4.8 及更早的 Opus 模型上默认关闭；而在 Opus 5.5 上则始终开启。</p>
+
+<p class="en">When a budget is too small for the task, Claude may stop before the work is done. On our support-desk benchmark, we gave Claude a 6,000-token budget for a shift of 12 tickets and showed it a countdown.</p>
+<p class="zh">当预算对任务来说太小时，Claude 可能在工作完成之前就停下。在我们的客服工单 benchmark 上，我们给 Claude 一个班次 12 张工单、共 6,000 token 的预算，并给它显示倒计时。</p>
+
+<p class="en">Nothing enforced the limit, but as the countdown ran low, Claude stopped and wrote hand-off notes that nothing picked up. It resolved only 41% of the last five tickets in each shift, compared with 100% for a 40,000-token budget (Figure 8).</p>
+<p class="zh">这个限额并没有被强制执行，但当倒计时快见底时，Claude 停了下来，写了一份交接笔记——而根本没有谁来接手。每个班次最后五张工单它只解决了 41%，相比之下，40,000 token 预算时是 100%（图 8）。</p>
+
+<figure>
+<img src="https://claude.dev/media/86ac4a3cbcd02a37894a06307736601a5238ccab6f9a39c66dbcd6bc27839c13.png" referrerpolicy="no-referrer" alt="6,000 token 预算让后段工单解决率从 100% 降到 41%">
+<figcaption>FIG 8 · On our toy support-desk benchmark, a 6,000-token budget for a shift of 12 tickets left 37 of 90 late-shift tickets resolved (41%), against 90 of 90 with the same countdown from 40,000 tokens. Late shift means the last five tickets, over 18 shifts.<span class="zh">图 8 · 在玩具级客服工单 benchmark 上，一个班次 12 张工单配 6,000 token 预算时，90 张班次后段工单只解决了 37 张（41%）；同样的倒计时、从 40,000 token 开始时则是 90 张全部解决。“班次后段”指最后五张工单，共 18 个班次。</span></figcaption>
+</figure>
+
+<h3 id="no-sense-of-time">No sense of time <span class="zh">没有时间感</span></h3>
+
+<p class="en">Harnesses can add structure that limits how long Claude can work, such as a timeout. Without a clock that shows elapsed time against that limit, Claude can misjudge how long it has worked. It may start work it can’t finish before the timeout, or stop when it still has time to check its work.</p>
+<p class="zh">harness 可能加一种限制 Claude 工作时长的结构，比如超时。如果没有一个对照该限额显示已用时间的时钟，Claude 可能误判自己已经干了多久。它可能开始一项在超时前做不完的工作，或者在还有时间检查工作时就停下。</p>
+
+<p class="en">Opus 5.5 is <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multi-agent-harnesses">highly responsive to elapsed time</a> when a harness shows it. This is useful for managing sub-agents, where Claude has to make decisions about how to use its allotted time. With a time budget, Claude can pace its work and keep more sub-agents working in parallel to finish sooner.</p>
+<p class="zh">当 harness 显示已用时间时，Opus 5.5 <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multi-agent-harnesses">对它非常敏感</a>。这在管理 subagent 时很有用，因为 Claude 得决定如何使用分配给它的时间。有了时间预算，Claude 能把握工作节奏，让更多 subagent 并行工作，从而更早完成。</p>
+
+<h3 id="boosters">Boosters <span class="zh">强调词（booster）</span></h3>
+
+<p class="en">Earlier models were less responsive to instructions. Harnesses added structure to elicit effort from Claude, including instruction boosters like IMPORTANT, MUST, or CRITICAL.</p>
+<p class="zh">早期模型对指令不太敏感。harness 加了结构来逼 Claude 多出力，包括 IMPORTANT、MUST、CRITICAL 这类指令强调词。</p>
+
+<p class="en">Claude has since become <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-usage">more responsive</a> to the system prompt, and you can use the <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort parameter</a> to control how much work it does. Boosters are now a secondary, uncalibrated effort signal. In our support-desk benchmark, “be extra careful on every ticket” added a check of the customer’s refund history on refund tickets, raising cost about 11% (Figure 9).</p>
+<p class="zh">此后 Claude 对系统提示词<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-usage">更敏感了</a>，你还可以用 <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort 参数</a>控制它做多少工作。强调词如今成了一种次要的、没经过校准的 effort 信号。在我们的客服工单 benchmark 上，“每张工单都要格外小心”这句话让 Claude 在退款工单上额外查了一遍客户的退款历史，成本上升约 11%（图 9）。</p>
+
+<figure>
+<img src="https://claude.dev/media/51df205dfbd50998dd82112ce4bb80eca5065849fb908c0acce8e404f4d9db61.png" referrerpolicy="no-referrer" alt="强调词让每张工单成本从 1.59¢ 升到 1.77¢，上升 11%">
+<figcaption>FIG 9 · On our support-desk benchmark, a booster telling the agent to be extra careful on every ticket raised cost 11% per ticket on average.<span class="zh">图 9 · 在客服工单 benchmark 上，一句让 agent 每张工单都格外小心的强调词，平均让每张工单成本上升 11%（1.59¢ → 1.77¢）。</span></figcaption>
+</figure>
+
+<h2 id="adding-and-removing-structure">Adding and removing structure <span class="zh">加结构与减结构</span></h2>
+
+<h3 id="overall-guidance">Overall guidance <span class="zh">总体指导</span></h3>
+
+<p class="en">Here is our current guidance for how to resolve and avoid these anti-patterns.</p>
+<p class="zh">以下是我们目前关于如何解决和避免这些反模式的指导。</p>
+
+<h4>Verification <span class="zh">验证</span></h4>
+<ul class="en">
+  <li><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">Run checks</a> on finished work against clear completion criteria.</li>
+  <li>Send specific verification failures back to Claude, and limit retries.</li>
+  <li>Avoid redundant verification instructions or intermediate quality review steps.</li>
+</ul>
+<ul class="zh">
+  <li>对完成的工作，按清晰的完成标准<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">跑检查</a>。</li>
+  <li>把具体的验证失败反馈给 Claude，并限制重试次数。</li>
+  <li>避免冗余的验证指令或中间质量审查步骤。</li>
+</ul>
+
+<h4>Effort <span class="zh">投入程度</span></h4>
+<ul class="en">
+  <li>Control how hard Claude works with <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort</a>.</li>
+  <li>Avoid boosters (IMPORTANT, MUST, CRITICAL) and scripted reasoning.</li>
+  <li>If work looks shallow, try higher effort before adding instructions.</li>
+</ul>
+<ul class="zh">
+  <li>用 <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort</a> 控制 Claude 有多卖力。</li>
+  <li>避免强调词（IMPORTANT、MUST、CRITICAL）和照本宣科的推理脚本。</li>
+  <li>如果工作看起来浮于表面，先试试调高 effort，再考虑加指令。</li>
+</ul>
+
+<h4>Process guidance <span class="zh">流程指导</span></h4>
+<ul class="en">
+  <li>Give Claude the goal, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance">the reasons behind it</a>, and completion criteria.</li>
+  <li>Avoid prescribing steps unless their order or completeness matters.</li>
+  <li>Remove outdated rules.</li>
+  <li>For the rules you keep, say when they apply and why.</li>
+</ul>
+<ul class="zh">
+  <li>给 Claude 目标、<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance">背后的原因</a>和完成标准。</li>
+  <li>除非步骤的顺序或完整性很重要，否则别规定步骤。</li>
+  <li>删掉过时的规则。</li>
+  <li>对保留下来的规则，说明它们何时适用、为什么。</li>
+</ul>
+
+<h4>Tool design <span class="zh">工具设计</span></h4>
+<ul class="en">
+  <li>Give Claude general tools with simple interfaces (e.g., shell or SQL).</li>
+  <li>Avoid overlapping, single-purpose tools.</li>
+  <li>Keep narrow tools that enforce a boundary or that testing shows are useful.</li>
+</ul>
+<ul class="zh">
+  <li>给 Claude 接口简单的通用工具（如 shell 或 SQL）。</li>
+  <li>避免功能重叠的单一用途工具。</li>
+  <li>保留那些用来强制某种边界、或经测试证明有用的窄工具。</li>
+</ul>
+
+<h4>Multi-agent <span class="zh">多 agent</span></h4>
+<ul class="en">
+  <li>Tell Claude <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning">when sub-agent delegation is worthwhile</a>.</li>
+  <li>Avoid mandatory delegation.</li>
+  <li>Let Claude <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">divide work by the context each part needs</a>.</li>
+  <li>Avoid fixed sub-agent roles (e.g., roles that mirror your org chart).</li>
+</ul>
+<ul class="zh">
+  <li>告诉 Claude <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning">什么时候值得委派给 subagent</a>。</li>
+  <li>避免强制委派。</li>
+  <li>让 Claude <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">按每部分所需的上下文来切分工作</a>。</li>
+  <li>避免固定的 subagent 角色（例如照搬你们组织架构图的角色）。</li>
+</ul>
+
+<h4>Resource signals and persistence <span class="zh">资源信号与坚持度</span></h4>
+<ul class="en">
+  <li>Show Claude the real time and token limits it should plan around.</li>
+  <li>Say whether to finish quickly or use the resources available.</li>
+  <li>If Claude <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">stops early</a>, name the kinds of stops to avoid, but keep required approvals.</li>
+  <li>Avoid resource limits that are too small for the task, but keep hard limits as backstops.</li>
+</ul>
+<ul class="zh">
+  <li>把 Claude 应该据以规划的真实时间和 token 限额展示给它。</li>
+  <li>说清楚是要尽快完成，还是把可用资源用足。</li>
+  <li>如果 Claude <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">提前停下</a>，点名说出要避免哪几类停止，但保留必需的审批环节。</li>
+  <li>避免对任务来说过小的资源限额，但保留硬性限额作为兜底。</li>
+</ul>
+
+<h3 id="applying-this-guidance">Applying this guidance <span class="zh">落地这些指导</span></h3>
+
+<p class="en">We also capture this guidance in a <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api">skill</a> that can be run in Claude Code. To audit your Claude Code instructions, such as <code>CLAUDE.md</code> and skills, update in your terminal, run this in a session:</p>
+<p class="zh">我们还把这些指导写进了一个可在 Claude Code 里运行的 <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api">skill</a>。要审计你的 Claude Code 指令（比如 <code>CLAUDE.md</code> 和各个 skill），先在终端里更新，然后在会话中运行：</p>
+
+<pre><code>$ claude update
+$ claude
+&gt; /doctor prompt-audit</code></pre>
+
+<p class="en">For custom harnesses built on <a href="https://platform.claude.com/">Claude Platform</a>, run the following commands in your agent’s working directory to check prompts, tool descriptions, or skills:</p>
+<p class="zh">对于基于 <a href="https://platform.claude.com/">Claude Platform</a> 搭建的自定义 harness，在你的 agent 工作目录里运行下面的命令，检查提示词、工具描述或 skill：</p>
+
+<pre><code>$ claude update
+$ claude
+&gt; /claude-api prompt-audit</code></pre>
+
+<p class="en">You can also check the harness code itself for anti-patterns:</p>
+<p class="zh">你也可以检查 harness 代码本身有没有反模式：</p>
+
+<pre><code>&gt; /claude-api harness-audit</code></pre>
+
+<p class="en">We planted eight anti-patterns in our support-desk benchmark one at a time and ran the matching audit on each. On average, the audit commands reduced cost per ticket by about 23% (Figure 10). We planted these patterns ourselves, so treat this as illustrative.</p>
+<p class="zh">我们在客服工单 benchmark 里逐个植入了八种反模式，每种都跑了对应的审计。平均而言，审计命令让每张工单成本降低了约 23%（图 10）。这些模式是我们自己植入的，所以请把这个结果当作示意。</p>
+
+<figure>
+<img src="https://claude.dev/media/ead32ed2119e1177324bddc8d671a485b83983c76fd2e916a39c7930a767d292.png" referrerpolicy="no-referrer" alt="审计后每张工单成本从 2.23¢ 降到 1.72¢，准确率从 99.1% 升到 99.9%">
+<figcaption>FIG 10 · On our support-desk benchmark, the audits cut cost per ticket by about 23% and accuracy rose around 0.8 points. Each bar averages five prompt and three harness patterns, each injected and measured separately.<span class="zh">图 10 · 在客服工单 benchmark 上，审计让每张工单成本降低约 23%（2.23¢ → 1.72¢），准确率提升约 0.8 个百分点（99.1% → 99.9%）。每根柱子是五种提示词反模式和三种 harness 反模式的平均值，每种都单独注入、单独测量。</span></figcaption>
+</figure>
+
+<p class="en">We’ve found these guidelines to be generally useful, but they may not apply to every harness. To measure the effect on your own harness, run evals before and after applying the audits’ suggested changes, and compare score and cost. To find problems with your harness outside the scope of the guidance here, let Claude tell you.</p>
+<p class="zh">我们发现这些准则总体上是有用的，但未必适用于每一个 harness。要衡量它们对你自己 harness 的效果，就在采纳审计建议的改动前后各跑一遍 eval，比较得分和成本。至于本文指导范围之外的 harness 问题，让 Claude 告诉你。</p>
+
+<p class="en">In unattended runs, give Claude a tool to report problems with its task or environment, such as a missing file, a credential that doesn’t work, or a tool that fails without an error. These reports can reveal harness problems you might otherwise miss. <code>/claude-api harness-audit</code> suggests adding this tool to unattended harnesses that don’t have one. If your project keeps the reports, the audit uses them as evidence.</p>
+<p class="zh">在无人值守的运行中，给 Claude 一个工具，让它能报告任务或环境里的问题，比如文件缺失、凭据失效，或者某个工具失败了却不报错。这些报告能揭示你可能会漏掉的 harness 问题。<code>/claude-api harness-audit</code> 会建议给还没有这个工具的无人值守 harness 加上它。如果你的项目保存了这些报告，审计会把它们当作证据。</p>
+
+<p class="en">Over time, this guidance and the “goldilocks” zone of harness structure change as Claude gets more capable. These commands are updated to capture our best, current guidance, so you can continue to use these commands to calibrate your prompts and harnesses to Claude’s capabilities.</p>
+<p class="zh">随着 Claude 越来越强，这些指导以及 harness 结构的“恰到好处”区间也会随时间变化。这些命令会持续更新，体现我们当下最好的指导，所以你可以一直用它们来让你的提示词和 harness 与 Claude 的能力保持校准。</p>
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
