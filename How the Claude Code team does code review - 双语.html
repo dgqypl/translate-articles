@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>How the Claude Code team does code review · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+  /* ---- figures / diagrams (inline SVG extracted from source page) ---- */
+  .art-diagram { --bg:#faf9f5; --ink:#141413; --ink-2:#4c4b45; --line:#14141338; --line-soft:#1414131c;
+    --accent:#d97757; --fig-focal:var(--accent); --viz-muted:#65645e; --viz-b9:#8e8c87; --viz-m1:#3d3d3a;
+    margin: 28px 0 6px; border: 1px solid #e8e6df; border-radius: 6px; background: #fff; }
+  .art-diagram .fig-head { padding: 14px 16px 0; }
+  .art-diagram .fig-title { font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .art-diagram .fig-sub { font-size: 13px; color: #666; margin-top: 4px; }
+  .art-diagram .fig-title .zh, .art-diagram .fig-sub .zh, .art-diagram .cap .zh { display: block; color: #555; font-weight: 500; }
+  .art-diagram .fig-draw { padding: 12px 16px; }
+  .art-diagram svg { width: 100%; height: auto; display: block; }
+  .art-diagram .art-diagram-narrow { display: none; }
+  @media (max-width: 640px) {
+    .art-diagram .art-diagram-wide { display: none; }
+    .art-diagram .art-diagram-narrow { display: block; max-width: 420px; margin: 0 auto; }
+  }
+  .art-diagram .cap { display: flex; gap: 12px; border-top: 1px solid #e8e6df; padding: 10px 16px; font-size: 13px; color: #666; line-height: 1.55; }
+  .art-diagram .cap b { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; font-weight: 500; color: #4c4b45; }
+  .fig-desc { font-size: 13px; color: #555; background: #f4f3ee; border-left: 3px solid #d97757; padding: 8px 12px; margin: 0 0 24px; border-radius: 0 3px 3px 0; }
+  .fig-desc b { color: #333; }
+  table.bi { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; background: #fff; }
+  table.bi th, table.bi td { border: 1px solid #e2e0d8; padding: 8px 12px; text-align: left; }
+  table.bi th { background: #f4f3ee; }
+  table.bi .tzh { display: block; font-size: 13px; color: #555; font-weight: 400; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    How the Claude Code team does code review
+    <span class="zh">Claude Code 团队如何做 code review</span>
+  </h1>
+  <div class="meta">作者：Addy Osmani, Morgan Westlee Lunt, Qing Wang（Anthropic，claude.dev Blog，2026-10-15） · 原文：<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">https://claude.dev/blog/solving-code-review-at-anthropic/</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="en"><em>How do you review code at the volume agents produce it? On the Claude Code team, once we had high coverage and deep reviews, we started optimizing for the minimum amount of human review time that doesn't raise reverts or incidents.</em></p>
+<p class="zh"><em>agent 产出代码的量这么大，code review 该怎么做？在 Claude Code 团队，等 review 覆盖率够高、审得够深之后，我们开始优化一个目标：在不让回滚和事故增加的前提下，把人花在 review 上的时间压到最少。</em></p>
+
+<p class="en">We've said before that Claude writes about 90 percent of <a href="https://claude.com/product/claude-code">Claude Code</a>'s own code. So how do we review code at the volume we produce it? Does anyone read code anymore? And if something breaks, who catches it?</p>
+<p class="zh">我们之前说过，<a href="https://claude.com/product/claude-code">Claude Code</a> 自身约 90% 的代码是 Claude 写的。那么，以我们产出代码的量，review 要怎么做？还有人读代码吗？要是出了问题，谁来兜住？</p>
+
+<p class="en">This post covers the code review flow on the Claude Code team and how it has evolved. From June to September, merged pull requests to Claude Code's codebase more than doubled while the share that had to be reverted fell by more than 40 percent.</p>
+<p class="zh">这篇文章介绍 Claude Code 团队的 code review 流程，以及它是怎么一步步演变的。从 6 月到 9 月，合入 Claude Code 代码库的 pull request 数量翻了一倍多，而需要回滚的比例下降了 40% 以上。</p>
+
+<p class="en">We didn't remove review. But we did move most of the reading to machines, optimized for human time and attention, and invested heavily in making it fast and easy to undo mistakes.</p>
+<p class="zh">我们并没有取消 review。但我们确实把大部分「读代码」的工作交给了机器，围绕人的时间和注意力做优化，并投入大量精力，让撤销错误变得又快又容易。</p>
+
+<h2>Rethinking the purpose of code review <span class="zh">重新思考 code review 的目的</span></h2>
+
+<p class="en">When agents write code, the number of changes goes up, fast. In Anthropic's monorepo, changes landing per day went from about <a href="https://www.anthropic.com/engineering/redesigning-source-control">2,500 in May to more than 30,000 in September</a> this year.</p>
+<p class="zh">agent 写代码后，改动数量会迅速飙升。在 Anthropic 的 monorepo 里，每天落地的改动从今年 <a href="https://www.anthropic.com/engineering/redesigning-source-control">5 月的约 2,500 个涨到了 9 月的 30,000 多个</a>。</p>
+
+<p class="en">Claude Code lives in its own repository, separate from the monorepo, but it's seeing a lot of pressure too. When you are shipping this fast, manual, line-by-line code review is incredibly difficult if not impossible.</p>
+<p class="zh">Claude Code 有自己独立的仓库，不在 monorepo 里，但它同样承受着很大压力。交付速度这么快时，手动逐行 code review 就算不是不可能，也极其困难。</p>
+
+<p class="en">Code review does two jobs:</p>
+<p class="zh">Code review 承担两项工作：</p>
+<ul class="en">
+<li>Find and fix issues before they ship</li>
+<li>Build shared context and codebase understanding across the team</li>
+</ul>
+<ul class="zh">
+<li>在交付前发现并修复问题</li>
+<li>在团队里建立共享的上下文和对代码库的理解</li>
+</ul>
+
+<p class="en">This article mainly focuses on finding and fixing issues, but we will come back to the second job near the end.</p>
+<p class="zh">本文主要讲发现和修复问题，第二项工作我们在文末再谈。</p>
+
+<p class="en">We think "did a human read the code?" is an imprecise proxy for "what could go wrong with this change, and which check—automated or human—is the right one to catch it?"</p>
+<p class="zh">我们认为，「有没有人读过这段代码？」只是一个不够精确的替代指标，真正该问的是：「这个改动可能出什么问题？由哪种检查——自动的还是人工的——来抓它最合适？」</p>
+
+<p class="en">Asking that question also changed <em>when</em> review happens. Before, review was a gate at the end of the road: write the code, open a PR, wait for your colleague.</p>
+<p class="zh">这么一问，也改变了 review 发生的<em>时机</em>。以前，review 是路尽头的一道关卡：写代码、开 PR、等同事来看。</p>
+
+<p class="en">Now, review runs continuously, more like spellcheck while you write. Most changes have been reviewed and fixed by Claude at least once before a human is asked to look. This catches most routine mistakes, and saves team attention for higher-level questions and scrutiny.</p>
+<p class="zh">现在，review 是持续进行的，更像边写边跑的拼写检查。大多数改动在请人来看之前，已经被 Claude 至少 review 并修复过一轮。这能抓住大部分常规错误，把团队的注意力留给更高层次的问题和审视。</p>
+
+<h2>The scarce resource: human time and attention <span class="zh">稀缺资源：人的时间和注意力</span></h2>
+
+<p class="en">We want to preserve human time and attention for issues only humans can solve and make sure automated checks catch the rest. At our current rate of change, there is still an incredible amount of work for humans to do, and our team encounters new and novel challenges almost daily.</p>
+<p class="zh">我们希望把人的时间和注意力留给只有人能解决的问题，其余的确保由自动检查抓住。以我们现在的改动速度，人要做的工作依然多得惊人，团队几乎每天都会碰到新的、前所未见的挑战。</p>
+
+<p class="en">Human time covers both sides of review's cost: the time people spend reviewing, and the time they spend fixing what bad code breaks. Cutting the first doesn't help if the time just shows up in the second.</p>
+<p class="zh">人的时间涵盖 review 成本的两面：花在 review 上的时间，以及花在修复烂代码搞坏的东西上的时间。如果省下的前者只是转移到了后者，那就毫无意义。</p>
+
+<p class="en">So the goal is that most pull requests in the Claude Code repos (the CLI, the desktop and web apps, and the mobile apps) merge with at most one human in the loop, who can be the author, with no increase in reverts or incidents. To measure human time, we track human approvals per PR (median and 95th percentile), human comments, and how long a PR waits on a person. Revert and incident rates are the guardrail: if they rise, we haven't saved human time, we've only moved it.</p>
+<p class="zh">所以目标是：Claude Code 各仓库（CLI、桌面和 web app、移动 app）里的大多数 pull request，在合并时最多只有一个人在回路中（这个人可以就是作者），同时回滚和事故不增加。为了衡量人的时间，我们追踪每个 PR 的人工批准数（中位数和 95 分位）、人工评论数，以及 PR 等人处理的时长。回滚率和事故率是护栏：如果它们上升了，说明我们并没有省下人的时间，只是把它挪了个地方。</p>
+
+<h2>The life of a change <span class="zh">一个改动的一生</span></h2>
+
+<p class="en">A typical change, from an engineer's laptop (or a Claude session in Slack), goes through multiple layers of code review.</p>
+<p class="zh">一个典型的改动，从工程师的笔记本（或 Slack 里的一个 Claude 会话）出发，要经过多层 code review。</p>
+
+<figure class="art-fig art-diagram"><div class="fig-head"><div class="fig-head-row"><div class="fig-title">The life of a change<span class="zh">一个改动的一生</span></div></div><div class="fig-sub">A typical Claude Code change, from the author&#x27;s machine to users<span class="zh">一个典型的 Claude Code 改动，从作者的机器一路到用户手中</span></div></div><div class="fig-draw" role="img" aria-label="A pull request&#x27;s checks, top to bottom. Before the pull request, the work is verified. On every pull request: required CI, Claude code review and security review, all automated, then a risk-based approval where a person decides. Then the merge queue, and after the merge a feature flag used internally first, a gradual release, and a last step to watch, fix forward or roll back."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="code-review-life-of-a-change" width="651" height="522" viewBox="2 0 651 522" xmlns="http://www.w3.org/2000/svg"><style>#code-review-life-of-a-change text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-life-of-a-change .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<path d="M11 33.5 L11 460.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line)"/>
+<circle cx="11" cy="33.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="33.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 33.5 L10.2 35.8 L14.2 31.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="114.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="114.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 114.5 L10.2 116.8 L14.2 112.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="161.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="161.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 161.5 L10.2 163.8 L14.2 159.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="208.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="208.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 208.5 L10.2 210.8 L14.2 206.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="255.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<polygon points="11,248.5 18,255.5 11,262.5 4,255.5" style="fill:var(--fig-focal)"/>
+<circle cx="11" cy="336.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="336.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 336.5 L10.2 338.8 L14.2 334.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="400.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="400.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 400.5 L10.2 402.8 L14.2 398.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="430.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="430.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 430.5 L10.2 432.8 L14.2 428.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="460.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<path d="M16.6 462.5 A6 6 0 1 1 14.4 455.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<path d="M11.6 453.9 L14.6 455.5 L13.6 458.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="32" y="14" font-size="11" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">BEFORE THE PULL REQUEST</text>
+<text x="32" y="38" font-size="14" font-weight="500" style="fill:var(--ink)">The work is verified</text>
+<text x="277" y="38" font-size="13" style="fill:var(--ink-2)">Claude runs the tests, build and linter; a second agent</text>
+<text x="277" y="55" font-size="13" style="fill:var(--ink-2)">reviews the diff in a fresh context</text>
+<text x="32" y="95" font-size="11" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">ON EVERY PULL REQUEST</text>
+<text x="32" y="119" font-size="14" font-weight="500" style="fill:var(--ink)">Required CI</text>
+<text x="277" y="119" font-size="13" style="fill:var(--ink-2)">Lint, types, tests across platforms, build and packaging. Red</text>
+<text x="277" y="136" font-size="13" style="fill:var(--ink-2)">blocks the merge</text>
+<text x="32" y="166" font-size="14" font-weight="500" style="fill:var(--ink)">Claude code review</text>
+<text x="277" y="166" font-size="13" style="fill:var(--ink-2)">Agents hunt for bugs in parallel, verifiers vote on each</text>
+<text x="277" y="183" font-size="13" style="fill:var(--ink-2)">finding, survivors ranked by severity</text>
+<text x="32" y="213" font-size="14" font-weight="500" style="fill:var(--ink)">Security review</text>
+<text x="277" y="213" font-size="13" style="fill:var(--ink-2)">A separate pass. Open findings from either review block the</text>
+<text x="277" y="230" font-size="13" style="fill:var(--ink-2)">merge</text>
+<text x="32" y="260" font-size="14" font-weight="500" style="fill:var(--ink)">Risk-based approval</text>
+<text x="277" y="260" font-size="13" style="fill:var(--ink-2)">A classifier sets the tier: no person, one, or two. Some paths</text>
+<text x="277" y="277" font-size="13" style="fill:var(--ink-2)">always need a person</text>
+<text x="32" y="317" font-size="11" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">MERGING</text>
+<text x="32" y="341" font-size="14" font-weight="500" style="fill:var(--ink)">Merge queue</text>
+<text x="277" y="341" font-size="13" style="fill:var(--ink-2)">Checks run again on the latest main with the change applied</text>
+<text x="32" y="381" font-size="11" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">AFTER THE MERGE</text>
+<text x="32" y="405" font-size="14" font-weight="500" style="fill:var(--ink)">Behind a flag, used internally first</text>
+<text x="277" y="405" font-size="13" style="fill:var(--ink-2)">Anthropic employees run it before it reaches everyone</text>
+<text x="32" y="435" font-size="14" font-weight="500" style="fill:var(--ink)">Gradual release</text>
+<text x="277" y="435" font-size="13" style="fill:var(--ink-2)">The latest channel first; the stable channel trails it</text>
+<text x="32" y="465" font-size="14" font-weight="500" style="fill:var(--ink)">Watch, fix forward or roll back</text>
+<text x="277" y="465" font-size="13" style="fill:var(--ink-2)">The author and on-call watch; flags turn off quickly, broken</text>
+<text x="277" y="482" font-size="13" style="fill:var(--ink-2)">builds get reverted</text>
+<circle cx="11" cy="511.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="511.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 511.5 L10.2 513.8 L14.2 509.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="26" y="516" font-size="13" style="fill:var(--ink-2)">automated</text>
+<circle cx="122.66593017578126" cy="511.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<polygon points="122.66593017578126,504.5 129.66593017578126,511.5 122.66593017578126,518.5 115.66593017578126,511.5" style="fill:var(--fig-focal)"/>
+<text x="137.66593017578126" y="516" font-size="13" style="fill:var(--ink-2)">a person decides, scaled by risk</text>
+<circle cx="355.21875244140625" cy="511.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<path d="M360.8187524414063 513.5 A6 6 0 1 1 358.61875244140623 506.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<path d="M355.8187524414063 504.9 L358.8187524414063 506.5 L357.8187524414063 509.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="370.21875244140625" y="516" font-size="13" style="fill:var(--ink-2)">recovery</text>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="code-review-life-of-a-change-mobile" width="300" height="797" viewBox="2 0 300 797" xmlns="http://www.w3.org/2000/svg"><style>#code-review-life-of-a-change-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-life-of-a-change-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<path d="M11 34.5 L11 671.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line)"/>
+<circle cx="11" cy="34.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="34.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 34.5 L10.2 36.8 L14.2 32.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="147.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="147.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 147.5 L10.2 149.8 L14.2 145.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="210.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="210.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 210.5 L10.2 212.8 L14.2 208.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="290.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="290.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 290.5 L10.2 292.8 L14.2 288.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="353.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<polygon points="11,346.5 18,353.5 11,360.5 4,353.5" style="fill:var(--fig-focal)"/>
+<circle cx="11" cy="449.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="449.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 449.5 L10.2 451.8 L14.2 447.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="545.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="545.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 545.5 L10.2 547.8 L14.2 543.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="608.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="608.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 608.5 L10.2 610.8 L14.2 606.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<circle cx="11" cy="671.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<path d="M16.6 673.5 A6 6 0 1 1 14.4 666.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<path d="M11.6 664.9 L14.6 666.5 L13.6 669.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="32" y="14" font-size="12.75" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">BEFORE THE PULL REQUEST</text>
+<text x="32" y="39" font-size="14" font-weight="500" style="fill:var(--ink)">The work is verified</text>
+<text x="32" y="57" font-size="13" style="fill:var(--ink-2)">Claude runs the tests, build and linter; a</text>
+<text x="32" y="74" font-size="13" style="fill:var(--ink-2)">second agent reviews the diff in a fresh</text>
+<text x="32" y="91" font-size="13" style="fill:var(--ink-2)">context</text>
+<text x="32" y="127" font-size="12.75" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">ON EVERY PULL REQUEST</text>
+<text x="32" y="152" font-size="14" font-weight="500" style="fill:var(--ink)">Required CI</text>
+<text x="32" y="170" font-size="13" style="fill:var(--ink-2)">Lint, types, tests across platforms, build</text>
+<text x="32" y="187" font-size="13" style="fill:var(--ink-2)">and packaging. Red blocks the merge</text>
+<text x="32" y="215" font-size="14" font-weight="500" style="fill:var(--ink)">Claude code review</text>
+<text x="32" y="233" font-size="13" style="fill:var(--ink-2)">Agents hunt for bugs in parallel, verifiers</text>
+<text x="32" y="250" font-size="13" style="fill:var(--ink-2)">vote on each finding, survivors ranked by</text>
+<text x="32" y="267" font-size="13" style="fill:var(--ink-2)">severity</text>
+<text x="32" y="295" font-size="14" font-weight="500" style="fill:var(--ink)">Security review</text>
+<text x="32" y="313" font-size="13" style="fill:var(--ink-2)">A separate pass. Open findings from either</text>
+<text x="32" y="330" font-size="13" style="fill:var(--ink-2)">review block the merge</text>
+<text x="32" y="358" font-size="14" font-weight="500" style="fill:var(--ink)">Risk-based approval</text>
+<text x="32" y="376" font-size="13" style="fill:var(--ink-2)">A classifier sets the tier: no person, one, or</text>
+<text x="32" y="393" font-size="13" style="fill:var(--ink-2)">two. Some paths always need a person</text>
+<text x="32" y="429" font-size="12.75" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">MERGING</text>
+<text x="32" y="454" font-size="14" font-weight="500" style="fill:var(--ink)">Merge queue</text>
+<text x="32" y="472" font-size="13" style="fill:var(--ink-2)">Checks run again on the latest main with</text>
+<text x="32" y="489" font-size="13" style="fill:var(--ink-2)">the change applied</text>
+<text x="32" y="525" font-size="12.75" font-weight="500" letter-spacing="0.08em" class="mono" style="fill:var(--ink-2)">AFTER THE MERGE</text>
+<text x="32" y="550" font-size="14" font-weight="500" style="fill:var(--ink)">Behind a flag, used internally first</text>
+<text x="32" y="568" font-size="13" style="fill:var(--ink-2)">Anthropic employees run it before it</text>
+<text x="32" y="585" font-size="13" style="fill:var(--ink-2)">reaches everyone</text>
+<text x="32" y="613" font-size="14" font-weight="500" style="fill:var(--ink)">Gradual release</text>
+<text x="32" y="631" font-size="13" style="fill:var(--ink-2)">The latest channel first; the stable channel</text>
+<text x="32" y="648" font-size="13" style="fill:var(--ink-2)">trails it</text>
+<text x="32" y="676" font-size="14" font-weight="500" style="fill:var(--ink)">Watch, fix forward or roll back</text>
+<text x="32" y="694" font-size="13" style="fill:var(--ink-2)">The author and on-call watch; flags turn off</text>
+<text x="32" y="711" font-size="13" style="fill:var(--ink-2)">quickly, broken builds get reverted</text>
+<circle cx="11" cy="738.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<circle cx="11" cy="738.5" r="6.5" fill="none" stroke-width="1" style="stroke:var(--viz-muted)"/>
+<path d="M8 738.5 L10.2 740.8 L14.2 736.3" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="32" y="743" font-size="13" style="fill:var(--ink-2)">automated</text>
+<circle cx="11" cy="762.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<polygon points="11,755.5 18,762.5 11,769.5 4,762.5" style="fill:var(--fig-focal)"/>
+<text x="32" y="767" font-size="13" style="fill:var(--ink-2)">a person decides, scaled by risk</text>
+<circle cx="11" cy="786.5" r="7" stroke-width="2" style="fill:var(--bg);stroke:var(--bg)"/>
+<path d="M16.6 788.5 A6 6 0 1 1 14.4 781.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<path d="M11.6 779.9 L14.6 781.5 L13.6 784.7" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-m1)"/>
+<text x="32" y="791" font-size="13" style="fill:var(--ink-2)">recovery</text>
+</svg></div><figcaption class="cap"><b>FIG A</b><span>Most of the path is automated; a person&#x27;s attention goes where the risk is<span class="zh">大部分路径是自动化的；人的注意力投向风险所在之处</span></span></figcaption></figure>
+
+<h2>Layer by layer <span class="zh">逐层拆解</span></h2>
+
+<figure class="art-fig art-diagram"><div class="fig-head"><div class="fig-head-row"><div class="fig-title">Layers, not one gate<span class="zh">层层把关，而不是一道关卡</span></div></div><div class="fig-sub">Six layers of checks, with rollback under them<span class="zh">六层检查，底下还有回滚兜底</span></div></div><div class="fig-draw" role="img" aria-label="Six layers stacked from top to bottom: verification, required CI, AI review, security review, human approval, and merge queue plus flags. Each has holes in different places. Problems falling through a hole are caught by a later layer; one passes through a hole in every layer and lands in fast rollback at the bottom."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="code-review-layers" width="651" height="369" viewBox="0 0 651 369" xmlns="http://www.w3.org/2000/svg"><style>#code-review-layers text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-layers .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="40" y="14" font-size="13" style="fill:var(--ink-2)">problems in</text>
+<path d="M188 22 L188 343" fill="none" stroke-width="1" stroke-dasharray="3 3" style="stroke:var(--fig-focal)"/>
+<path d="M78.8 22 L78.8 54" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M297.2 22 L297.2 54" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M110 65.5 L110 104" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M271.2 115.5 L271.2 154" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M136 165.5 L136 204" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M253 215.5 L253 254" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M99.6 265.5 L99.6 304" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<polygon points="40,72 300,72 336,50 76,50" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="61" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="110" cy="61" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="65.5" font-size="13" style="fill:var(--ink)">verification</text>
+<polygon points="40,122 300,122 336,100 76,100" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="111" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="271.2" cy="111" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="115.5" font-size="13" style="fill:var(--ink)">required CI</text>
+<polygon points="40,172 300,172 336,150 76,150" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="161" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="136" cy="161" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="165.5" font-size="13" style="fill:var(--ink)">AI review</text>
+<polygon points="40,222 300,222 336,200 76,200" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="211" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="253" cy="211" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="215.5" font-size="13" style="fill:var(--ink)">security review</text>
+<polygon points="40,272 300,272 336,250 76,250" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="261" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="99.6" cy="261" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="265.5" font-size="13" style="fill:var(--ink)">human approval</text>
+<polygon points="40,322 300,322 336,300 76,300" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="188" cy="311" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="281.6" cy="311" rx="14" ry="4.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="358" y="315.5" font-size="13" style="fill:var(--ink)">merge queue + flags</text>
+<path d="M188 56.5 L188 315.5" fill="none" stroke-width="1" stroke-dasharray="3 3" style="stroke:var(--fig-focal)"/>
+<circle cx="78.8" cy="59" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="297.2" cy="59" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="110" cy="109" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="271.2" cy="159" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="136" cy="209" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="253" cy="259" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="99.6" cy="309" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<path d="M144 341 Q188 369 232 341" fill="none" stroke-width="1" style="stroke:var(--fig-focal)"/>
+<circle cx="188" cy="351" r="5.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="358" y="355.5" font-size="13" font-weight="500" style="fill:var(--fig-focal)">fast rollback</text>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="code-review-layers-mobile" width="300" height="304" viewBox="0 0 300 304" xmlns="http://www.w3.org/2000/svg"><style>#code-review-layers-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-layers-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="2" y="14" font-size="13" style="fill:var(--ink-2)">problems in</text>
+<path d="M82 22 L82 278" fill="none" stroke-width="1" stroke-dasharray="3 3" style="stroke:var(--fig-focal)"/>
+<path d="M24 22 L24 45" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M140 22 L140 45" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M40.6 55.5 L40.6 85" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M126.2 95.5 L126.2 125" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M54.4 135.5 L54.4 165" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M116.5 175.5 L116.5 205" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<path d="M35.1 215.5 L35.1 245" fill="none" stroke-width="1" stroke-dasharray="3 3" opacity=".55" style="stroke:var(--fig-focal)"/>
+<polygon points="2,60 140,60 162,44 24,44" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="52" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="40.6" cy="52" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="56.5" font-size="13" style="fill:var(--ink)">verification</text>
+<polygon points="2,100 140,100 162,84 24,84" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="92" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="126.2" cy="92" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="96.5" font-size="13" style="fill:var(--ink)">required CI</text>
+<polygon points="2,140 140,140 162,124 24,124" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="132" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="54.4" cy="132" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="136.5" font-size="13" style="fill:var(--ink)">AI review</text>
+<polygon points="2,180 140,180 162,164 24,164" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="172" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="116.5" cy="172" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="176.5" font-size="13" style="fill:var(--ink)">security review</text>
+<polygon points="2,220 140,220 162,204 24,204" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="212" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="35.1" cy="212" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="216.5" font-size="13" style="fill:var(--ink)">human approval</text>
+<polygon points="2,260 140,260 162,244 24,244" stroke-width="1" style="fill:var(--line-soft);stroke:var(--line)"/>
+<ellipse cx="82" cy="252" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<ellipse cx="131.7" cy="252" rx="10" ry="3.5" stroke-width="1" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="174" y="256.5" font-size="13" style="fill:var(--ink)">merge queue + flags</text>
+<path d="M82 48.5 L82 255.5" fill="none" stroke-width="1" stroke-dasharray="3 3" style="stroke:var(--fig-focal)"/>
+<circle cx="24" cy="50" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="140" cy="50" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="40.6" cy="90" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="126.2" cy="130" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="54.4" cy="170" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="116.5" cy="210" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="35.1" cy="250" r="4.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<path d="M48 276 Q82 304 116 276" fill="none" stroke-width="1" style="stroke:var(--fig-focal)"/>
+<circle cx="82" cy="286" r="5.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<text x="174" y="290.5" font-size="13" font-weight="500" style="fill:var(--fig-focal)">fast rollback</text>
+</svg></div><figcaption class="cap"><b>FIG B</b><span>Each layer catches some problems and misses others. Few get through all of them, and rollback handles the rest.<span class="zh">每一层都能抓住一些问题、漏掉另一些。很少有问题能穿过所有层，剩下的交给回滚处理。</span></span></figcaption></figure>
+
+<h3>1. The work is verified before anyone else looks <span class="zh">1. 在别人看之前，工作已经验证过</span></h3>
+
+<p class="en">Most review now happens before a PR exists. We give Claude something it can run—like tests, a build or a screenshot to compare against the design—and ask it to show the output instead of saying it's done. Then a subagent reviews the diff with fresh context. Both habits come from our <a href="https://code.claude.com/docs/en/best-practices">best-practices guide</a>.</p>
+<p class="zh">现在大部分 review 发生在 PR 出现之前。我们给 Claude 一些它能运行的东西——比如测试、构建，或者一张可以和设计稿对比的截图——并要求它展示输出结果，而不是只说一句「搞定了」。然后由一个 subagent 带着全新的上下文 review 这份 diff。这两个习惯都来自我们的<a href="https://code.claude.com/docs/en/best-practices">最佳实践指南</a>。</p>
+
+<p class="en">Before opening a PR, many of us also run a few <a href="https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/">internal skills</a>: one hunts for bugs, one simplifies the diff, and one checks the behavior end to end. UI changes also get checked against our design guidelines.</p>
+<p class="zh">开 PR 之前，我们很多人还会跑几个<a href="https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/">内部 skill</a>：一个找 bug，一个精简 diff，一个端到端检查行为。UI 改动还会对照我们的设计规范检查一遍。</p>
+
+<p class="en">Boris Cherny, who created Claude Code, has called giving Claude a way to verify its work <a href="https://x.com/bcherny/status/2007179861115511237">probably the most important thing</a> for getting good results. He estimates it makes the final result two to three times better, and writes, "Verification looks different for each domain. It might be as simple as running a bash command, or running a test suite, or testing the app in a browser or phone simulator."</p>
+<p class="zh">Claude Code 的创造者 Boris Cherny 说过，给 Claude 一个验证自身工作的手段，<a href="https://x.com/bcherny/status/2007179861115511237">大概是拿到好结果最重要的一件事</a>。他估计这能让最终结果好上两到三倍，并写道：「每个领域的验证方式都不一样。可能简单到跑一条 bash 命令，或者跑一套测试，或者在浏览器、手机模拟器里测试 app。」</p>
+
+<p class="en"><strong>When the automated reviewer keeps flagging the same thing, we fix it at the source:</strong> in the skill, with a lint rule, or with updates to instructional files such as:</p>
+<p class="zh"><strong>当自动 reviewer 反复标出同一个问题时，我们从源头修：</strong>改 skill、加一条 lint 规则，或者更新指令类文件，比如：</p>
+<ul class="en">
+<li><code>CLAUDE.md</code> tells Claude what the project is: the stack, the conventions, the goals and the non-goals. Every review loads it, so in a large codebase we keep it short and point to other docs from there. The reviewer also flags code that breaks a convention in it, and changes that make a line in it out of date.</li>
+<li><code>REVIEW.md</code>, written by code owners, tells the reviewer what matters in their part of the code. We check separately whether the reviewer actually follows it. The good ones are short. They say what failure looks like in that repo (for docs it's "it lies," for config it's "it misroutes"), cap the nits, list paths to skip, and ask for a file and line as evidence instead of a guess from a name. They also ask for a summary that starts with a count and says plainly when there's nothing to fix.</li>
+</ul>
+<ul class="zh">
+<li><code>CLAUDE.md</code> 告诉 Claude 这个项目是什么：技术栈、约定、目标和非目标。每次 review 都会加载它，所以在大型代码库里我们让它保持简短，从那里再指向其他文档。reviewer 也会标出违反其中约定的代码，以及让其中某一行过时的改动。</li>
+<li><code>REVIEW.md</code> 由 code owner 编写，告诉 reviewer 在他们负责的那部分代码里什么最重要。我们会单独检查 reviewer 到底有没有遵守它。好的 <code>REVIEW.md</code> 都很短。它们会说明在这个仓库里「失败」长什么样（对文档来说是「内容不实」，对配置来说是「路由错了」），给 nit 设上限，列出可跳过的路径，并要求拿出文件和行号作为证据，而不是凭名字猜。它们还要求总结以一个数字开头，没什么要修的时候就直说。</li>
+</ul>
+
+<h3>2. AI review on every pull request <span class="zh">2. 每个 pull request 都有 AI review</span></h3>
+
+<p class="en">Every pull request gets a Claude review before a person looks. It reads the diff against the whole repo and the PR's stated intent, and asks: does the change solve its problem, fit the system, or break something else?</p>
+<p class="zh">每个 pull request 在有人看之前，都会先经过 Claude 的 review。它对照整个仓库和 PR 声明的意图来读 diff，然后问：这个改动解决了它要解决的问题吗？和系统契合吗？会不会弄坏别的东西？</p>
+
+<p class="en">On a bug fix, it looks for the root cause. The public version, <a href="https://claude.com/product/code-review">Code Review</a> for Claude Code, is now generally available on Team and Enterprise plans, and <code>/code-review</code> runs a lighter version locally.</p>
+<p class="zh">对于 bug 修复，它会去找根因。对外版本——Claude Code 的 <a href="https://claude.com/product/code-review">Code Review</a>——现已在 Team 和 Enterprise 套餐中正式开放（GA），<code>/code-review</code> 则可在本地运行一个轻量版。</p>
+
+<p class="en">When we <a href="https://claude.com/resources/articles/code-review">launched the research preview</a>, the share of internal PRs getting substantive review comments went from 16% to 54%. Most PRs over 1,000 lines get findings, and most small ones come back clean. Admins set each repo to Quick, Standard, or Deep. Deep is worth it where one missed bug costs more than the extra review time.</p>
+<p class="zh">我们<a href="https://claude.com/resources/articles/code-review">推出研究预览版</a>时，收到实质性 review 意见的内部 PR 比例从 16% 升到了 54%。超过 1,000 行的 PR 大多会有发现项，而小 PR 大多干干净净地通过。管理员可以把每个仓库设为 Quick、Standard 或 Deep。如果漏掉一个 bug 的代价超过额外的 review 时间，Deep 就值得。</p>
+
+<p class="en"><strong>Findings get verified by other agents before humans review them.</strong> Several agents look for bugs at the same time. Then a separate group votes on each finding, and it only gets posted if enough of them agree it's real. Findings that are only about style, diagnostics, or cleanup get dropped. We A/B tested those filters on our own PRs before keeping them. What's left shows up as inline comments sorted by severity. Each is tagged Important, Nit, or Pre-existing, so a bug the PR didn't introduce doesn't look like the author's fault.</p>
+<p class="zh"><strong>发现项在人 review 之前，先由其他 agent 验证。</strong>多个 agent 同时找 bug。然后另一组 agent 对每个发现项投票，只有足够多的 agent 认定它是真问题时才会发出来。只涉及风格、诊断信息或清理的发现项会被丢弃。这些过滤规则我们先在自己的 PR 上做了 A/B 测试才保留下来。剩下的发现项以行内评论形式出现，按严重程度排序。每条都打上 Important、Nit 或 Pre-existing 标签，这样一个不是本 PR 引入的 bug 就不会看起来像作者的锅。</p>
+
+<p class="en"><strong>Every finding has to be answered.</strong> You either fix it or resolve the thread with a reason. Often <a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">an agent picks up the fix</a> overnight, so the author comes back to a PR that's already been through another round.</p>
+<p class="zh"><strong>每个发现项都必须回应。</strong>要么修掉，要么写明理由后关闭该讨论串。很多时候<a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">会有 agent 接手修复</a>，通宵完成，作者回来时看到的 PR 已经又过了一轮。</p>
+
+<h3>3. Security review that can block <span class="zh">3. 能阻断合并的安全 review</span></h3>
+
+<p class="en">Security gets its own automated review too. A PR can't merge while any finding from the bug review or the security review is still open. You either fix it or close the thread with a short reason, which is how you clear a false positive.</p>
+<p class="zh">安全也有自己的自动 review。只要 bug review 或安全 review 还有任何未关闭的发现项，PR 就不能合并。要么修掉，要么附上简短理由关闭讨论串——误报就是这样清掉的。</p>
+
+<p class="en">If a later commit fixes the issue, the finding clears on its own. You can set up the same thing with the open-source security review GitHub Action or the <code>/security-review</code> command. Setup is covered in <a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code">automated security reviews in Claude Code</a>.</p>
+<p class="zh">如果后续某个 commit 修好了问题，发现项会自动清除。你也可以用开源的安全 review GitHub Action 或 <code>/security-review</code> 命令搭起同样的机制。配置方法见<a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code">《Claude Code 中的自动安全 review》</a>。</p>
+
+<h3>4. Automated checks that block <span class="zh">4. 能阻断合并的自动检查</span></h3>
+
+<p class="en">The usual: lint, type checks, tests on every platform, and a build. (We wrote about scaling CI for this volume <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">here</a>.) A typical CLI pull request may run dozens of checks before anyone looks at it. The PR template asks how the change was tested and how to undo it. Claude can fill that in, but the person who asked for the change signs off on it.</p>
+<p class="zh">都是常规项：lint、类型检查、各平台上的测试，以及构建。（我们写过如何为这种量级扩展 CI，见<a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">这里</a>。）一个典型的 CLI pull request 在有人看之前可能就已经跑了几十项检查。PR 模板会问这个改动是怎么测的、怎么撤销。Claude 可以把这些填好，但要由提出这个改动的人签字确认。</p>
+
+<h3>5. Human approval, scaled by risk <span class="zh">5. 人工批准，按风险分级</span></h3>
+
+<p class="en">A docs fix and an auto-updater change carry different risk, so they get different review.</p>
+<p class="zh">修一处文档和改自动更新器（auto-updater）的风险不一样，所以 review 也不一样。</p>
+
+<table class="bi">
+<thead><tr><th>Risk<span class="tzh">风险</span></th><th>Examples<span class="tzh">示例</span></th><th>Human approvals<span class="tzh">人工批准</span></th></tr></thead>
+<tbody>
+<tr><td>Low<span class="tzh">低</span></td><td>Docs, copy, internal-only features, additive changes behind a flag<span class="tzh">文档、文案、仅内部可见的功能、藏在 flag 后面的增量改动</span></td><td>None required once automated review and security checks are green<span class="tzh">自动 review 和安全检查都变绿后，无需人工批准</span></td></tr>
+<tr><td>Medium<span class="tzh">中</span></td><td>Ordinary product changes, and changes to sensitive areas such as caching, the auto-updater, or system prompts<span class="tzh">普通产品改动，以及缓存、自动更新器、系统提示词等敏感区域的改动</span></td><td>One person<span class="tzh">一人</span></td></tr>
+<tr><td>High<span class="tzh">高</span></td><td>The highest-risk code, plus a small set of paths that always need two people<span class="tzh">风险最高的代码，以及一小批始终需要两人批准的路径</span></td><td>Two people<span class="tzh">两人</span></td></tr>
+</tbody>
+</table>
+
+<p class="en"><strong>The change sets the tier, not the author.</strong> A classifier reads the change and picks its risk tier. A second classifier asks whether this particular change needs another person even when its tier says it doesn't. Some paths always need a person, anything owners have listed as sensitive and any CI workflow file.</p>
+<p class="zh"><strong>由改动决定等级，而不是由作者决定。</strong>一个 classifier 读取改动并给出风险等级。第二个 classifier 再问：就算等级说不需要，这个具体改动是不是还得再找一个人看？有些路径始终需要人，包括 owner 列为敏感的任何内容，以及所有 CI workflow 文件。</p>
+
+<p class="en"><strong>Only trusted authors get the lighter paths.</strong> Only authors on the repo's trusted list get the lighter paths, mostly the team that owns it. Everyone else needs a second person to approve. An agent's approval never counts as a person's, either. Automated review can clear a low-risk change, but it can't fill a slot that calls for a human.</p>
+<p class="zh"><strong>只有受信任的作者才能走轻量路径。</strong>只有在仓库受信任名单上的作者——大多是拥有该仓库的团队——才能走轻量路径。其他人都需要第二个人批准。agent 的批准也永远不算作人的批准。自动 review 可以放行低风险改动，但填不了一个要求由人来占的位置。</p>
+
+<p class="en"><strong>Whoever prompted the change is on the hook for it.</strong> On an agent-written PR, the person directing the agent counts as one of the required reviewers, the same as if they'd typed the code themselves.</p>
+<p class="zh"><strong>谁发的 prompt，谁就对改动负责。</strong>对于 agent 写的 PR，指挥 agent 的那个人算作必需 reviewer 之一，就和代码是他们亲手敲的一样。</p>
+
+<p class="en"><strong>An approval covers one specific commit.</strong> If new commits land that the system can't vouch for, like an agent's push or a merge someone resolved by hand, the approval has to be given again.</p>
+<p class="zh"><strong>一次批准只覆盖一个特定的 commit。</strong>如果有系统无法担保的新 commit 进来——比如 agent 的一次 push，或者某人手动解决冲突的一次 merge——就得重新批准。</p>
+
+<h3>6. Merge queue, flags and a gradual release <span class="zh">6. 合并队列、flag 与渐进式发布</span></h3>
+
+<p class="en">The merge queue re-runs every check against main with the change applied, so two PRs that pass separately can't combine into a broken main. New behavior usually ships behind a flag to Anthropic employees first, and our heavy use often surfaces regressions before users do. Public releases go to the <code>latest</code> channel first. The <code>stable</code> channel trails it.</p>
+<p class="zh">合并队列（merge queue）会在应用了该改动的 main 上把所有检查重跑一遍，这样两个各自通过的 PR 就不会合起来把 main 搞坏。新行为通常先藏在 flag 后面交付给 Anthropic 员工，我们的高强度使用往往能赶在用户之前暴露回归问题。公开发布先进 <code>latest</code> 渠道，<code>stable</code> 渠道跟在后面。</p>
+
+<h3>7. Fast detection, fast rollback <span class="zh">7. 快速发现，快速回滚</span></h3>
+
+<p class="en">Some mistakes will still get through, so the last layer is about catching them fast. Flags turn off without a deploy. Claude Code has a weekly on-call rotation, and incident reviews ask which layer should have caught the issue.</p>
+<p class="zh">总会有些错误漏过去，所以最后一层就是要快速抓住它们。flag 不用部署就能关掉。Claude Code 有每周轮换的 on-call，事故复盘会追问：本该由哪一层抓住这个问题？</p>
+
+<p class="en">Noticing a bad merge still depends on the author and on-call as well as the revert and incident dashboards. We don't yet have circuit breakers that tighten approval when those numbers move; engineers here want them before more code moves to zero-human merges.</p>
+<p class="zh">发现一次糟糕的合并，目前仍要靠作者和 on-call，以及回滚和事故看板。我们还没有在这些数字异动时自动收紧批准的熔断机制；这里的工程师希望在更多代码转向零人工合并之前先把它建起来。</p>
+
+<p class="en">One colleague said slowing down does lower your error rate, but mostly because you're doing less of everything. We'd rather get faster at noticing and fixing problems.</p>
+<p class="zh">有位同事说，放慢速度确实能降低出错率，但主要是因为你什么都做得少了。我们宁愿在发现和修复问题上变得更快。</p>
+
+<h2>How we make the reviewer better <span class="zh">我们如何让 reviewer 变得更好</span></h2>
+
+<p class="en">Our code review process is constantly improving in a loop.</p>
+<p class="zh">我们的 code review 流程在一个循环中持续改进。</p>
+
+<p class="en"><strong>Any incidents are now an eval.</strong> The team collected past PRs that caused incidents, with their fix-forwards and reverts, and had engineers who know that code confirm each bug and where it lived. The reviewer runs against that set daily.</p>
+<p class="zh"><strong>每次事故现在都成了 eval。</strong>团队收集了过去引发事故的 PR，连同对应的 fix-forward（向前修复）和回滚，并请熟悉那部分代码的工程师逐一确认每个 bug 及其所在位置。reviewer 每天都要在这个集合上跑一遍。</p>
+
+<figure class="art-fig art-diagram"><div class="fig-head"><div class="fig-head-row"><div class="fig-title">Our incidents are the eval<span class="zh">我们的事故就是 eval</span></div></div><div class="fig-sub">Built from past incidents and reverts, run every day<span class="zh">由过去的事故和回滚构建，每天运行</span></div></div><div class="fig-draw" role="img" aria-label="An incident or revert becomes an expert-checked case and is added to the eval set. A change to the reviewer goes into the daily eval run, scored against every case; the change is kept if the score went up and dropped if not, and the loop starts again with the next change."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="code-review-incident-eval" width="651" height="196" viewBox="28 26 651 196" xmlns="http://www.w3.org/2000/svg"><style>#code-review-incident-eval text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-incident-eval .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="54" y="44.5" font-size="14" font-weight="500" style="fill:var(--ink)">Incident or revert</text>
+<text x="54" y="62" font-size="12.5" style="fill:var(--viz-muted)">a change that broke something</text>
+<text x="271" y="44.5" font-size="14" font-weight="500" style="fill:var(--ink)">Expert-checked case</text>
+<text x="271" y="62" font-size="12.5" style="fill:var(--viz-muted)">experts confirm the bug</text>
+<text x="488" y="44.5" font-size="14" font-weight="500" style="fill:var(--ink)">Added to the set</text>
+<text x="488" y="62" font-size="12.5" style="fill:var(--viz-muted)">each incident adds a case</text>
+<text x="54" y="154.5" font-size="14" font-weight="500" style="fill:var(--ink)">Change the reviewer</text>
+<text x="54" y="172" font-size="12.5" style="fill:var(--viz-muted)">its prompts, tools or model</text>
+<text x="271" y="154.5" font-size="14" font-weight="500" style="fill:var(--ink)">Daily eval run</text>
+<text x="271" y="172" font-size="12.5" style="fill:var(--viz-muted)">scored against every case</text>
+<text x="488" y="154.5" font-size="14" font-weight="500" style="fill:var(--ink)">Score went up?</text>
+<text x="488" y="172" font-size="12.5" style="fill:var(--viz-muted)">keep it; if not, drop it</text>
+<path d="M181.3 40 L247 40" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M243 36.5 L247 40 L243 43.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M422.6 40 L464 40" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M460 36.5 L464 40 L460 43.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M474 50 L474 104 L257 104 L257 140" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M253.5 136 L257 140 L260.5 136" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M203.4 150 L247 150" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M243 146.5 L247 150 L243 153.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M368.9 150 L464 150" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M460 146.5 L464 150 L460 153.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M474 160 L474 214 L40 214 L40 160" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M36.5 164 L40 160 L43.5 164" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<text x="257" y="207" text-anchor="middle" font-size="13" style="fill:var(--ink-2)">next change</text>
+<circle cx="40" cy="40" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="257" cy="40" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="474" cy="40" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="40" cy="150" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="257" cy="150" r="5.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="474" cy="150" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="code-review-incident-eval-mobile" width="300" height="306" viewBox="0 0 300 306" xmlns="http://www.w3.org/2000/svg"><style>#code-review-incident-eval-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-incident-eval-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="46" y="14" font-size="14" font-weight="500" style="fill:var(--ink)">Incident or revert</text>
+<text x="46" y="32" font-size="13" style="fill:var(--viz-muted)">a change that broke something</text>
+<text x="46" y="66" font-size="14" font-weight="500" style="fill:var(--ink)">Expert-checked case</text>
+<text x="46" y="84" font-size="13" style="fill:var(--viz-muted)">experts confirm the bug</text>
+<text x="46" y="118" font-size="14" font-weight="500" style="fill:var(--ink)">Added to the set</text>
+<text x="46" y="136" font-size="13" style="fill:var(--viz-muted)">each incident adds a case</text>
+<text x="46" y="170" font-size="14" font-weight="500" style="fill:var(--ink)">Daily eval run</text>
+<text x="46" y="188" font-size="13" style="fill:var(--viz-muted)">scored against every case</text>
+<text x="46" y="222" font-size="14" font-weight="500" style="fill:var(--ink)">Score went up?</text>
+<text x="46" y="240" font-size="13" style="fill:var(--viz-muted)">keep it; if not, drop it</text>
+<text x="46" y="274" font-size="14" font-weight="500" style="fill:var(--ink)">Change the reviewer</text>
+<text x="46" y="292" font-size="13" style="fill:var(--viz-muted)">its prompts, tools or model</text>
+<path d="M30 19.5 L30 51.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M26.5 47.5 L30 51.5 L33.5 47.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M30 71.5 L30 103.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M26.5 99.5 L30 103.5 L33.5 99.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M30 123.5 L30 155.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M26.5 151.5 L30 155.5 L33.5 151.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M30 175.5 L30 207.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M26.5 203.5 L30 207.5 L33.5 203.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M30 227.5 L30 259.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M26.5 255.5 L30 259.5 L33.5 255.5" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<path d="M20 269.5 L8 269.5 L8 165.5 L20 165.5" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--viz-muted)"/>
+<path d="M16 162 L20 165.5 L16 169" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--viz-muted)"/>
+<circle cx="30" cy="9.5" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="30" cy="61.5" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="30" cy="113.5" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="30" cy="165.5" r="5.5" stroke-width="2" style="fill:var(--fig-focal);stroke:var(--bg)"/>
+<circle cx="30" cy="217.5" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+<circle cx="30" cy="269.5" r="5.5" stroke-width="2" style="fill:var(--viz-m1);stroke:var(--bg)"/>
+</svg></div><figcaption class="cap"><b>FIG C</b><span>The eval grows with every incident, and every change to the reviewer is scored against all of it.<span class="zh">每出一次事故，eval 就多一条；reviewer 的每次改动都要在全部用例上打分。</span></span></figcaption></figure>
+
+<p class="en"><strong>We measure noise by watching what people do with the comments.</strong> It's easy to catch more bugs if you don't mind flagging a lot of non-bugs, so we need a check on that. We sort every comment the reviewer leaves by how the person on the PR responded: they fixed it, said it was wrong, said the behavior was intentional, or decided it didn't matter. We also run the reviewer on PRs we know are clean and count how often it reports something that would have led someone to make a harmful change. Our priority, written down, is catching real bugs first and cutting review rounds second.</p>
+<p class="zh"><strong>我们通过观察人们怎么处理评论来衡量噪音。</strong>如果不在乎标出一大堆不是 bug 的东西，多抓 bug 很容易，所以我们需要对此加以制衡。我们把 reviewer 留下的每条评论，按 PR 上的人如何回应来分类：修了、说它错了、说这是有意为之的行为，或者认为无关紧要。我们还会在已知干净的 PR 上跑 reviewer，统计它有多少次报出了会诱导别人做出有害改动的内容。我们白纸黑字写下的优先级是：第一，抓住真 bug；第二，减少 review 轮数。</p>
+
+<p class="en">Noise costs more when the author is an agent. A person can wave off a nit in seconds. An agent fixes it, which means another commit and another round of review.</p>
+<p class="zh">当作者是 agent 时，噪音的代价更高。人几秒钟就能把一个 nit 打发掉。agent 却会去修它，这就意味着又一个 commit、又一轮 review。</p>
+
+<p class="en"><strong>Review has to converge.</strong> An agent author and an agent reviewer can keep each other busy indefinitely. One CLI PR went through more than fifty rounds of review and fixes overnight before its author stopped it.</p>
+<p class="zh"><strong>review 必须收敛。</strong>agent 作者和 agent reviewer 可以无休止地给对方找活干。有一个 CLI PR 一夜之间经历了五十多轮 review 和修复，直到作者把它叫停。</p>
+
+<p class="en">When we ran git blame on what the reviewer kept flagging, about 59% of it was code that had been there since the reviewer's first pass. The reviewer was rarely finding new bugs, it was finding a few more old ones each round.</p>
+<p class="zh">我们对 reviewer 反复标出的内容跑了 git blame，发现约 59% 是从 reviewer 第一轮起就已经存在的代码。reviewer 很少在发现新 bug，而是每一轮都再多挖出几个老 bug。</p>
+
+<p class="en">We made it worse ourselves. We'd gotten used to running several rounds by default, since each pass catches something new. This can be worthwhile on a risky change, but not on every PR. The team now tracks rounds-to-pass alongside recall, and changed re-review:</p>
+<p class="zh">这是我们自己加剧的。我们习惯了默认跑好几轮，因为每一轮都能抓到点新东西。对高风险改动来说这可能值得，但不是每个 PR 都值得。团队现在把「通过所需轮数」和召回率一起追踪，并改了重新 review 的方式：</p>
+<ul class="en">
+<li><strong>A round cap.</strong> After three rounds, the reviewer asks the author to step back and reconsider the approach.</li>
+<li><strong>Diff-only re-review</strong> after the first few passes.</li>
+<li><strong>Flag the class of bug,</strong> so the author fixes every instance, not one line.</li>
+<li><strong>No repeats</strong> of findings already posted.</li>
+</ul>
+<ul class="zh">
+<li><strong>轮数上限。</strong>三轮之后，reviewer 会请作者退一步，重新考虑方案。</li>
+<li>前几轮之后，<strong>只对新 diff 重新 review</strong>。</li>
+<li><strong>标出一类 bug，</strong>让作者修掉所有实例，而不只是一行。</li>
+<li>已经发过的发现项<strong>不再重复</strong>。</li>
+</ul>
+
+<p class="en">Review agents also run nightly over existing code, helping us catch old bugs before they show up somewhere else.</p>
+<p class="zh">review agent 还会每晚扫一遍现有代码，帮我们在老 bug 从别处冒出来之前抓住它们。</p>
+
+<figure class="art-fig art-diagram"><div class="fig-head"><div class="fig-head-row"><div class="fig-title">Review that converges<span class="zh">会收敛的 review</span></div></div><div class="fig-sub">Internal pull requests, before and after the convergence changes<span class="zh">内部 pull request，收敛改进前后对比</span></div></div><div class="fig-draw" role="img" aria-label="Before and after the convergence work: pull requests passing after one review and fix round rose from 65% to 78%; pull requests needing five or more rounds fell from 8.9% to 1.5%; mean reviews to pass fell from 2.08 to 1.32."><svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="code-review-convergence" width="651" height="253" viewBox="0 0 651 253" xmlns="http://www.w3.org/2000/svg"><style>#code-review-convergence text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-convergence .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="2" y="14" font-size="13" font-weight="500" style="fill:var(--ink)">Pass after one review and fix round</text>
+<rect x="2" y="26" width="234.0" height="14" style="fill:var(--viz-b9)"/>
+<text x="244" y="37" font-size="13" font-weight="400" style="fill:var(--ink-2)">65%</text>
+<rect x="2" y="46" width="280.8" height="14" style="fill:var(--fig-focal)"/>
+<text x="290.8" y="57" font-size="13" font-weight="500" style="fill:var(--ink)">78%</text>
+<path d="M2 76 L647 76" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line-soft)"/>
+<text x="2" y="96" font-size="13" font-weight="500" style="fill:var(--ink)">Need five or more rounds</text>
+<rect x="2" y="108" width="32.0" height="14" style="fill:var(--viz-b9)"/>
+<text x="42.04" y="119" font-size="13" font-weight="400" style="fill:var(--ink-2)">8.9%</text>
+<rect x="2" y="128" width="5.4" height="14" style="fill:var(--fig-focal)"/>
+<text x="15.4" y="139" font-size="13" font-weight="500" style="fill:var(--ink)">1.5%</text>
+<path d="M2 158 L647 158" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line-soft)"/>
+<text x="2" y="178" font-size="13" font-weight="500" style="fill:var(--ink)">Mean reviews to pass</text>
+<rect x="2" y="190" width="249.6" height="14" style="fill:var(--viz-b9)"/>
+<text x="259.6" y="201" font-size="13" font-weight="400" style="fill:var(--ink-2)">2.08</text>
+<rect x="2" y="210" width="158.4" height="14" style="fill:var(--fig-focal)"/>
+<text x="168.4" y="221" font-size="13" font-weight="500" style="fill:var(--ink)">1.32</text>
+<rect x="2" y="239" width="10" height="10" style="fill:var(--viz-b9)"/>
+<text x="18" y="248" font-size="13" style="fill:var(--ink-2)">before</text>
+<rect x="84.26945755004883" y="239" width="10" height="10" style="fill:var(--fig-focal)"/>
+<text x="100.26945755004883" y="248" font-size="13" style="fill:var(--ink-2)">after the convergence work</text>
+</svg><svg class="art-diagram-narrow" aria-hidden="true" focusable="false" id="code-review-convergence-mobile" width="300" height="273" viewBox="0 0 300 273" xmlns="http://www.w3.org/2000/svg"><style>#code-review-convergence-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-convergence-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="2" y="14" font-size="13" font-weight="500" style="fill:var(--ink)">Pass after one review and fix round</text>
+<rect x="2" y="26" width="149.5" height="14" style="fill:var(--viz-b9)"/>
+<text x="159.5" y="37" font-size="13" font-weight="400" style="fill:var(--ink-2)">65%</text>
+<rect x="2" y="46" width="179.4" height="14" style="fill:var(--fig-focal)"/>
+<text x="189.39999999999998" y="57" font-size="13" font-weight="500" style="fill:var(--ink)">78%</text>
+<path d="M2 76 L296 76" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line-soft)"/>
+<text x="2" y="96" font-size="13" font-weight="500" style="fill:var(--ink)">Need five or more rounds</text>
+<rect x="2" y="108" width="20.5" height="14" style="fill:var(--viz-b9)"/>
+<text x="30.47" y="119" font-size="13" font-weight="400" style="fill:var(--ink-2)">8.9%</text>
+<rect x="2" y="128" width="3.4" height="14" style="fill:var(--fig-focal)"/>
+<text x="13.45" y="139" font-size="13" font-weight="500" style="fill:var(--ink)">1.5%</text>
+<path d="M2 158 L296 158" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:var(--line-soft)"/>
+<text x="2" y="178" font-size="13" font-weight="500" style="fill:var(--ink)">Mean reviews to pass</text>
+<rect x="2" y="190" width="159.5" height="14" style="fill:var(--viz-b9)"/>
+<text x="169.5" y="201" font-size="13" font-weight="400" style="fill:var(--ink-2)">2.08</text>
+<rect x="2" y="210" width="101.2" height="14" style="fill:var(--fig-focal)"/>
+<text x="111.2" y="221" font-size="13" font-weight="500" style="fill:var(--ink)">1.32</text>
+<rect x="2" y="239" width="10" height="10" style="fill:var(--viz-b9)"/>
+<text x="18" y="248" font-size="13" style="fill:var(--ink-2)">before</text>
+<rect x="2" y="259" width="10" height="10" style="fill:var(--fig-focal)"/>
+<text x="18" y="268" font-size="13" style="fill:var(--ink-2)">after the convergence work</text>
+</svg></div><figcaption class="cap"><b>FIG D</b><span>Fewer review rounds per internal pull request after the convergence changes<span class="zh">收敛改进之后，每个内部 pull request 的 review 轮数减少了</span></span></figcaption></figure>
+
+<h2>Where humans stay in the loop <span class="zh">人仍在回路中的地方</span></h2>
+
+<p class="en">Pulling a senior engineer out of deep work to catch a routine mistake costs far more than an automated review. People on the team are still responsible for:</p>
+<p class="zh">把一位资深工程师从深度工作里拽出来去抓一个常规错误，代价远高于一次自动 review。团队里的人仍然负责：</p>
+<ul class="en">
+<li><strong>Deciding whether to build it.</strong> Direction, taste and scope. One team that declared its review bottleneck solved still kept human review for changes from outside the team, so someone asks "should we even do this?"</li>
+<li><strong>Reviewing risky code</strong> such as billing, the auto-updater and CI workflows.</li>
+<li><strong>Reviewing architecture</strong> that sets a pattern others will copy.</li>
+<li><strong>Reading the evidence.</strong> Test output, the command that ran and what it returned, a screenshot, the reviewer's findings. If you can't say what the checks would miss, ask for a real review rather than a quick approval.</li>
+<li><strong>Owning the outcome.</strong> A person is accountable for every change that ships, whoever typed it.</li>
+</ul>
+<ul class="zh">
+<li><strong>决定要不要做。</strong>方向、品味和范围。有个团队宣布已经解决了 review 瓶颈，但对来自团队外部的改动仍保留人工 review，好让有人去问一句「我们到底该不该做这个？」</li>
+<li><strong>Review 高风险代码</strong>，比如计费、自动更新器和 CI workflow。</li>
+<li><strong>Review 架构</strong>——那些会被别人照搬的模式。</li>
+<li><strong>看证据。</strong>测试输出、跑了什么命令以及返回了什么、截图、reviewer 的发现项。如果你说不出这些检查会漏掉什么，那就去要一次真正的 review，而不是一个快速批准。</li>
+<li><strong>为结果负责。</strong>每一个交付出去的改动，不管是谁敲的，都有一个人为它负责。</li>
+</ul>
+
+<h2>Sharing context across the team <span class="zh">在团队中共享上下文</span></h2>
+
+<p class="en">Code review's second job has always been to spread codebase understanding. Reading a teammate's diff is how you learn what changed and how the pieces fit. If machines do most of the reading, how does anyone learn the code?</p>
+<p class="zh">Code review 的第二项工作，一直是传播对代码库的理解。读队友的 diff，就是你了解改了什么、各部分如何拼在一起的方式。如果大部分阅读都由机器来做，人还怎么了解代码？</p>
+
+<p class="en">We don't have a formal process for this. Nobody on the team keeps a complete mental model of Claude Code in their head, and we don't think anyone needs to. When someone wants to understand a part of the codebase, they ask Claude to write an explainer for exactly that slice. It takes minutes and reflects the code as it is today.</p>
+<p class="zh">我们对此没有正式流程。团队里没有人在脑子里装着 Claude Code 的完整心智模型，我们也不认为有人需要这样。当有人想了解代码库的某一部分时，就让 Claude 针对恰好那一块写一份讲解（explainer）。只需几分钟，而且反映的是代码当下的样子。</p>
+
+<img src="https://claude.dev/media/d4fafcbf3d2137bc64eb7f0707ba91809ff1ed4d098785e36d7422b3b07f6c40.png" referrerpolicy="no-referrer" loading="lazy" alt="If machines do most of the reading, how does anyone learn the code? — Ask Claude about exactly that slice: Claude writes an explainer, or builds a small artifact.">
+
+<p class="en">Some of us go a step further and have Claude <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/">build a small artifact</a> that visualizes that part of the code and teaches it the way that person likes to learn.</p>
+<p class="zh">我们有些人更进一步，让 Claude <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/">做一个小 artifact</a>，把那部分代码可视化，并按这个人喜欢的学习方式来讲解它。</p>
+
+<p class="en">If the goal is to spend human attention well, this beats reading trivial diffs line by line. A one-line copy change teaches you almost nothing. An explainer for the module you're about to change teaches you a lot. Our culture of defaulting to working on open Slack channels helps too, since you see what others are building while they build it.</p>
+<p class="zh">如果目标是把人的注意力用在刀刃上，这比逐行阅读琐碎的 diff 强多了。一处一行的文案改动几乎教不了你什么。而一份关于你即将修改的模块的讲解能教你很多。我们默认在公开 Slack 频道里工作的文化也有帮助，因为别人在做什么，你在他们做的同时就能看到。</p>
+
+<h2>"You land it, you own it" <span class="zh">「谁落地，谁负责」</span></h2>
+
+<p class="en">If you land a small or medium change and something still goes wrong, it's a team norm that you usually fix it. A few things keep this from going badly:</p>
+<p class="zh">如果你落地了一个小型或中型改动，结果还是出了问题，团队惯例是通常由你来修。有几点让这件事不至于变糟：</p>
+<ul class="en">
+<li><strong>Changes are small,</strong> so they're easy to review, debug and revert.</li>
+<li><strong>Everything is reversible.</strong> Flags, reverts and staged releases undo most mistakes in minutes.</li>
+<li><strong>Blast radius sets the bar.</strong> Expensive code gets more people and more checks.</li>
+<li><strong>Regressions surface fast</strong> through telemetry and internal use.</li>
+<li><strong>It isn't blame.</strong> Owning a fix means you have the most context; incident reviews look at the system.</li>
+</ul>
+<ul class="zh">
+<li><strong>改动都很小，</strong>所以容易 review、调试和回滚。</li>
+<li><strong>一切都可逆。</strong>flag、回滚和分阶段发布能在几分钟内撤销大多数错误。</li>
+<li><strong>影响范围（blast radius）决定门槛。</strong>出错代价高的代码，要更多人、更多检查。</li>
+<li><strong>回归问题暴露得快，</strong>靠遥测和内部使用。</li>
+<li><strong>这不是追责。</strong>由你负责修复，是因为你掌握的上下文最多；事故复盘看的是系统。</li>
+</ul>
+
+<p class="en">Ownership is also shared. Much of the team works in <a href="https://claude.com/product/tag">open channels</a> where anyone can see what others are building, pick up a thread, or point a Claude at a gap, and feedback comes from people who don't own the code too. That openness is a big part of how quality stays high without a gate on every line.</p>
+<p class="zh">责任也是共享的。团队很多人在<a href="https://claude.com/product/tag">公开频道</a>里工作，任何人都能看到别人在做什么、接过一个话题，或者派一个 Claude 去补某个缺口；反馈也会来自并不拥有那段代码的人。这种开放性，是在不给每一行代码设关卡的情况下保持高质量的重要原因。</p>
+
+<h2>When we change direction <span class="zh">当我们改变方向时</span></h2>
+
+<p class="en">Agents make it cheap to start things, so some work shouldn't land. Usually someone in the channel asks why, points at an earlier decision, or suggests a simpler route, and the author closes or reshapes the PR.</p>
+<p class="zh">agent 让开启一件事的成本变得很低，所以有些工作本就不该落地。通常是频道里有人问一句为什么、指出之前的某个决定，或者建议一条更简单的路线，然后作者就关掉或重塑这个 PR。</p>
+
+<p class="en">Since the code was fast to write, closing the PR doesn't feel like a loss. The trick is to raise a different direction in the thread early, not as a blocking comment on a finished PR.</p>
+<p class="zh">既然代码写起来很快，关掉 PR 也不觉得是损失。诀窍在于尽早在讨论串里提出不同的方向，而不是在一个已完成的 PR 上留一条阻断性评论。</p>
+
+<h2>How you can adopt this process <span class="zh">你可以如何采用这套流程</span></h2>
+
+<p class="en">Most of the pieces to do this with your team exist today.</p>
+<p class="zh">要在你的团队里这么做，大部分组件今天都已经有了。</p>
+
+<h3>Before the pull request <span class="zh">pull request 之前</span></h3>
+<ul class="en">
+<li>Give your agent <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">checks it can run</a>, listed in a short <code>CLAUDE.md</code>, plus hooks that run formatters and linters.</li>
+<li>Run <code>/code-review</code> and <code>/security-review</code> locally, or a fresh-context subagent review.</li>
+<li>Add a <code>REVIEW.md</code>, and move repeated review comments into it.</li>
+</ul>
+<ul class="zh">
+<li>给你的 agent <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">它能运行的检查</a>，列在一份简短的 <code>CLAUDE.md</code> 里，再加上运行格式化工具和 linter 的 hook。</li>
+<li>在本地跑 <code>/code-review</code> 和 <code>/security-review</code>，或者用一个全新上下文的 subagent 做 review。</li>
+<li>加一份 <code>REVIEW.md</code>，把反复出现的 review 意见搬进去。</li>
+</ul>
+
+<h3>On every pull request <span class="zh">每个 pull request 上</span></h3>
+<ul class="en">
+<li>Require CI, and add "Testing", "Risk" and "How to revert" to your PR template.</li>
+<li>Add an AI reviewer (Code Review for Claude Code, or the Claude Code GitHub Action) on one repo, tune <code>REVIEW.md</code> for a few weeks, then widen.</li>
+<li>Add automated security review, and require every review thread resolved before merge.</li>
+<li>Match review effort to risk: a quick pass on routine changes, a deep one where a missed bug is expensive (Quick, Standard or Deep in Code Review).</li>
+<li>Cap review rounds; after the first few, re-review only the new diff.</li>
+</ul>
+<ul class="zh">
+<li>把 CI 设为必需，并在 PR 模板里加上「测试」「风险」「如何回滚」三项。</li>
+<li>先在一个仓库上加 AI reviewer（Claude Code 的 Code Review，或 Claude Code GitHub Action），花几周调好 <code>REVIEW.md</code>，再推广。</li>
+<li>加上自动安全 review，并要求合并前所有 review 讨论串都已解决。</li>
+<li>让 review 力度与风险匹配：常规改动快速过一遍，漏掉 bug 代价高的地方深审（即 Code Review 里的 Quick、Standard 或 Deep）。</li>
+<li>给 review 轮数设上限；前几轮之后，只对新 diff 重新 review。</li>
+</ul>
+
+<h3>Approval <span class="zh">批准</span></h3>
+<ul class="en">
+<li>Write down risk tiers, set from the change rather than the author; start strict and loosen with evidence.</li>
+<li>Keep the lighter approval paths for authors you trust.</li>
+<li>Use <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/#protect-your-checks">CODEOWNERS and branch protection</a> so auth, billing, CI and release workflows, and installers always need a person.</li>
+<li>Never let a bot's approval replace a required human's; dismiss approvals on new commits.</li>
+</ul>
+<ul class="zh">
+<li>把风险等级写下来，由改动而非作者决定；开始时从严，有了证据再放宽。</li>
+<li>轻量批准路径只留给你信任的作者。</li>
+<li>用 <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/#protect-your-checks">CODEOWNERS 和分支保护</a>，确保认证、计费、CI 与发布 workflow、安装程序始终需要人来批准。</li>
+<li>永远不要让机器人的批准取代必需的人工批准；有新 commit 时作废已有批准。</li>
+</ul>
+
+<h3>Merge and after <span class="zh">合并及之后</span></h3>
+<ul class="en">
+<li>Use a merge queue, feature flags, internal use first, staged releases and one-step rollback.</li>
+<li>Turn incidents and reverts into an eval set, and rescore the reviewer whenever its prompts, tools or model change.</li>
+<li>Measure human time, with revert and incident rates as the guardrail.</li>
+</ul>
+<ul class="zh">
+<li>使用合并队列、feature flag、先内部使用、分阶段发布和一步回滚。</li>
+<li>把事故和回滚做成 eval 集，每当 reviewer 的 prompt、工具或模型变了，就重新打分。</li>
+<li>衡量人的时间，以回滚率和事故率作为护栏。</li>
+</ul>
+
+<h2>Where this is going <span class="zh">接下来的方向</span></h2>
+
+<p class="en">Code Review's <a href="https://claude.com/resources/articles/code-review">announcement</a> said approving a pull request is still a human call; the product posts findings, not approvals. Our own repos go further, letting owners decide <a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">which low-risk changes merge on automated checks alone</a>, and that line keeps moving.</p>
+<p class="zh">Code Review 的<a href="https://claude.com/resources/articles/code-review">发布公告</a>说过，批准一个 pull request 仍然是人的决定；这个产品发出的是发现项，而不是批准。我们自己的仓库走得更远，让 owner 决定<a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">哪些低风险改动只凭自动检查就能合并</a>，而这条线还在不断移动。</p>
+
+<p class="en">When a review misses something, we ask what the model didn't have in front of it and put the fix into a <code>CLAUDE.md</code>, a skill or a new check. The goal hasn't changed: less human time per change, and no more reverts than before.</p>
+<p class="zh">当 review 漏掉了什么，我们会问：模型当时眼前缺了什么信息？然后把修复放进 <code>CLAUDE.md</code>、一个 skill 或一项新检查里。目标没有变：每个改动花更少的人力时间，回滚不比以前多。</p>
+
+<p class="en">If your team lets agents open pull requests, we'd like to hear which checks you've automated, which still need a person, and what you think we have wrong.</p>
+<p class="zh">如果你的团队也让 agent 开 pull request，我们很想听听：你们自动化了哪些检查，哪些仍需要人，以及你觉得我们哪里做错了。</p>
+
+<p class="en"><em>With thanks to Emma Webb, Michael Segner and Amie Rotherham for their reviews.</em></p>
+<p class="zh"><em>感谢 Emma Webb、Michael Segner 和 Amie Rotherham 对本文的审阅。</em></p>
+
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
