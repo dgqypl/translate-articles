@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>How I use Claude Code to build apps · 双语</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    max-width: 760px; margin: 40px auto; padding: 0 20px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Helvetica, "Hiragino Sans GB", Arial, sans-serif;
+    color: #1a1a1a; background: #fafafa; line-height: 1.65;
+  }
+  header { border-bottom: 1px solid #e5e5e5; padding-bottom: 24px; margin-bottom: 32px; }
+  h1.title { font-size: 30px; margin: 0 0 8px; line-height: 1.3; }
+  h1.title .zh { display:block; font-size:22px; color:#555; font-weight:600; margin-top:6px; }
+  .meta { color: #666; font-size: 14px; }
+  h2 { font-size: 22px; margin: 36px 0 10px; border-left: 4px solid #d97757; padding-left: 12px; }
+  h2 .zh { display:block; font-size:17px; color:#555; margin-top:2px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color:#333; }
+  h3 .zh { display:block; font-size:15px; color:#666; font-weight:600; margin-top:2px; }
+  p.en { margin: 14px 0 4px; color: #222; }
+  p.zh {
+    margin: 0 0 18px; padding: 8px 12px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    color: #0f1419; font-size: 15.5px;
+  }
+  ul.en { margin: 8px 0 4px 22px; }
+  ul.zh {
+    margin: 0 0 18px; padding: 8px 12px 8px 34px;
+    background: #fff; border-left: 3px solid #1d9bf0; border-radius: 3px;
+    font-size: 15.5px;
+  }
+  .prompt-en { font-style: italic; color: #444; background: #f0efe9; padding: 10px 14px; border-radius: 4px; margin: 10px 0 4px; white-space: pre-wrap; }
+  .prompt-zh { padding: 10px 14px; background: #eef7ff; border-left: 3px solid #1d9bf0; border-radius: 4px; margin: 0 0 18px; white-space: pre-wrap; }
+  em, i { color: #b4531a; font-style: italic; }
+  strong { color: #000; }
+  code { background: #eee; padding: 1px 6px; border-radius: 3px; font-size: 90%; }
+  pre { background: #f4f4f4; padding: 12px 14px; border-radius: 4px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote { border-left: 3px solid #ccc; margin: 12px 0; padding: 4px 14px; color: #555; }
+  img, video { max-width: 100%; height: auto; display: block; margin: 16px 0; }
+  .note { font-size:12px; color:#999; margin-top:60px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title">
+    How I use Claude Code to build apps
+    <span class="zh">我是怎么用 Claude Code 构建应用的</span>
+  </h1>
+  <div class="meta">作者：Addy Osmani · 原文：<a href="https://x.com/addyosmani/status/2132737146096353512">https://x.com/addyosmani/status/2132737146096353512</a> · 中英双语对照 · 译文供个人阅读参考</div>
+</header>
+
+<img src="https://pbs.twimg.com/media/HZjIR-4bkAAiObf.png" referrerpolicy="no-referrer" alt="封面：How I use Claude Code to build apps">
+
+<p class="en"><strong>TL;DR: Be ambitious. Pick the task you think is too big for Claude and ask for all of it. Then give Claude a way to verify its own work, like letting it run the app and try it. When Claude gets stuck, ask what it was missing and fix that, so next time it can go further without you.</strong></p>
+<p class="zh"><strong>TL;DR：大胆一点。挑一件你觉得大到 Claude 干不了的任务，让它把全部做出来。然后给 Claude 一条能验证自己工作的路，比如让它把应用跑起来亲手试。Claude 卡住时，问它缺了什么，然后把那东西补上，这样下次它就能不靠你走得更远。</strong></p>
+
+<p class="en">I just built a Christmas snowboarding game with Claude Code, called <a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD">Shred The Halls</a>. I wanted to take this as an opportunity to walk you through one of the ways I use Claude for building apps. Hopefully some of the advice helps.</p>
+<p class="zh">我刚用 Claude Code 做了一个圣诞主题的单板滑雪游戏，叫 <a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD">Shred The Halls</a>。我想借这个机会，带你走一遍我用 Claude 做应用的一种方式。希望这些建议对你有用。</p>
+
+<video controls preload="metadata" poster="https://pbs.twimg.com/amplify_video_thumb/2132677263560994816/img/5DAwfJqOLhN_A0DX.jpg" referrerpolicy="no-referrer">
+  <source src="https://video.twimg.com/amplify_video/2132677263560994816/vid/avc1/1920x816/P1o3WdsDrZjSlvGY.mp4?tag=29" type="video/mp4">
+</video>
+
+<p class="en">In the game, you ride down a sunny peak as Clawd, the Claude Code mascot, jump a moving train, grind through an ice cave, then land in a village beneath the aurora, all within a browser tab.</p>
+<p class="zh">游戏里，你扮演 Claude Code 的吉祥物 Clawd，从阳光明媚的山顶一路滑下，跃过一列行驶中的火车，滑过冰洞，最后落在极光笼罩的村庄里——这一切都在一个浏览器标签页里完成。</p>
+
+<img src="https://pbs.twimg.com/media/HZjAkvybEAAvRat.jpg" referrerpolicy="no-referrer" alt="Clawd, mid-Clawdcopter. The screens are real Claude Code. The gameplay is the real game.">
+
+<p class="en">The coolest part of the game for me is Claude gave itself the ability to play it. This is part of my <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">verification</a> loop.</p>
+<p class="zh">对我来说这个游戏最酷的地方，是 Claude 给了自己「玩」这个游戏的能力。这是我<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">验证</a>闭环的一部分。</p>
+
+<p class="en">For this post, it made 36 runs down the mountain, taking about 10 seconds total, and discovered that two of the four riders can win the race by just holding the up arrow. Normally I'd have to discover this myself and then send a second message.</p>
+<p class="zh">为了写这篇文章，它跑了 36 趟下山，总共只花了约 10 秒，还发现四个选手里有两个只要按住上方向键就能赢下比赛。换作平时，得我自己先发现这件事，然后再发第二条消息。</p>
+
+<p class="en">If a session needs a prompt every five minutes, you can run two or three. If it's a couple times a day, you can run dozens. So whenever I do need to jump in, I ask myself, “What was Claude missing?” and do my best to provide that the next time.</p>
+<p class="zh">如果一个会话每五分钟就需要你发一次 prompt，你顶多能同时跑两三个。如果一天只需要插手几次，你就能同时跑上几十个。所以每次真要亲自下场时，我都会问自己：「Claude 缺了什么？」然后下次尽量把这个东西补给它。</p>
+
+<p class="en">Here are 10 tips for the terminal and desktop app, local and cloud. I'll be using this side project as the example, as I'm able to share everything in it. The workflow is slightly different for each person on our team, so please take what’s helpful.</p>
+<p class="zh">下面是 10 条技巧，终端和桌面应用、本地和云端都适用。我会拿这个副业项目当例子，因为里面的所有东西我都可以公开。我们团队每个人的工作流都略有不同，所以挑对你有用的看就好。</p>
+
+<h2>1. Be ambitious and ask for the whole build <span class="zh">1. 大胆一点，要它把整个作品做完</span></h2>
+
+<p class="en">Most people ask Claude for a fraction of what it can actually do.</p>
+<p class="zh">大多数人只让 Claude 做它能做的很小一部分。</p>
+
+<p class="en">I've written about <a href="https://x.com/addyosmani/status/2128026328871952420">being more ambitious</a> with agents before. When models were weaker, we figured out how to break work into small pieces, and it’s stuck. Shred The Halls has four riders, three modes, and three kilometers of mountain. But rather than going back and forth 50 times for that, I’d start out with a paragraph like this:</p>
+<p class="zh">我以前写过要对 agent <a href="https://x.com/addyosmani/status/2128026328871952420">更有野心</a>。模型还弱的时候，我们学会了把工作拆成小块，这个习惯一直留到了现在。Shred The Halls 有四个选手、三种模式、三公里的赛道。但与其为了这个来回拉扯 50 次，我会一上来就写这样一段话：</p>
+
+<div class="prompt-en">Build a 3D Christmas snowboarding game where I can ride as Clawd.
+Start on a sunny summit and finish in a village under the northern
+lights. Carving should feel fast and big jumps should feel huge. It
+has to work on my phone. Play it yourself, then cut me a trailer.
+
+
+Keep in mind that I need this to have an incredibly high bar for
+detail and quality. I want the sound effects and the music to be
+amazing.</div>
+<div class="prompt-zh">做一个 3D 圣诞单板滑雪游戏，让我能扮成 Clawd 来玩。
+从阳光灿烂的山顶出发，终点是北极光下的村庄。刻滑（carving）要感觉快，大跳要感觉够大。它
+必须能在我的手机上运行。你自己先玩一遍，然后给我剪一支预告片。
+
+
+记住，我对细节和质量的要求非常高。我希望音效和音乐都
+非常出色。</div>
+
+<p class="en">Notice there’s no mention of frameworks or physics engines.</p>
+<p class="zh">注意，这里完全没提用什么框架或物理引擎。</p>
+
+<p class="en">The prompt just describes the feeling of playing, and a feeling is a collection of many small decisions. When you go off the biggest jumps, the game slows to about half speed, the camera zooms out, and the music gets muffled. When you describe your priorities to Claude, it can make decisions like this on its own. You can use the same technique in a 10-year-old codebase:</p>
+<p class="zh">这个 prompt 只描述了玩起来是什么感觉，而一种感觉是由许许多多小决定组成的。比如从最大的跳台飞出去时，游戏会慢到大约一半速度，镜头拉远，音乐变闷。当你把优先级讲给 Claude 听，它就能自己做出这类决定。这种技巧同样可以用在一个有 10 年历史的代码库里：</p>
+
+<div class="prompt-en">Checkout feels slow on cheap Android phones. Find out why and get it
+under two seconds without changing the payments API. Send me a
+recording of before and after.</div>
+<div class="prompt-zh">在便宜的 Android 手机上结账感觉很慢。找出原因，在不改支付 API 的前提下把耗时压到两秒以内。把改动前后的录屏发给我。</div>
+
+<p class="en">I like prompting for a recording, because Claude is forced to use the app to capture it.</p>
+<p class="zh">我喜欢在 prompt 里要一段录屏，因为这样 Claude 就必须真的去用这个应用，才能录下来。</p>
+
+<p class="en">The Shred The Halls trailer, for example, uses the physics and renderer of the actual game. So you can’t capture the train jump without jumping the train.</p>
+<p class="zh">比如 Shred The Halls 的预告片，用的就是游戏本身的物理和渲染器。所以不真的跳过那次火车，是录不出跳火车那段画面的。</p>
+
+<p class="en">I would also try to ask for more than you think is possible. When I built Shred The Halls, I told Claude that once it was finished, I wanted it to make the game 5-10 times better. Try that on something you think is good but could be great:</p>
+<p class="zh">我也会试着要得比你认为可能的更多。做 Shred The Halls 时，我告诉 Claude：做完之后，我希望它再把游戏提升 5 到 10 倍。拿一件你觉得「还不错、但本来可以很棒」的事试试：</p>
+
+<div class="prompt-en">this page is fast, but I think there's a 10x speedup we've missed. Go
+find it. Don't change the core functionality of the app and show me
+the before/after timings</div>
+<div class="prompt-zh">这个页面已经很快了，但我觉得还有一个 10 倍的提速空间被我们漏掉了。去
+把它找出来。不要改动应用的核心功能，把改动前后的耗时数据给我看</div>
+
+<p class="en">Can’t write that first paragraph yet? Ask Claude to interview you about it and have it write up the answers. The questions you can’t answer are the ones worth sorting out before it builds anything.</p>
+<p class="zh">还写不出那第一段话？让 Claude 来访谈你，再由它把回答整理成文。你答不上来的那些问题，恰恰是在它动手之前最值得先想清楚的。</p>
+
+<p class="en"><em>Note: Really good games require intentionality - character/world/level design, especially if you want it to be worth playing more than once. The ideas here are compatible with this, but it just depends on how much upfront time you want to invest to improve the outcome.</em></p>
+<p class="zh"><em>注：真正好的游戏需要刻意经营——角色、世界、关卡设计，尤其如果你想让人愿意玩第二遍的话。本文的思路与之并不冲突，只是取决于你愿意在前期投入多少时间来打磨结果。</em></p>
+
+<h2>2. Talk to a Claude and let it run the others <span class="zh">2. 跟一个 Claude 对话，让它去指挥其他的 Claude</span></h2>
+
+<p class="en">When you build something more complex, put it in a Claude <a href="https://code.claude.com/docs/en/claude-projects">project</a>. Projects are a long-running conversation with a coordinator. The coordinator delegates to threads, each of which is a full Claude Code session, by default on a separate cloud machine. It reads their reports and stays available to respond to you.</p>
+<p class="zh">做更复杂的东西时，把它放进一个 Claude <a href="https://code.claude.com/docs/en/claude-projects">project</a> 里。Project 是一段与协调者（coordinator）长期进行的对话。协调者把任务分派给各个 thread，每个 thread 都是一个完整的 Claude Code 会话，默认跑在一台独立的云机器上。协调者读它们的报告，并随时在线回复你。</p>
+
+<p class="en">This allows you to be a bit more chaotic. To give you an example you can run the game a few times, notice issues (like the the avalanche stutter, the aurora being too dim) and then decide the fix (e.g. do you want to race your own ghost) and put it all in one prompt. Later, when you notice the fireworks drop frames, the coordinator figures out who needs the update.</p>
+<p class="zh">这样一来，你可以更「乱」一点。举个例子：你把游戏跑了几遍，注意到一些问题（比如雪崩卡顿、极光太暗），又决定了怎么改（比如：要不要和自己的幽灵比拼），然后把它们全塞进一条 prompt 里。后来你发现烟花掉帧，协调者会自己判断该把这个更新交给哪个 thread。</p>
+
+<img src="https://pbs.twimg.com/media/HZjB3hWasAApsHw.jpg" referrerpolicy="no-referrer" alt="One message turned into four threads and the follow-up went to the thread with the existing context.">
+
+<p class="en">A project’s instructions let you define when Claude should interrupt you:</p>
+<p class="zh">项目的 instructions 让你能规定 Claude 什么情况下该来打断你：</p>
+
+<div class="prompt-en">If it's easy to undo, just make the call and let me know what it was.
+If you want to change the save format, or merge, ask me first and say what you'd pick. Anything touching the same files, like board physics, stays in the same thread. Commit and push as you go, and leave me a build I can try.</div>
+<div class="prompt-zh">如果很好撤回，你就自己拍板，然后告诉我你做了什么决定。
+如果你想改存档格式，或者要合并，先问我，并告诉我你会选哪种。凡是碰同一批文件的改动（比如滑雪板的物理），都放在同一个 thread 里。边做边 commit 和 push，给我留一个可以试玩的构建。</div>
+
+<p class="en"><a href="https://x.com/ClaudeDevs/status/2108621476538781878">Projects</a> are available on desktop, web, and mobile. In the terminal, you can make a single session act a lot like one: "You’re the orchestrator. Hand each task to a background subagent in its own git worktree, and check what comes back."</p>
+<p class="zh"><a href="https://x.com/ClaudeDevs/status/2108621476538781878">Projects</a> 在桌面端、网页端和移动端都能用。在终端里，你也可以让单个会话表现得像它：「你来当 orchestrator。把每个任务交给一个跑在独立 git worktree 里的后台 subagent，然后检查返回的结果。」</p>
+
+<h2>3. Build the app so Claude can use it <span class="zh">3. 把应用造成 Claude 也能用的样子</span></h2>
+
+<p class="en">If you only take one tip from this article, take this one. Shred The Halls has seeded randomness, a steppable clock, and an autopilot copied over from the rival riders. This means Claude can place any rider anywhere on the mountain and pause on any frame.</p>
+<p class="zh">如果这篇文章你只记住一条，就记这条。Shred The Halls 有带种子的随机数（seeded randomness）、可单步推进的时钟，还有一套从对手选手那边复制来的 autopilot。这意味着 Claude 可以把任意选手放到山上的任意位置，并停在任意一帧。</p>
+
+<img src="https://pbs.twimg.com/media/HZj8Ibfa4AAB3CC.jpg" referrerpolicy="no-referrer" alt="To check Santa’s Leap, Claude skips the first two and a half kilometers.">
+
+<p class="en">It can also play without actually rendering anything, allowing it to complete 36 runs, or about an hour of snowboarding, in 10 seconds. That let it test every combination of rider and mode, with three different ways to play:</p>
+<p class="zh">它还能在不真正渲染任何画面的情况下「玩」，于是 10 秒内就跑完了 36 趟——相当于大约一小时的滑雪。这让它能测遍每一种选手和模式的组合，用三种不同的玩法：</p>
+
+<img src="https://pbs.twimg.com/media/HZjB-_AbIAAAJRj.jpg" referrerpolicy="no-referrer" alt="测试运行截图">
+
+<p class="en">Your app might need a seeded database, a test user, and a way to link to every obscure state. Have Claude build these for you before the next feature, so all future sessions can benefit. On desktop, Claude can verify its changes in the Browser pane. In the terminal, try <code>/verify</code>.</p>
+<p class="zh">你的应用可能需要一个带种子数据的数据库、一个测试用户，以及一个能直达每个冷门状态的链接。在做下一个功能之前，先让 Claude 把这些给你建好，这样以后每个会话都能受益。在桌面端，Claude 可以在 Browser 面板里验证自己的改动。在终端里，试试 <code>/verify</code>。</p>
+
+<p class="en">To codify how to start your app, create <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">a skill called verify</a> and put it in <code>.claude/skills/</code>. For the game that’s how to boot it, pick a rider and skip to Santa’s Leap. Claude knows to use the verify skill before committing changes.</p>
+<p class="zh">要把「如何启动你的应用」固定下来，就创建一个<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">名为 verify 的 skill</a>，放在 <code>.claude/skills/</code> 里。对这款游戏来说，里面写的就是怎么启动它、选一个选手、直接跳到 Santa’s Leap。Claude 知道在提交改动之前先使用 verify 这个 skill。</p>
+
+<p class="en">Once Claude is able to measure something, you can give it a goal:</p>
+<p class="zh">一旦 Claude 能量化某件事，你就可以给它定一个 goal：</p>
+
+<div class="prompt-en">/goal no rider can win the race by only holding the up arrow, and the
+autopilot still wins with all four. No edits to board handling or the test. Print the standings each round. Or stop after 25 turns.</div>
+<div class="prompt-zh">/goal 不能让任何选手只靠按住上方向键就赢下比赛，同时 autopilot 用四个选手仍然都能赢。不许改滑雪板的操控，也不许改测试。每轮打印排名。或者跑满 25 轮后停止。</div>
+
+<p class="en">With <a href="https://code.claude.com/docs/en/goal">a goal set</a>, a second model checks at the end of each turn and sends Claude back if the goal isn’t met. That model only has access to the conversation, so be sure to have Claude print the evidence. You’ll also need to define what must not change, as the easiest loophole is a race that can’t be won.</p>
+<p class="zh"><a href="https://code.claude.com/docs/en/goal">设好 goal</a> 之后，会有第二个模型在每一轮结束时检查，如果目标没达成，就把 Claude 打回去重做。那个模型只能看到对话内容，所以一定要让 Claude 把证据打印出来。你还需要规定哪些东西不能改，因为最容易钻的空子就是让比赛变成谁也赢不了。</p>
+
+<p class="en">And don’t let Claude touch the test. If a change can modify the check that judges it, the check is broken.</p>
+<p class="zh">还有，别让 Claude 碰测试。如果一项改动能修改用来评判它的检查，那这个检查就是坏的。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCFFfboAATZND.jpg" referrerpolicy="no-referrer" alt="Claude Code 界面截图">
+
+<h2>4. Make decisions in artifacts <span class="zh">4. 在 artifact 里做决定</span></h2>
+
+<p class="en">A plan won’t tell me if the camera should be 3.4 meters or seven meters behind Clawd. It takes me about five seconds on the board to find out.</p>
+<p class="zh">一份计划不会告诉我，镜头该放在 Clawd 身后 3.4 米还是 7 米。我踩上板滑个五秒钟就知道了。</p>
+
+<p class="en">So whenever a question of taste comes up, ask for an <a href="https://code.claude.com/docs/en/artifacts">artifact</a>, a live page that Claude publishes to a private link from the terminal or desktop.</p>
+<p class="zh">所以每当碰到品味问题，就要一个 <a href="https://code.claude.com/docs/en/artifacts">artifact</a>：一个可以实时交互的页面，由 Claude 从终端或桌面端发布到一个私有链接。</p>
+
+<div class="prompt-en">Make an artifact with three cameras for Aurora Woods. Add sliders
+for anything you had to guess, and a button that copies my choices
+as a prompt.</div>
+<div class="prompt-zh">给 Aurora Woods 做一个 artifact，放三种镜头机位。凡是靠猜的参数都加个滑块，再加一个按钮，把我调好的选择复制成一段 prompt。</div>
+
+<p class="en">Some artifacts can be long-lived where you have Claude automatically update them as you build and others might be short-lived and throwaway for quick decision making.</p>
+<p class="zh">有些 artifact 可以长期存在，让 Claude 在你构建的同时自动更新它；另一些则可能是一次性的，用完就扔，只为快速做决定。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCTU-asAAi8_r.jpg" referrerpolicy="no-referrer" alt="A throwaway tool for a single decision. These are the game’s three cameras, at the same moment in the same run.">
+
+<p class="en">When my colleague Felix Rieseberg <a href="https://felixrieseberg.com/made-by-mechanical-means/">redesigned his site</a>, he went through about 25 prototypes and asked for five more variations on the ones he liked. The whole project took around 60 threads, and he did most of the work on his phone.</p>
+<p class="zh">我同事 Felix Rieseberg <a href="https://felixrieseberg.com/made-by-mechanical-means/">重新设计自己的网站</a>时，先后做了大约 25 个原型，又对其中喜欢的要了五个以上的变体。整个项目用了大约 60 个 thread，而且大部分工作他都是在手机上完成的。</p>
+
+<p class="en">You do still have to play. Claude can tell you that one key outruns the avalanche. But you’re the one to decide whether that’s too easy, or just right for a five-year-old on Christmas morning.</p>
+<p class="zh">不过你还是得亲自上手玩。Claude 能告诉你，按某一个键就能跑赢雪崩。但那个难度是太简单了，还是恰好在圣诞节的早晨给一个五岁孩子玩刚刚好——得由你来定。</p>
+
+<p class="en">For a brand new app, ask for a page where you can click through the UX for the main screens, change it until you like it and then have Claude build the real one from that.</p>
+<p class="zh">对一个全新的应用，要一个能点击体验主要界面 UX 的页面，改到你满意为止，然后让 Claude 照着它做出真正的应用。</p>
+
+<h2>5. Have subagents argue <span class="zh">5. 让 subagents 争论</span></h2>
+
+<p class="en">I don’t need an org chart of agents. Claude can handle splitting up the work, and a single agent is often enough to get the job done. The entire playtest for this post ran in a session with no subagents. When you want to use more than one, consider how much to tell each:</p>
+<p class="zh">我不需要一张 agent 的组织架构图。Claude 自己就能拆分工作，而且一个 agent 往往就足够把活干完。这篇文章的全部 playtest 都是在一个没有用 subagent 的会话里跑完的。当你确实想用不止一个时，考虑一下每个该给多少信息：</p>
+
+<ul class="en">
+<li><strong>Give it full context if it’s a side task.</strong> In the terminal, <code>/subtask</code> starts a subagent that knows everything about your conversation and returns the result. Or, if you’d like to try out a steeper halfpipe, use <code>/fork</code> to clone the conversation into a new session.</li>
+<li><strong>Give it almost nothing if it’s a review.</strong> A fresh subagent will have no idea why your code is supposed to work, so feed it the app and ask it to break it. A Claude that had never seen my build conversation found that after switching to Wide by pressing V, the pause menu still displayed “Chase camera.” <code>/code-review</code> will do this for you on a diff. Just don’t let it go on forever. One of our own PRs went through <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">more than fifty rounds</a> of review and fixes overnight before its author stopped it. If it’s still finding things after three rounds, step back and reconsider the approach.</li>
+<li><strong>Give it just a slice if it’s a big sweep.</strong> “Use a workflow” will have Claude <a href="https://code.claude.com/docs/en/workflows">write a script</a> to run the agents, so that the village at the bottom of the mountain gets as much attention as the summit. (On Pro, turn on Dynamic workflows in <code>/config</code>.)</li>
+</ul>
+<ul class="zh">
+<li><strong>如果是支线任务，就给它完整上下文。</strong>在终端里，<code>/subtask</code> 会启动一个 subagent，它知道你这次对话的全部内容，最后返回结果。或者，如果你想挑战更陡的 U 型池，用 <code>/fork</code> 把对话复制成一个新会话。</li>
+<li><strong>如果是做审查，就几乎什么都别给它。</strong>一个全新的 subagent 根本不知道你的代码为什么本该能跑，所以直接把它喂给应用，让它去把它弄坏。一个从没见过我构建对话的 Claude 发现：按 V 切到 Wide 视角后，暂停菜单里显示的仍然是「Chase camera」。<code>/code-review</code> 会帮你在 diff 上做这件事。只是别让它没完没了。我们自己的一个 PR 曾经在一夜之间经历了<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">五十多轮</a> review 和修复，直到作者叫停。如果三轮之后它还在找问题，就退一步重新考虑方案。</li>
+<li><strong>如果是大范围扫荡，就只给它一小片。</strong>说「Use a workflow」，Claude 会<a href="https://code.claude.com/docs/en/workflows">写一个脚本</a>去运行这些 agent，这样山脚下的小村庄也能得到和山顶一样多的关注。（用 Pro 的话，在 <code>/config</code> 里打开 Dynamic workflows。）</li>
+</ul>
+
+<div class="prompt-en">Use a workflow to stress test all nine zones of the mountain: land
+upside down, hit rails sideways, pause in midair. Delegate each finding
+to a new agent that attempts to disprove it. Output only findings that
+can be reproduced.</div>
+<div class="prompt-zh">用 workflow 对这座山的全部九个区域做压力测试：倒着落地、横着撞栏杆、在半空中暂停。把每个发现交给一个新的 agent，让它尝试推翻它。只输出能复现的发现。</div>
+
+<p class="en">Keep those last two sentences or you’ll spend your afternoon validating a bunch of plausible bug reports.</p>
+<p class="zh">最后两句一定要留着，不然你就得花一下午去核实一堆听起来很像那么回事的 bug 报告。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCaPGa8AA5Q0P.png" referrerpolicy="no-referrer" alt="Claude Code 界面截图">
+
+<h2>6. Point TLA+ at your state machines <span class="zh">6. 用 TLA+ 审你的状态机</span></h2>
+
+<p class="en">Some bugs only occur under a specific ordering of events that nobody has tried before.</p>
+<p class="zh">有些 bug 只在某种特定的事件顺序下才会出现，而那个顺序之前从没人试过。</p>
+
+<p class="en">With TLA+, you define the states of your system, and a model checker explores all possible orderings. Many of us don’t have time to learn TLA+, but now you can have Claude write it for you.</p>
+<p class="zh">有了 TLA+，你只需定义系统的各种状态，模型检查器会穷举所有可能的顺序。我们大多数人没时间去学 TLA+，但现在可以让 Claude 替你写。</p>
+
+<p class="en">Boris Cherny, who created Claude Code, did something similar for the Claude Agent SDK with the proof language Lean. A couple of short prompts <a href="https://x.com/bcherny/status/2102543349102338309">yielded 16 PRs</a> with bug fixes.</p>
+<p class="zh">创造了 Claude Code 的 Boris Cherny，用证明语言 Lean 对 Claude Agent SDK 做过类似的事。几条简短的 prompt 就<a href="https://x.com/bcherny/status/2102543349102338309">产出了 16 个带 bug 修复的 PR</a>。</p>
+
+<p class="en">Claude used TLA+ to check Shred The Halls for this post. It spotted a gap between finishing a run and saving it, and wrote an 18-line model with a rule in it: a finished run always counts. The checker broke that rule in four steps.</p>
+<p class="zh">为了写这篇文章，Claude 用 TLA+ 检查了 Shred The Halls。它发现「完成一局」和「保存成绩」之间存在一个空档，于是写了一个 18 行的模型，里面有一条规则：完成的每一局都要计入成绩。检查器只用了四步就打破了这条规则。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCfBtbAAAZuBa.png" referrerpolicy="no-referrer" alt="TLA+ 模型检查截图">
+
+<p class="en">When the player finishes, there’s a three-second celebration before the score is saved. If you pause during that time and hit Restart, it deletes the score. In a browser, Claude reproduced this and won with 496,682 points, only to end up with a personal best of zero.</p>
+<p class="zh">玩家完成一局后，会先有三秒的庆祝动画，然后才保存分数。如果你在这期间暂停并按下 Restart，这局的成绩就会被删掉。Claude 在浏览器里复现了它：拿下 496,682 分，结果个人最佳成绩却变成了 0。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCoDPaEAA-VSp.jpg" referrerpolicy="no-referrer" alt="浏览器复现截图">
+
+<p class="en">It takes just one line to fix. This bug didn’t come up in any of the 36 test runs, because an autopilot never gets impatient. If you’re writing something like autosave, retries, or sync:</p>
+<p class="zh">修起来只要一行。这个 bug 在那 36 次测试运行里一次都没出现，因为 autopilot 从不会不耐烦。如果你正在写类似自动保存、重试或同步逻辑的东西：</p>
+
+<div class="prompt-en">Model the sync logic in TLA+. State the invariants in English.
+Reproduce each counterexample in the actual implementation, and only then fix it.</div>
+<div class="prompt-zh">用 TLA+ 给这段同步逻辑建模。用英文写出不变量（invariant）。每找到一个反例，先在真实实现里复现它，然后才动手修。</div>
+
+<p class="en">Use TLA+ for ordering problems, and use Lean to prove properties that hold for all inputs (e.g. a combo multiplier is never above 10, or a refund is never more than the charge). With either of those, you’re testing a model of your code, so it can be wrong. Read the rules and demand the repro.</p>
+<p class="zh">顺序问题用 TLA+，而对所有输入都必须成立的性质用 Lean 来证明（比如连击倍率永远不超过 10，或者退款永远不超过扣款）。用这两种方式时，你测的都是代码的一个模型，所以它可能是错的。读一读那些规则，并且要求给出复现。</p>
+
+<p class="en">If you’re not up for TLA+, <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">property tests</a> are a great way to keep agents honest. Write a statement you think can’t fail (“a finished run always counts”) and use a library like fast-check or Hypothesis to generate thousands of inputs that try to prove otherwise, pausing and restarting included.</p>
+<p class="zh">如果你不想碰 TLA+，<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">property tests</a> 是让 agent 保持老实的好办法。写下一条你认为不可能失败的断言（「完成的每一局都要计入成绩」），然后用 fast-check 或 Hypothesis 这样的库生成上千个输入，试着推翻它——包括暂停和重新开始。</p>
+
+<h2>7. Close the laptop <span class="zh">7. 合上笔记本</span></h2>
+
+<p class="en">The Shred The Halls trailer is 17 shots and 1,400 frames, drawn one at a time. No one has to be there to watch that. All the playtests for this post were run in the cloud.</p>
+<p class="zh">Shred The Halls 的预告片有 17 个镜头、1,400 帧，一帧一帧画出来。这段过程不需要有谁守在旁边看。这篇文章的所有 playtest 都是在云端跑的。</p>
+
+<p class="en">The nice thing about <a href="https://claude.dev/blog/claude-code-in-the-cloud/">cloud sessions</a> is they keep going when you close your laptop and you can reply to them from anywhere. I love being able to leave the house and still keep working on the game from my phone. Keep working while you're still reacting to what's been built and when you know what "done" means you can hand it over.</p>
+<p class="zh"><a href="https://claude.dev/blog/claude-code-in-the-cloud/">云会话</a>的好处是：你合上笔记本，它们也照样跑，而且你在哪儿都能回复它们。我喜欢出了门还能用手机继续推进游戏。当你还在对已建好的东西做出反应时，就让它继续干活；等你知道「做完」是什么样时，就可以交出去了。</p>
+
+<img src="https://pbs.twimg.com/media/HZjCs86bUAAWlFm.jpg" referrerpolicy="no-referrer" alt="Tune the carving then send the trailer to the cloud.">
+
+<p class="en">You can also step away from local development if your computer is kept awake.</p>
+<p class="zh">如果你的电脑保持不休眠，你也可以离开本地开发。</p>
+
+<img src="https://pbs.twimg.com/media/HZjDAGXbYAACgaw.jpg" referrerpolicy="no-referrer" alt="Claude Code 界面截图">
+
+<img src="https://pbs.twimg.com/media/HZjDFrsawAAjaSX.jpg" referrerpolicy="no-referrer" alt="Claude Code 界面截图">
+
+<p class="en">Once your machine is connected, you can use both environments for a single project. For example, if a task requires your VPN or the simulator to verify touch inputs, you can request that its thread be run on your machine.</p>
+<p class="zh">把你的机器连上之后，同一个项目就可以同时使用云端和本地两种环境。比如，某个任务需要连你的 VPN，或者要用模拟器验证触控输入，你就可以要求把那个 thread 放到你的机器上跑。</p>
+
+<p class="en">Make sure you protect your main branch and set up auto mode before walking away. Cloud project threads won’t apply your repo’s hooks or permission rules, so include required checks in CI and minimize the number of secrets you share. For a starting point on the setup, see the Claude Code <a href="https://code.claude.com/docs/en/best-practices">best practices</a>.</p>
+<p class="zh">离开之前，务必保护好你的 main 分支并配置好 auto mode。云端的 project thread 不会应用你仓库的 hooks 或权限规则，所以把必需的检查放进 CI，并尽量少共享密钥。想了解起步配置，可以看 Claude Code <a href="https://code.claude.com/docs/en/best-practices">最佳实践</a>。</p>
+
+<p class="en">For local sessions, you can go a step further and add <a href="https://code.claude.com/docs/en/permissions">deny rules</a> for anything you can’t take back, such as throwing away uncommitted changes. Claude Code checks those before auto mode even gets a look.</p>
+<p class="zh">本地会话可以再进一步，给一切无法撤回的操作加上 <a href="https://code.claude.com/docs/en/permissions">deny rules</a>，比如丢弃未提交的改动。Claude Code 会在 auto mode 有机会插手之前先检查这些规则。</p>
+
+<h2>8. Treat local sessions like an inbox <span class="zh">8. 把本地会话当成收件箱</span></h2>
+
+<p class="en">Sometimes it’s best to run things locally. In my cloud session with no GPU, Shred The Halls was taking between one and three seconds per frame to render. That’s good enough for a screenshot, but it doesn’t tell me if the avalanche is running smoothly or not.</p>
+<p class="zh">有时候最好还是在本地跑。在我那个没有 GPU 的云会话里，Shred The Halls 渲染一帧要一到三秒。拿来截个图够用了，但它没法告诉我雪崩到底流不流畅。</p>
+
+<p class="en">In the terminal, you can run <code>claude agents</code> to see <a href="https://code.claude.com/docs/en/agent-view">a list of all your background sessions</a>. You can also launch a new one by typing in a task and it will move into a fresh worktree before making changes.</p>
+<p class="zh">在终端里，你可以运行 <code>claude agents</code>，看到<a href="https://code.claude.com/docs/en/agent-view">所有后台会话的列表</a>。你也可以直接输入一个任务来启动新会话，它会在动手改动之前先切到一个全新的 worktree。</p>
+
+<img src="https://pbs.twimg.com/media/HZjDKh-bIAAZAxM.png" referrerpolicy="no-referrer" alt="claude agents 会话列表截图">
+
+<p class="en">In the <a href="https://code.claude.com/docs/en/desktop">desktop app</a>, Claude can read and message your other local desktop sessions, so you can ask one of them, “Which of my sessions need me, and are the ghost rider and rival pace changes about to conflict?” You can then Option-click a session (Alt on Windows and Linux) to open it in a split view.</p>
+<p class="zh">在<a href="https://code.claude.com/docs/en/desktop">桌面应用</a>里，Claude 可以读取并给你的其他本地桌面会话发消息，所以你可以问其中某一个：「我哪些会话需要我处理？幽灵选手和对手节奏这两个改动会不会冲突？」然后你可以 Option 点一个会话（Windows 和 Linux 上按 Alt），把它在分屏视图里打开。</p>
+
+<img src="https://pbs.twimg.com/media/HZjDZaPbsAAcD-w.jpg" referrerpolicy="no-referrer" alt="Aurora answers the question and iOS touch opens beside it with its own question waiting.">
+
+<p class="en">Some things that make the local experience even better:</p>
+<p class="zh">还有几件事能让本地体验更好：</p>
+
+<ul class="en">
+<li>List your dev <code>.env</code> file in <code>.worktreeinclude</code> so that <a href="https://code.claude.com/docs/en/worktrees">new worktrees</a> will have it when they’re first created.</li>
+<li>Ask Claude to assign each worktree its own port and database, to prevent one session from happily verifying the avalanche in another.</li>
+<li>Set <code>worktree.baseRef</code> to <code>"head"</code> if you want new worktrees to be based on your unpushed commits rather than the remote’s default branch.</li>
+<li>If you’re in a repo you trust, you can finish a foreground terminal session by running <code>/ship</code>. Claude will <a href="https://code.claude.com/docs/en/ship-command">create a PR</a>, review it, and fight through CI failures and comments until it’s ready for you to merge.</li>
+</ul>
+<ul class="zh">
+<li>把开发用的 <code>.env</code> 文件列进 <code>.worktreeinclude</code>，这样<a href="https://code.claude.com/docs/en/worktrees">新 worktree</a> 创建时就能带上它。</li>
+<li>让 Claude 给每个 worktree 分配独立的端口和数据库，免得一个会话在另一个会话的状态里开心地验证雪崩。</li>
+<li>如果你希望新 worktree 基于你尚未 push 的提交、而不是远程的默认分支，就把 <code>worktree.baseRef</code> 设为 <code>"head"</code>。</li>
+<li>如果你在一个信得过的仓库里，可以运行 <code>/ship</code> 来收尾一个前台终端会话。Claude 会<a href="https://code.claude.com/docs/en/ship-command">创建 PR</a>、审查它，并一路处理 CI 失败和评论，直到它准备好等你合并。</li>
+</ul>
+
+<p class="en">I still want <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">a human to read</a> or verify (via Claude's evidence) anything risky and any patterns that other code will follow.</p>
+<p class="zh">但凡有风险的东西，以及会被其他代码效仿的模式，我仍然要<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">由人来读一读</a>，或（借助 Claude 提供的证据）验证一下。</p>
+
+<img src="https://pbs.twimg.com/media/HZjD1-aboAAFaJQ.jpg" referrerpolicy="no-referrer" alt="Claude Code 界面截图">
+
+<h2>9. Let it compact <span class="zh">9. 让它自己 compact</span></h2>
+
+<p class="en">When the conversation gets long, Claude will replace it with a summary and keep working. On the current 1M-token models, this happens by default <a href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model">around the 400k token mark</a>, and I’d leave this alone.</p>
+<p class="zh">对话变长时，Claude 会把它替换成一份摘要，然后继续干活。在目前的 1M token 模型上，这默认发生在 <a href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model">400k token 左右</a>，我会让它保持默认，不去动它。</p>
+
+<p class="en">The problem with summaries is that they lose some of the detail - though this is largely fine for the most part. So ask yourself if a new session could resume from what’s on disk. I tested this by accident. The session that playtested Shred The Halls had all of the game files but none of our conversation, and it was able to ride within minutes.</p>
+<p class="zh">摘要的问题在于会丢掉一些细节——不过大多数情况下这都没什么大碍。所以要问自己：一个新会话能否仅凭磁盘上的东西接着干？我无意中测过这件事。给 Shred The Halls 做 playtest 的那个会话拥有全部游戏文件，但没有我们的任何对话，它几分钟内就能滑起来了。</p>
+
+<p class="en">What it wasn’t able to recover were the reasons. The game saves under the name clawdmus, and nobody had documented why. But if you clean that up to match the title, then all of your players will lose their unlocked boards. Your root CLAUDE.md gets reloaded after every compaction, so I’d keep a note in there:</p>
+<p class="zh">它恢复不了的是「为什么」。游戏的存档名是 <code>clawdmus</code>，而没人记录过为什么。但如果你为了和标题一致把它改掉，所有玩家解锁的滑雪板都会丢失。你的根 <code>CLAUDE.md</code> 在每次 compaction 之后都会被重新加载，所以我会在那里留一条备注：</p>
+
+<div class="prompt-en">On long tasks, keep a NOTES.md with the goal, what we decided and why, what didn't work, and what's next. Go read it after you compact.
+Don't rename the clawdmus save key. Existing saves depend on it.</div>
+<div class="prompt-zh">长任务里维护一个 NOTES.md，记下目标、我们做了哪些决定以及为什么、哪些行不通、下一步是什么。compact 之后去读它。
+不要改 clawdmus 这个存档键名，现有存档依赖它。</div>
+
+<p class="en">Those notes will also help you when you move to the cloud, or when you’re back on Monday. If you want to avoid making a mess in the first place, use <code>/btw</code> for side questions, and use <code>/rewind</code> to undo a detour rather than arguing with it. You can also tell Claude what you plan to do next: <code>/compact keep the carving and camera decisions, the trailer is next</code>.</p>
+<p class="zh">这些备注在你换到云端、或者周一回来时也会帮上忙。如果你想从一开始就别把对话搞乱，用 <code>/btw</code> 问支线问题，用 <code>/rewind</code> 撤销一次跑偏，而不是跟它争。你还可以告诉 Claude 你下一步打算做什么：<code>/compact keep the carving and camera decisions, the trailer is next</code>。</p>
+
+<p class="en">Sometimes a detour goes on for too long to undo. Then I’d throw the build away. Have Claude write down what you learned, and start a new session with a better first paragraph.</p>
+<p class="zh">有时候绕路绕得太久，已经撤不回去了。那我就把这个构建扔掉。让 Claude 把学到的东西写下来，然后用一段更好的开场白开一个新会话。</p>
+
+<h2>10. Have Claude build your setup <span class="zh">10. 让 Claude 帮你搭好自己的工作环境</span></h2>
+
+<p class="en">When you find yourself wishing Claude Code could do something extra, describe it and <a href="https://claude.dev/blog/getting-started-with-claude-code-mods/">ask for a mod</a>. Mods work in the terminal and on desktop.</p>
+<p class="zh">当你希望 Claude Code 能多做点什么时，把它描述出来，<a href="https://claude.dev/blog/getting-started-with-claude-code-mods/">要一个 mod</a>。Mod 在终端和桌面端都能用。</p>
+
+<p class="en">For example, I had Claude build Blast Radius, which pauses a dangerous command and shows you what it will change, and Token Weather, which is a forecast for my context window. (Yes, I know I said to let it compact. I just like to know the weather before I ride.)</p>
+<p class="zh">比如，我让 Claude 做了 Blast Radius：它会在一条危险命令执行前暂停，并展示这条命令会改什么；还有 Token Weather：给我上下文窗口的「天气预报」。（对，我知道我刚说让它自己 compact。我只是喜欢在出发前先看看天气。）</p>
+
+<img src="https://pbs.twimg.com/media/HZjD-kqbIAArMm2.png" referrerpolicy="no-referrer" alt="Token Weather, above the prompt. Three subagents take on the avalanche and their work stays out of the main context.">
+
+<p class="en">If you’re doing the same thing multiple times, automate it. Have you corrected the same issue twice? Make a lint rule. And when a bug gets past you, ask which check should have caught it, then have Claude add that check along with the fix. You find yourself sending the same prompt over and over? Use a scheduled task, and you don’t even have to send the first prompt. Here’s a ski patrol for Shred The Halls:</p>
+<p class="zh">同一件事重复做多次，就把它自动化。同一个问题你纠正过两次？写一条 lint 规则。有 bug 逃过了你的眼睛？问一问本该由哪项检查抓住它，然后让 Claude 在修复的同时加上那项检查。发现自己一遍遍发同样的 prompt？用定时任务，连第一条 prompt 都不用你发。这是给 Shred The Halls 配的滑雪巡逻队：</p>
+
+<div class="prompt-en">/schedule every night, ride Shred The Halls with every rider in every
+mode. If anyone gets stuck or a high score doesn't save, open a PR
+with a repro and a fix. Otherwise stop.</div>
+<div class="prompt-zh">/schedule 每天晚上用每个选手、每种模式玩一遍 Shred The Halls。如果有人卡住，或者高分没保存，就开一个带复现步骤和修复的 PR。否则就停。</div>
+
+<p class="en">Claude won’t get every fix right. If you wake up to a PR you wouldn’t merge, add what Claude was missing to the prompt above, so it knows the next night. And when a new model comes out, run <code>/doctor prompt-audit</code> to find old instructions you can delete from your setup.</p>
+<p class="zh">Claude 不会每次都修对。如果你醒来看到的是一个你不会合并的 PR，就把 Claude 缺的东西补进上面的 prompt 里，让它第二天夜里知道。另外，新模型发布时，运行 <code>/doctor prompt-audit</code>，找出你配置里可以删掉的旧指令。</p>
+
+<h2>Try it tonight <span class="zh">今晚就试试</span></h2>
+
+<p class="en">Be ambitious! Pick the bigger task you've been putting off.</p>
+<p class="zh">大胆一点！挑一件你一直拖着没做的更大的任务。</p>
+
+<p class="en">Give it a paragraph-long explainer, request a demo video and sleep. Then, in the morning, figure out what second message you want to send and ask Claude what it would have needed to get there on its own.</p>
+<p class="zh">给它一段话的讲解，要一个 demo 视频，然后去睡觉。第二天早上，想清楚你想发的第二条消息是什么，再问 Claude：要让它自己走到那一步，它本来需要什么。</p>
+
+<img src="https://pbs.twimg.com/media/HZkA0z4asAAdSbK.png" referrerpolicy="no-referrer" alt="游戏截图">
+
+<p class="note">中译供个人阅读参考，如与原文有出入以原文为准。</p>
+
+</body>
+</html>
