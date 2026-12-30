@@ -217,7 +217,7 @@
 <ol class="zh">
 <li>你可以先运行 <code>/doctor prompt-audit</code>，把它建议的改动过一遍。每当你换到一个新模型时，都值得再做一次，因为那正是<a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">你的指令会过时</a>的时候。</li>
 <li>对你要保留的规则，告诉 Claude <em>为什么</em>会有帮助。比如「在 API 路由里用 auth helper，因为它会刷新过期的 token」，这句话也同时告诉了它哪里不需要用这个 helper。</li>
-<li>CLAUDE.md 里的 never 或 always <strong>仍然取决于模型</strong>。所以如果一条规则真的不能破，就应该做成 deny rule、hook 或 CI 检查。这三样我们后面都会讲到，不过你现在就可以让 Claude 先帮你分类：</li>
+<li>CLAUDE.md 里的 never 或 always <strong>仍然取决于模型</strong>。<mark>所以如果一条规则真的不能破，就应该做成 deny rule、hook 或 CI 检查</mark>。这三样我们后面都会讲到，不过你现在就可以让 Claude 先帮你分类：</li>
 </ol>
 
 <div class="prompt-en">I want to enforce my hard rules. Go through my CLAUDE.md files, rules, skills and subagents, and list every hard rule, like the lines that say never, always, must or don't.
@@ -917,7 +917,7 @@ Follow it yourself in a fresh clone and fix the steps that don't work. If someth
 
 <p class="en">But again, prompting is not a guarantee that a model will do it, and in a long session your instructions can get lost after a compaction. So for the checks that <em>have</em> to run, you want to use <a href="https://code.claude.com/docs/en/hooks">hooks</a>, which are just scripts that Claude Code runs at a certain point. Those give you a lot of control here, because you decide when they run, and what they check. For example, you can set a hook to run your linter every time Claude edits a file, or a hook to run your tests when it wants to stop.</p>
 
-<p class="zh">但同样，提示词并不能保证模型一定会去做，而且在长会话里，你的指令可能在一次 compaction 之后就丢了。所以对于<em>必须</em>运行的检查，你要用 <a href="https://code.claude.com/docs/en/hooks">hooks</a>，它们只是 Claude Code 在某个时点运行的脚本。hook 在这里给了你很多控制权，因为运行时机和检查内容都由你决定。比如，你可以设一个 hook 在 Claude 每次编辑文件时跑 linter，或者设一个 hook 在它想停下时跑测试。</p>
+<p class="zh">但同样，<mark>提示词并不能保证模型一定会去做</mark>，而且在长会话里，你的指令可能在一次 compaction 之后就丢了。所以对于<em>必须</em>运行的检查，你要用 <a href="https://code.claude.com/docs/en/hooks">hooks</a>，它们只是 Claude Code 在某个时点运行的脚本。hook 在这里给了你很多控制权，因为运行时机和检查内容都由你决定。<mark>比如，你可以设一个 hook 在 Claude 每次编辑文件时跑 linter</mark>，或者设一个 hook 在它想停下时跑测试。</p>
 
 <p class="en">If those tests fail, Claude sees what's still broken and goes back to fix it.</p>
 
